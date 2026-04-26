@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI in Your Daily Life — AWS AI Beginner Byte 3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 3 · Module 1 · AI Basics</div>
+          <h1>AI in Your <span class="gradient">Daily Life</span></h1>
+          <p>From the moment your alarm goes off to the moment you check your bank app before bed, AI is silently running dozens of models on your behalf. Understanding these touchpoints makes you a better architect — you start to see what problem each AI is solving and which tool maps to it.</p>
+          <div class="formula">wake → unlock → maps → email → shop = AI at every step</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the day timeline</a>
+            <a class="btn" href="#aws-lens">Map to AWS services</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Daily timeline showing AI touchpoints from morning to night">
+            <defs>
+              <linearGradient id="timeGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(245,158,11,0.3)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.15)"/>
+              </linearGradient>
+              <marker id="dayArrow" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Timeline spine -->
+            <line x1="190" y1="20" x2="190" y2="276" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>
+
+            <!-- Morning -->
+            <circle cx="190" cy="38" r="12" fill="rgba(245,158,11,0.25)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="190" y="43" text-anchor="middle" fill="#fde68a" font-size="11">🌅</text>
+            <rect x="208" y="26" width="128" height="28" rx="8" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.3)"/>
+            <text x="272" y="44" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="900">6am · Face unlock</text>
+
+            <circle cx="190" cy="86" r="12" fill="rgba(59,130,246,0.25)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="190" y="91" text-anchor="middle" fill="#93c5fd" font-size="11">🗺️</text>
+            <rect x="44" y="74" width="128" height="28" rx="8" fill="rgba(59,130,246,0.1)" stroke="rgba(59,130,246,0.3)"/>
+            <text x="108" y="92" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="900">8am · GPS routing</text>
+
+            <circle cx="190" cy="134" r="12" fill="rgba(16,185,129,0.25)" stroke="#10b981" stroke-width="2"/>
+            <text x="190" y="139" text-anchor="middle" fill="#6ee7b7" font-size="11">📧</text>
+            <rect x="208" y="122" width="128" height="28" rx="8" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.3)"/>
+            <text x="272" y="140" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="900">9am · Spam filter</text>
+
+            <circle cx="190" cy="182" r="12" fill="rgba(139,92,246,0.25)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="190" y="187" text-anchor="middle" fill="#c4b5fd" font-size="11">🛒</text>
+            <rect x="44" y="170" width="128" height="28" rx="8" fill="rgba(139,92,246,0.1)" stroke="rgba(139,92,246,0.3)"/>
+            <text x="108" y="188" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="900">12pm · Shopping recs</text>
+
+            <circle cx="190" cy="230" r="12" fill="rgba(236,72,153,0.25)" stroke="#ec4899" stroke-width="2"/>
+            <text x="190" y="235" text-anchor="middle" fill="#f9a8d4" font-size="11">💳</text>
+            <rect x="208" y="218" width="128" height="28" rx="8" fill="rgba(236,72,153,0.1)" stroke="rgba(236,72,153,0.3)"/>
+            <text x="272" y="236" text-anchor="middle" fill="#f9a8d4" font-size="10" font-weight="900">8pm · Fraud detection</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why this matters for builders</div>
+          <p>Most developers underestimate how many AI problems they will actually encounter. They think AI is only for research labs or data science teams. In reality, if you build anything at consumer scale — an app, an API, a platform — you will need to solve at least one of these problems: spam, fraud, personalization, or content understanding. AWS has managed services for all of them.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Daily AI touchpoint</th>
+              <th>ML task</th>
+              <th>Why rules alone fail</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Face unlock</td>
+              <td>Biometric classification (supervised vision)</td>
+              <td>Every face is unique — you cannot write pixel rules for 8 billion faces</td>
+            </tr>
+            <tr>
+              <td>GPS ETA</td>
+              <td>Regression / time-series forecasting</td>
+              <td>Traffic is dynamic; no static rule captures real-time conditions</td>
+            </tr>
+            <tr>
+              <td>Email spam filter</td>
+              <td>Text classification (supervised NLP)</td>
+              <td>Spammers constantly change wording to defeat keyword rules</td>
+            </tr>
+            <tr>
+              <td>Fraud detection</td>
+              <td>Anomaly detection / binary classification</td>
+              <td>Fraud patterns evolve; fixed thresholds get gamed within days</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>AI in daily life is not futuristic — it is already the infrastructure. Every time you glance at your phone to unlock it, an ML model runs a forward pass in under 50 ms. The AI is invisible not because it is absent, but because it works so well we stopped noticing it.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">What you see</div>
+            <p>Phone unlocks. Map calculates a route. Gmail shows important messages. Amazon shows things you might want. Bank app does not ask about a normal transaction.</p>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">What is actually happening</div>
+            <p>Face embedding compared to stored template. Route-time regression model runs. Spam classifier scores incoming emails. Collaborative filter ranks products. Fraud model scores transaction in real time.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>Face Unlock — How It Works</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Face unlock is a two-step ML pipeline: <strong>face detection</strong> (find the face in the camera frame) and <strong>face recognition</strong> (verify it matches your enrolled template). Both steps run on-device neural networks — no cloud call required.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>ML task</th>
+              <th>Technical detail</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Face detection</td>
+              <td>Object detection (YOLO-style)</td>
+              <td>Locates the bounding box of the face in the camera frame</td>
+            </tr>
+            <tr>
+              <td>Face embedding</td>
+              <td>Representation learning (contrastive)</td>
+              <td>Encodes the face into a 128-512 dimensional vector (the "face fingerprint")</td>
+            </tr>
+            <tr>
+              <td>Verification</td>
+              <td>Similarity threshold</td>
+              <td>Cosine similarity between live embedding and enrolled template &gt; threshold → unlock</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="memory-box">
+          <div class="label">AWS equivalent</div>
+          <p>Amazon Rekognition's CompareFaces and SearchFacesByImage APIs do exactly this — you store embeddings in a Rekognition collection and query it to identify or verify a face in any image.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual — Your AI Day</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" role="img" aria-label="Horizontal timeline of AI touchpoints throughout a full day from morning to night">
+            <defs>
+              <marker id="tlArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <!-- Horizontal spine -->
+            <line x1="40" y1="180" x2="720" y2="180" stroke="rgba(255,255,255,0.12)" stroke-width="3" stroke-linecap="round"/>
+            <polygon points="716,176 724,180 716,184" fill="#22d3ee"/>
+
+            <!-- Time labels -->
+            <text x="80" y="215" text-anchor="middle" fill="#64748b" font-size="10">6:00am</text>
+            <text x="195" y="215" text-anchor="middle" fill="#64748b" font-size="10">8:00am</text>
+            <text x="310" y="215" text-anchor="middle" fill="#64748b" font-size="10">9:30am</text>
+            <text x="420" y="215" text-anchor="middle" fill="#64748b" font-size="10">12:00pm</text>
+            <text x="535" y="215" text-anchor="middle" fill="#64748b" font-size="10">3:00pm</text>
+            <text x="650" y="215" text-anchor="middle" fill="#64748b" font-size="10">8:00pm</text>
+
+            <!-- Touchpoint 1: Face Unlock -->
+            <circle cx="80" cy="180" r="14" fill="rgba(245,158,11,0.3)" stroke="#f59e0b" stroke-width="2.5"/>
+            <text x="80" y="185" text-anchor="middle" fill="#fde68a" font-size="13">🔓</text>
+            <rect x="20" y="100" width="120" height="60" rx="12" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.3)" stroke-width="1.5"/>
+            <text x="80" y="122" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Face Unlock</text>
+            <text x="80" y="138" text-anchor="middle" fill="#64748b" font-size="9">FaceNet on-device</text>
+            <text x="80" y="152" text-anchor="middle" fill="#64748b" font-size="9">cosine similarity</text>
+            <line x1="80" y1="160" x2="80" y2="165" stroke="#f59e0b" stroke-width="1.5"/>
+
+            <!-- Touchpoint 2: GPS -->
+            <circle cx="195" cy="180" r="14" fill="rgba(59,130,246,0.3)" stroke="#3b82f6" stroke-width="2.5"/>
+            <text x="195" y="185" text-anchor="middle" fill="#93c5fd" font-size="13">🗺️</text>
+            <rect x="135" y="228" width="120" height="60" rx="12" fill="rgba(59,130,246,0.08)" stroke="rgba(59,130,246,0.3)" stroke-width="1.5"/>
+            <text x="195" y="250" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">GPS Routing</text>
+            <text x="195" y="266" text-anchor="middle" fill="#64748b" font-size="9">traffic regression</text>
+            <text x="195" y="280" text-anchor="middle" fill="#64748b" font-size="9">A* + ML ETA</text>
+            <line x1="195" y1="195" x2="195" y2="227" stroke="#3b82f6" stroke-width="1.5"/>
+
+            <!-- Touchpoint 3: Email Spam -->
+            <circle cx="310" cy="180" r="14" fill="rgba(16,185,129,0.3)" stroke="#10b981" stroke-width="2.5"/>
+            <text x="310" y="185" text-anchor="middle" fill="#6ee7b7" font-size="13">📧</text>
+            <rect x="250" y="100" width="120" height="60" rx="12" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.3)" stroke-width="1.5"/>
+            <text x="310" y="122" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="900">Spam Filter</text>
+            <text x="310" y="138" text-anchor="middle" fill="#64748b" font-size="9">NLP classifier</text>
+            <text x="310" y="152" text-anchor="middle" fill="#64748b" font-size="9">Bayesian + neural</text>
+            <line x1="310" y1="160" x2="310" y2="165" stroke="#10b981" stroke-width="1.5"/>
+
+            <!-- Touchpoint 4: Autocorrect -->
+            <circle cx="420" cy="180" r="14" fill="rgba(139,92,246,0.3)" stroke="#8b5cf6" stroke-width="2.5"/>
+            <text x="420" y="185" text-anchor="middle" fill="#c4b5fd" font-size="13">⌨️</text>
+            <rect x="360" y="228" width="120" height="60" rx="12" fill="rgba(139,92,246,0.08)" stroke="rgba(139,92,246,0.3)" stroke-width="1.5"/>
+            <text x="420" y="250" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Autocorrect</text>
+            <text x="420" y="266" text-anchor="middle" fill="#64748b" font-size="9">language model</text>
+            <text x="420" y="280" text-anchor="middle" fill="#64748b" font-size="9">next-word prediction</text>
+            <line x1="420" y1="195" x2="420" y2="227" stroke="#8b5cf6" stroke-width="1.5"/>
+
+            <!-- Touchpoint 5: Voice Assistant -->
+            <circle cx="535" cy="180" r="14" fill="rgba(34,211,238,0.3)" stroke="#22d3ee" stroke-width="2.5"/>
+            <text x="535" y="185" text-anchor="middle" fill="#a5f3fc" font-size="13">🎤</text>
+            <rect x="475" y="100" width="120" height="60" rx="12" fill="rgba(34,211,238,0.08)" stroke="rgba(34,211,238,0.3)" stroke-width="1.5"/>
+            <text x="535" y="122" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="900">Voice Assistant</text>
+            <text x="535" y="138" text-anchor="middle" fill="#64748b" font-size="9">speech → text → NLU</text>
+            <text x="535" y="152" text-anchor="middle" fill="#64748b" font-size="9">→ intent → response</text>
+            <line x1="535" y1="160" x2="535" y2="165" stroke="#22d3ee" stroke-width="1.5"/>
+
+            <!-- Touchpoint 6: Fraud Detection -->
+            <circle cx="650" cy="180" r="14" fill="rgba(236,72,153,0.3)" stroke="#ec4899" stroke-width="2.5"/>
+            <text x="650" y="185" text-anchor="middle" fill="#f9a8d4" font-size="13">💳</text>
+            <rect x="590" y="228" width="120" height="60" rx="12" fill="rgba(236,72,153,0.08)" stroke="rgba(236,72,153,0.3)" stroke-width="1.5"/>
+            <text x="650" y="250" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="900">Fraud Score</text>
+            <text x="650" y="266" text-anchor="middle" fill="#64748b" font-size="9">anomaly detection</text>
+            <text x="650" y="280" text-anchor="middle" fill="#64748b" font-size="9">&lt;50ms latency</text>
+            <line x1="650" y1="195" x2="650" y2="227" stroke="#ec4899" stroke-width="1.5"/>
+
+            <text x="380" y="352" text-anchor="middle" fill="#64748b" font-size="11">Every circle is a model call. Most run in under 100ms without you noticing.</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">A typical weekday involves 10–30 distinct AI model inferences without the user doing anything explicit to trigger them.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Email Spam Filter — How It Works</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Modern spam filters are ensemble systems that combine multiple signals, not a single model. Gmail's spam filter uses a neural network that looks at email content, sender reputation, and your personal behavior patterns simultaneously.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Signal</th>
+              <th>What the model looks at</th>
+              <th>Why it matters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Content features</td>
+              <td>Subject, body, links, attachments, HTML structure</td>
+              <td>Spam wording patterns are learnable even when obfuscated</td>
+            </tr>
+            <tr>
+              <td>Sender reputation</td>
+              <td>Domain age, IP history, authentication (SPF/DKIM), complaint rate</td>
+              <td>New domains with no history are statistically more likely to spam</td>
+            </tr>
+            <tr>
+              <td>Personal behavior</td>
+              <td>Did you mark similar senders as spam? Open rate from this domain?</td>
+              <td>Personalizes the filter so your newsletter is not someone else's spam</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Email spam filter pipeline from incoming email to inbox or spam folder">
+            <defs>
+              <marker id="spamArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="20" y="60" width="120" height="52" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="80" y="88" text-anchor="middle" fill="#dbeafe" font-size="11" font-weight="900">Incoming email</text>
+            <text x="80" y="104" text-anchor="middle" fill="#64748b" font-size="10">raw message</text>
+
+            <line x1="142" y1="86" x2="168" y2="86" stroke="#22d3ee" stroke-width="2" marker-end="url(#spamArrow)"/>
+
+            <rect x="170" y="50" width="120" height="72" rx="12" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="230" y="78" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="900">Feature</text>
+            <text x="230" y="94" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="900">Extraction</text>
+            <text x="230" y="112" text-anchor="middle" fill="#64748b" font-size="9">content + sender + behavior</text>
+
+            <line x1="292" y1="86" x2="318" y2="86" stroke="#22d3ee" stroke-width="2" marker-end="url(#spamArrow)"/>
+
+            <rect x="320" y="50" width="120" height="72" rx="12" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="380" y="78" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">NLP</text>
+            <text x="380" y="94" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Classifier</text>
+            <text x="380" y="112" text-anchor="middle" fill="#64748b" font-size="9">spam probability score</text>
+
+            <line x1="442" y1="86" x2="468" y2="86" stroke="#22d3ee" stroke-width="2" marker-end="url(#spamArrow)"/>
+
+            <rect x="470" y="50" width="120" height="72" rx="12" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="530" y="78" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Threshold</text>
+            <text x="530" y="94" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Decision</text>
+            <text x="530" y="112" text-anchor="middle" fill="#64748b" font-size="9">score &gt; 0.85 → spam</text>
+
+            <line x1="592" y1="72" x2="618" y2="52" stroke="#22d3ee" stroke-width="2" marker-end="url(#spamArrow)"/>
+            <line x1="592" y1="100" x2="618" y2="118" stroke="#22d3ee" stroke-width="2" marker-end="url(#spamArrow)"/>
+
+            <rect x="620" y="36" width="110" height="34" rx="10" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="675" y="57" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="900">✓ Inbox</text>
+
+            <rect x="620" y="104" width="110" height="34" rx="10" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="675" y="125" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="900">✗ Spam</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Voice Assistants — Multi-Model Pipeline</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The key insight</div>
+          <p>"Hey Siri, set a timer for 10 minutes" is not one AI call — it is a <strong>pipeline of four distinct models</strong> chained together. Each step is a separate ML model with a different architecture and training dataset.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Pipeline step</th>
+              <th>Model type</th>
+              <th>Input → Output</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Wake word detection</td>
+              <td>Tiny on-device neural network</td>
+              <td>Audio stream → "wake word detected / not detected"</td>
+            </tr>
+            <tr>
+              <td>Automatic speech recognition (ASR)</td>
+              <td>Transformer (e.g. Whisper-style)</td>
+              <td>Audio waveform → text transcript</td>
+            </tr>
+            <tr>
+              <td>Natural language understanding (NLU)</td>
+              <td>Intent classification + slot filling</td>
+              <td>Text → intent (SetTimer) + slots (duration: 10 min)</td>
+            </tr>
+            <tr>
+              <td>Action execution</td>
+              <td>Deterministic logic (not ML)</td>
+              <td>Intent + slots → call OS timer API</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="memory-box">
+          <div class="label">AWS equivalent</div>
+          <p>Amazon Transcribe handles the ASR step. Amazon Lex handles intent classification and slot filling. For custom voice pipelines on AWS, chain Transcribe → Lambda → Lex → Lambda → your API.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Fraud Detection — Millisecond AI</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The invisible transaction guard</h3>
+        <p>Every time you tap your card, a fraud model scores the transaction in under 100 milliseconds. If the score exceeds a threshold, the bank declines it or adds friction (SMS code, call). This is one of the most latency-sensitive ML applications in existence.</p>
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">What the model sees</div>
+            <ul>
+              <li>Transaction amount, merchant category, location</li>
+              <li>Time of day, device fingerprint, IP</li>
+              <li>Velocity: how many transactions in the last hour</li>
+              <li>Deviation from your typical spending pattern</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Why rules alone fail</div>
+            <ul>
+              <li>Fraudsters test with $1 charges before big ones</li>
+              <li>Stolen cards used in same location as the victim</li>
+              <li>Normal spending patterns differ hugely across users</li>
+              <li>Rules are public knowledge — attackers optimize against them</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Every daily-life AI touchpoint maps to at least one AWS managed service. You do not need to train these models from scratch — the managed services have pre-trained models ready to call.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Daily touchpoint</th>
+              <th>AWS service</th>
+              <th>Key API / capability</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Face unlock / verification</td>
+              <td>Amazon Rekognition</td>
+              <td>CompareFaces, SearchFacesByImage, IndexFaces (creates a face collection)</td>
+            </tr>
+            <tr>
+              <td>Email spam classification</td>
+              <td>Amazon Comprehend</td>
+              <td>Custom classifier trained on your labeled email corpus, or DetectSentiment / DetectToxicContent for signal enrichment</td>
+            </tr>
+            <tr>
+              <td>Voice command processing</td>
+              <td>Amazon Transcribe + Amazon Lex</td>
+              <td>Transcribe: audio → text. Lex: text → intent + slots. Chain them in Lambda.</td>
+            </tr>
+            <tr>
+              <td>Product recommendations</td>
+              <td>Amazon Personalize</td>
+              <td>PutEvents (record user interactions), GetRecommendations (real-time ranked results)</td>
+            </tr>
+            <tr>
+              <td>Fraud / anomaly detection</td>
+              <td>Amazon Fraud Detector</td>
+              <td>GetEventPrediction — real-time fraud scoring with AWS-hosted models or your own</td>
+            </tr>
+            <tr>
+              <td>Autocorrect / text prediction</td>
+              <td>Amazon Bedrock (Titan Text)</td>
+              <td>InvokeModel with a prompt completion task; or SageMaker with a fine-tuned small language model</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="AWS service map for each daily AI touchpoint">
+            <defs>
+              <marker id="awsArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#f59e0b"/>
+              </marker>
+            </defs>
+            <!-- AWS cloud box -->
+            <rect x="20" y="20" width="720" height="160" rx="20" fill="rgba(255,153,0,0.05)" stroke="rgba(255,153,0,0.3)" stroke-width="2"/>
+            <text x="380" y="46" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">AWS AI Services — Daily Life Map</text>
+
+            <rect x="40" y="60" width="100" height="48" rx="10" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="90" y="84" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="900">Rekognition</text>
+            <text x="90" y="100" text-anchor="middle" fill="#64748b" font-size="9">face + vision</text>
+
+            <rect x="160" y="60" width="100" height="48" rx="10" fill="rgba(16,185,129,0.10)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="210" y="84" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="900">Comprehend</text>
+            <text x="210" y="100" text-anchor="middle" fill="#64748b" font-size="9">spam + sentiment</text>
+
+            <rect x="280" y="60" width="100" height="48" rx="10" fill="rgba(34,211,238,0.10)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="330" y="84" text-anchor="middle" fill="#a5f3fc" font-size="10" font-weight="900">Transcribe</text>
+            <text x="330" y="100" text-anchor="middle" fill="#64748b" font-size="9">speech → text</text>
+
+            <rect x="400" y="60" width="100" height="48" rx="10" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="450" y="84" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="900">Personalize</text>
+            <text x="450" y="100" text-anchor="middle" fill="#64748b" font-size="9">recommendations</text>
+
+            <rect x="520" y="60" width="100" height="48" rx="10" fill="rgba(236,72,153,0.10)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="570" y="84" text-anchor="middle" fill="#f9a8d4" font-size="10" font-weight="900">Fraud Detector</text>
+            <text x="570" y="100" text-anchor="middle" fill="#64748b" font-size="9">transaction scoring</text>
+
+            <rect x="640" y="60" width="100" height="48" rx="10" fill="rgba(59,130,246,0.10)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="690" y="84" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="900">Bedrock</text>
+            <text x="690" y="100" text-anchor="middle" fill="#64748b" font-size="9">generation + NLU</text>
+
+            <text x="380" y="148" text-anchor="middle" fill="#64748b" font-size="10">All return results via API · No model training required for managed services · Pay per call</text>
+            <text x="380" y="166" text-anchor="middle" fill="#64748b" font-size="10">SageMaker sits below all of these when you need custom model training</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>AI as invisible infrastructure</h3>
+        <p>You do not think about the TCP/IP stack when you browse the web. You will not think about ML models when you unlock your phone. AI is becoming the same kind of invisible infrastructure — you will build on top of it without necessarily thinking about what is underneath. The AWS managed services are that infrastructure layer.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Infrastructure stack diagram showing AI as a layer below applications">
+            <rect x="20" y="20" width="720" height="40" rx="10" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="380" y="45" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">Your Application (what users see)</text>
+
+            <rect x="20" y="70" width="720" height="40" rx="10" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="380" y="95" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">AWS AI Services (Rekognition · Comprehend · Personalize · Bedrock · Transcribe)</text>
+
+            <rect x="20" y="120" width="720" height="30" rx="10" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="380" y="140" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="900">Pre-trained ML models + GPUs + data pipelines (invisible to you)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Using face recognition as the only authentication factor. Rekognition CompareFaces has a confidence score, not a binary guarantee. At 99.9% accuracy across 1,000 users you still get ~1 false acceptance. Always pair biometrics with a second factor for sensitive actions.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Sending audio to Transcribe without filtering silence or noise first. Raw microphone input from a noisy environment degrades transcription accuracy significantly. Pre-process: apply noise suppression and voice activity detection before calling the API.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Forgetting that Fraud Detector and Comprehend are not free at high volume. Daily-life AI appears seamless because it is subsidized by scale. When you build these features yourself, model the cost per inference early — 1,000 Rekognition calls/day is fine; 10 million may need SageMaker with batch inference.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Common interview question</div>
+          <p>"Design a spam filter for a startup email service." The answer should cover: feature engineering (text + sender metadata), supervised learning on labeled examples, a retraining pipeline as new spam patterns emerge, and a fallback to quarantine for borderline scores.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Reverse-engineering drill</div>
+          <p>For each user experience below, describe the ML pipeline that produces it.</p>
+          <ul>
+            <li>Your bank sends you an instant push notification: "Did you just spend $340 at a restaurant you've never visited, 500 miles from home?"</li>
+            <li>Google Maps shows you a warning: "Heavy traffic ahead, arrive 12 minutes later than usual."</li>
+            <li>Your iPhone keyboard suggests the exact right next word before you finish typing.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Bank notification: real-time fraud model scores transaction; location + amount + merchant + velocity anomaly triggers high score; decision engine fires push notification via rules above threshold.</li>
+            <li>Google Maps: historical traffic time-series + current sensor data + crowd-sourced speed reports feed a regression model; predicted ETA is compared to normal and the difference shown.</li>
+            <li>iPhone keyboard: small on-device language model (neural n-gram or transformer) predicts next-word probability distribution from context; top candidate shown as suggestion.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>How many ML models run when you say "Hey Siri, set a timer"?</strong>
+              <p>At least three: wake word detection, speech-to-text (ASR), and natural language understanding (intent + slot classification). The final action execution is deterministic code, not ML.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Which AWS service would you use for real-time transaction fraud scoring?</strong>
+              <p>Amazon Fraud Detector — it provides GetEventPrediction for real-time scoring and can use AWS-managed models trained on Amazon's own fraud data as a baseline, plus your custom signals.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why do spam filters need retraining over time?</strong>
+              <p>Because spammers adapt to defeat the model. A static trained model learns today's patterns; tomorrow's adversarial rewording will defeat it. Continuous retraining on new examples keeps the model current — a concept called handling concept drift.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>AI in daily life is invisible infrastructure. Before you build any of it yourself, check if AWS has a managed service — it almost certainly does. Use managed services for common patterns; save custom SageMaker training for genuinely novel problems.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <a class="prev" href="02-real-world-ai.html">
+        <div>
+          <div class="dir">← Previous</div>
+          <div class="title">Byte 2 · Real-world AI</div>
+        </div>
+      </a>
+      <a class="next" href="04-what-is-a-model.html">
+        <div>
+          <div class="dir">Next →</div>
+          <div class="title">Byte 4 · What is a Model</div>
+        </div>
+      </a>
+    </div>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 1 / Byte 3 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

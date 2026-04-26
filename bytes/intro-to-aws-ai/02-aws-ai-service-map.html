@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AWS AI Service Map — AWS AI Beginner Byte 2 · Module 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 2 · Module 2 · Intro to AWS AI</div>
+          <h1>AWS AI <span class="gradient">Service Map</span></h1>
+          <p>AWS offers a family of pre-trained AI services that cover the most common AI tasks in production applications. Each service is a managed API — you do not train models or manage infrastructure. You send data, you get predictions back.</p>
+          <div class="formula">text + image + speech + documents + predictions = AWS AI service categories</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the service map</a>
+            <a class="btn" href="#aws-lens">Which service when</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 310" role="img" aria-label="Hero diagram showing AWS AI service categories radiating from a central AWS cloud hub">
+            <defs>
+              <linearGradient id="hubGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.5)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.2)"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Central hub -->
+            <circle cx="190" cy="154" r="44" fill="url(#hubGrad)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="190" y="150" text-anchor="middle" fill="#e9d5ff" font-size="12" font-weight="900">AWS</text>
+            <text x="190" y="166" text-anchor="middle" fill="#e9d5ff" font-size="10">AI Services</text>
+
+            <!-- Spokes -->
+            <line x1="190" y1="110" x2="190" y2="68" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+            <line x1="224" y1="122" x2="276" y2="92" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+            <line x1="228" y1="162" x2="290" y2="182" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+            <line x1="190" y1="198" x2="190" y2="240" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+            <line x1="152" y1="162" x2="90" y2="182" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+            <line x1="156" y1="122" x2="104" y2="92" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+
+            <!-- GenAI node -->
+            <rect x="128" y="24" width="124" height="40" rx="12" fill="rgba(139,92,246,0.22)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="190" y="48" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Bedrock · GenAI</text>
+
+            <!-- Vision node -->
+            <rect x="278" y="68" width="90" height="40" rx="12" fill="rgba(34,211,238,0.2)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="323" y="93" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="900">Rekognition</text>
+
+            <!-- Custom ML node -->
+            <rect x="290" y="160" width="82" height="40" rx="12" fill="rgba(245,158,11,0.2)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="331" y="185" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">SageMaker</text>
+
+            <!-- Chatbot node -->
+            <rect x="130" y="240" width="120" height="40" rx="12" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="190" y="265" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">Lex · Chatbots</text>
+
+            <!-- Speech node -->
+            <rect x="8" y="160" width="82" height="40" rx="12" fill="rgba(236,72,153,0.2)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="49" y="178" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="900">Polly</text>
+            <text x="49" y="194" text-anchor="middle" fill="#f9a8d4" font-size="10">Transcribe</text>
+
+            <!-- Text/Language node -->
+            <rect x="10" y="68" width="96" height="40" rx="12" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="58" y="84" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Comprehend</text>
+            <text x="58" y="100" text-anchor="middle" fill="#93c5fd" font-size="10">Textract</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Too many services, no map</div>
+          <p>AWS has over 200 services and 7 distinct AI services. Teams new to the platform often either build everything from scratch (re-inventing what already exists) or call the wrong service for the job. The first step is a clear mental map: which service handles which type of data and which type of task.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Task you need to do</th>
+              <th>Wrong instinct</th>
+              <th>Right service</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Detect faces in photos</td>
+              <td>Train a custom CV model from scratch</td>
+              <td>Rekognition DetectFaces API</td>
+            </tr>
+            <tr>
+              <td>Summarize customer emails</td>
+              <td>Write keyword-extraction logic</td>
+              <td>Bedrock (Claude or Titan) with a summarize prompt</td>
+            </tr>
+            <tr>
+              <td>Convert audio to searchable text</td>
+              <td>Open-source Whisper on a self-managed server</td>
+              <td>Amazon Transcribe</td>
+            </tr>
+            <tr>
+              <td>Extract data from scanned invoices</td>
+              <td>Manual regex against OCR output</td>
+              <td>Amazon Textract AnalyzeDocument</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">One service per modality</div>
+          <p>A good heuristic: AWS has roughly one AI service per data modality. Images go to Rekognition. Speech goes to Polly or Transcribe. Text analysis goes to Comprehend. Documents go to Textract. Conversations go to Lex. Generation goes to Bedrock. Custom models go to SageMaker.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Without the map</div>
+            <p>You spend weeks evaluating every service, guessing which one handles your use case, and often land on SageMaker for everything — which is the most powerful but also the most complex.</p>
+            <div class="chips">
+              <span class="chip">wasted time</span>
+              <span class="chip">over-engineering</span>
+              <span class="chip">unnecessary ML work</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With the map</div>
+            <p>You match your input data type and task to the right managed service in minutes, call an API, and ship. SageMaker stays reserved for the genuinely custom work.</p>
+            <div class="chips">
+              <span class="chip">fast to value</span>
+              <span class="chip">right tool for job</span>
+              <span class="chip">managed = no ops</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>AWS AI services are <strong>fully managed, API-accessible machine learning capabilities</strong> built on models trained by Amazon (or third parties, in the case of Bedrock). You do not manage the underlying model, training pipeline, or inference infrastructure. You authenticate with IAM, call an API endpoint, and receive a structured response.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Service(s)</th>
+              <th>Core capability</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Vision</td>
+              <td>Rekognition</td>
+              <td>Object detection, face analysis, content moderation, text in images, video analysis</td>
+            </tr>
+            <tr>
+              <td>Text / Language</td>
+              <td>Comprehend</td>
+              <td>Sentiment, entities, key phrases, language detection, topic modeling, PII detection</td>
+            </tr>
+            <tr>
+              <td>Document</td>
+              <td>Textract</td>
+              <td>OCR + structure extraction: tables, forms, key-value pairs from scanned documents</td>
+            </tr>
+            <tr>
+              <td>Speech out</td>
+              <td>Polly</td>
+              <td>Text-to-speech in 60+ voices and 30+ languages, including neural voices</td>
+            </tr>
+            <tr>
+              <td>Speech in</td>
+              <td>Transcribe</td>
+              <td>Speech-to-text with speaker diarization, custom vocabulary, real-time or batch</td>
+            </tr>
+            <tr>
+              <td>Conversational AI</td>
+              <td>Lex</td>
+              <td>Intent recognition, slot filling, multi-turn dialog management for chatbots and IVR</td>
+            </tr>
+            <tr>
+              <td>Generative AI</td>
+              <td>Bedrock</td>
+              <td>Foundation models (Claude, Titan, Llama, Stable Diffusion) via a unified API</td>
+            </tr>
+            <tr>
+              <td>Custom ML</td>
+              <td>SageMaker</td>
+              <td>Full ML lifecycle: data labeling, training, hyperparameter tuning, deployment, monitoring</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" role="img" aria-label="AWS AI service grid organized by category rows showing input type, service name, and example use case">
+            <defs>
+              <marker id="gridArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <!-- Header row -->
+            <text x="90" y="28" text-anchor="middle" fill="#64748b" font-size="11" font-weight="900" text-transform="uppercase">Input Type</text>
+            <text x="310" y="28" text-anchor="middle" fill="#64748b" font-size="11" font-weight="900">Service</text>
+            <text x="580" y="28" text-anchor="middle" fill="#64748b" font-size="11" font-weight="900">Example Use Case</text>
+
+            <!-- Row 1 — Vision -->
+            <rect x="14" y="38" width="152" height="48" rx="12" fill="rgba(34,211,238,0.1)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="90" y="58" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="800">Image / Video</text>
+            <text x="90" y="74" text-anchor="middle" fill="#64748b" font-size="10">pixels, frames, thumbnails</text>
+            <line x1="166" y1="62" x2="196" y2="62" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#gridArrow)"/>
+            <rect x="196" y="38" width="228" height="48" rx="12" fill="rgba(34,211,238,0.07)" stroke="rgba(34,211,238,0.3)"/>
+            <text x="310" y="62" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="900">Rekognition</text>
+            <line x1="424" y1="62" x2="454" y2="62" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#gridArrow)"/>
+            <rect x="454" y="38" width="290" height="48" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="599" y="56" text-anchor="middle" fill="#a8b3cf" font-size="10">Detect unsafe content in user-uploaded photos</text>
+            <text x="599" y="72" text-anchor="middle" fill="#a8b3cf" font-size="10">Verify identity with face comparison</text>
+
+            <!-- Row 2 — Comprehend -->
+            <rect x="14" y="98" width="152" height="48" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="90" y="118" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="800">Text</text>
+            <text x="90" y="134" text-anchor="middle" fill="#64748b" font-size="10">reviews, emails, support tickets</text>
+            <line x1="166" y1="122" x2="196" y2="122" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#gridArrow)"/>
+            <rect x="196" y="98" width="228" height="48" rx="12" fill="rgba(59,130,246,0.07)" stroke="rgba(59,130,246,0.3)"/>
+            <text x="310" y="122" text-anchor="middle" fill="#bfdbfe" font-size="13" font-weight="900">Comprehend</text>
+            <line x1="424" y1="122" x2="454" y2="122" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#gridArrow)"/>
+            <rect x="454" y="98" width="290" height="48" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="599" y="116" text-anchor="middle" fill="#a8b3cf" font-size="10">Classify customer sentiment in product reviews</text>
+            <text x="599" y="132" text-anchor="middle" fill="#a8b3cf" font-size="10">Extract named entities from legal documents</text>
+
+            <!-- Row 3 — Textract -->
+            <rect x="14" y="158" width="152" height="48" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="90" y="178" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">Documents</text>
+            <text x="90" y="194" text-anchor="middle" fill="#64748b" font-size="10">PDFs, scans, forms</text>
+            <line x1="166" y1="182" x2="196" y2="182" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#gridArrow)"/>
+            <rect x="196" y="158" width="228" height="48" rx="12" fill="rgba(245,158,11,0.07)" stroke="rgba(245,158,11,0.3)"/>
+            <text x="310" y="182" text-anchor="middle" fill="#fef08a" font-size="13" font-weight="900">Textract</text>
+            <line x1="424" y1="182" x2="454" y2="182" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#gridArrow)"/>
+            <rect x="454" y="158" width="290" height="48" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="599" y="176" text-anchor="middle" fill="#a8b3cf" font-size="10">Extract fields from insurance claim forms</text>
+            <text x="599" y="192" text-anchor="middle" fill="#a8b3cf" font-size="10">Parse tables from scanned financial statements</text>
+
+            <!-- Row 4 — Speech -->
+            <rect x="14" y="218" width="152" height="48" rx="12" fill="rgba(236,72,153,0.1)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="90" y="238" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="800">Audio / Speech</text>
+            <text x="90" y="254" text-anchor="middle" fill="#64748b" font-size="10">microphone, call recordings</text>
+            <line x1="166" y1="242" x2="196" y2="242" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#gridArrow)"/>
+            <rect x="196" y="218" width="228" height="48" rx="12" fill="rgba(236,72,153,0.07)" stroke="rgba(236,72,153,0.3)"/>
+            <text x="310" y="236" text-anchor="middle" fill="#fce7f3" font-size="11" font-weight="900">Polly (speech out)</text>
+            <text x="310" y="252" text-anchor="middle" fill="#fce7f3" font-size="11" font-weight="900">Transcribe (speech in)</text>
+            <line x1="424" y1="242" x2="454" y2="242" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#gridArrow)"/>
+            <rect x="454" y="218" width="290" height="48" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="599" y="236" text-anchor="middle" fill="#a8b3cf" font-size="10">Read out navigation instructions (Polly)</text>
+            <text x="599" y="252" text-anchor="middle" fill="#a8b3cf" font-size="10">Transcribe customer service calls (Transcribe)</text>
+
+            <!-- Row 5 — Lex -->
+            <rect x="14" y="278" width="152" height="48" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="90" y="298" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">Conversation</text>
+            <text x="90" y="314" text-anchor="middle" fill="#64748b" font-size="10">user intents, dialog turns</text>
+            <line x1="166" y1="302" x2="196" y2="302" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#gridArrow)"/>
+            <rect x="196" y="278" width="228" height="48" rx="12" fill="rgba(16,185,129,0.07)" stroke="rgba(16,185,129,0.3)"/>
+            <text x="310" y="302" text-anchor="middle" fill="#bbf7d0" font-size="13" font-weight="900">Lex</text>
+            <line x1="424" y1="302" x2="454" y2="302" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#gridArrow)"/>
+            <rect x="454" y="278" width="290" height="48" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="599" y="296" text-anchor="middle" fill="#a8b3cf" font-size="10">Build a bank account chatbot with intents</text>
+            <text x="599" y="312" text-anchor="middle" fill="#a8b3cf" font-size="10">Create an IVR phone tree without DTMF menus</text>
+
+            <!-- Row 6 — Bedrock -->
+            <rect x="14" y="338" width="152" height="48" rx="12" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="90" y="358" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="800">Any text / image</text>
+            <text x="90" y="374" text-anchor="middle" fill="#64748b" font-size="10">prompts, generation tasks</text>
+            <line x1="166" y1="362" x2="196" y2="362" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#gridArrow)"/>
+            <rect x="196" y="338" width="228" height="48" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="310" y="362" text-anchor="middle" fill="#e9d5ff" font-size="13" font-weight="900">Bedrock</text>
+            <line x1="424" y1="362" x2="454" y2="362" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#gridArrow)"/>
+            <rect x="454" y="338" width="290" height="48" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="599" y="356" text-anchor="middle" fill="#a8b3cf" font-size="10">Summarize legal contracts (Claude)</text>
+            <text x="599" y="372" text-anchor="middle" fill="#a8b3cf" font-size="10">Generate product images (Stable Diffusion)</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Match your data modality to the service. All services share the same IAM auth model, are billed per use, and need no model management.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Service Deep-Dive</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Each service has a distinct API shape. Below is a simplified sketch of what you send and what you receive for the core managed services.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>You send</th>
+              <th>You receive</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Rekognition</td>
+              <td>S3 image URL or raw bytes</td>
+              <td>List of labels with confidence scores, bounding boxes</td>
+            </tr>
+            <tr>
+              <td>Comprehend</td>
+              <td>UTF-8 text string, language code</td>
+              <td>Sentiment score (POSITIVE/NEGATIVE/NEUTRAL/MIXED), entity list</td>
+            </tr>
+            <tr>
+              <td>Textract</td>
+              <td>S3 document URL (PDF or image)</td>
+              <td>Blocks: PAGE, LINE, WORD, TABLE, CELL with geometry</td>
+            </tr>
+            <tr>
+              <td>Transcribe</td>
+              <td>S3 audio URL or streaming audio bytes</td>
+              <td>Transcript JSON with words, timestamps, speaker labels</td>
+            </tr>
+            <tr>
+              <td>Polly</td>
+              <td>Text string, VoiceId, OutputFormat</td>
+              <td>Audio stream (MP3, Ogg, PCM)</td>
+            </tr>
+            <tr>
+              <td>Lex</td>
+              <td>Text or audio utterance, session ID</td>
+              <td>Detected intent, filled slots, next elicitation prompt</td>
+            </tr>
+            <tr>
+              <td>Bedrock</td>
+              <td>JSON body with prompt and model ID</td>
+              <td>Generated text, image bytes, or embeddings depending on model</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">What managed means</div>
+          <p>When you call a managed AI service, Amazon has already done the expensive parts: collected training data at scale, trained the model, optimized inference for low latency, replicated it across Regions, and wired up monitoring, auto-scaling, and versioning. Your API call hits that infrastructure and returns in milliseconds. You are renting a slice of Amazon's ML engineering investment.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Request lifecycle from your app through AWS API Gateway to the managed AI service model and back">
+            <defs>
+              <marker id="lifecycleArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <rect x="14" y="60" width="120" height="80" rx="16" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="74" y="96" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">Your App</text>
+            <text x="74" y="114" text-anchor="middle" fill="#64748b" font-size="10">boto3 / SDK</text>
+
+            <line x1="134" y1="100" x2="172" y2="100" stroke="#22d3ee" stroke-width="2" marker-end="url(#lifecycleArrow)"/>
+            <text x="153" y="93" text-anchor="middle" fill="#64748b" font-size="9">HTTPS</text>
+
+            <rect x="172" y="60" width="140" height="80" rx="16" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="242" y="92" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">AWS API</text>
+            <text x="242" y="108" text-anchor="middle" fill="#64748b" font-size="10">IAM auth + TLS</text>
+            <text x="242" y="124" text-anchor="middle" fill="#64748b" font-size="9">rate limiting + logging</text>
+
+            <line x1="312" y1="100" x2="350" y2="100" stroke="#22d3ee" stroke-width="2" marker-end="url(#lifecycleArrow)"/>
+
+            <rect x="350" y="60" width="160" height="80" rx="16" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="430" y="88" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">ML Inference</text>
+            <text x="430" y="106" text-anchor="middle" fill="#64748b" font-size="10">pre-trained model</text>
+            <text x="430" y="122" text-anchor="middle" fill="#64748b" font-size="9">GPU cluster / managed</text>
+
+            <line x1="510" y1="100" x2="548" y2="100" stroke="#22d3ee" stroke-width="2" marker-end="url(#lifecycleArrow)"/>
+
+            <rect x="548" y="60" width="180" height="80" rx="16" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="638" y="92" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Structured Response</text>
+            <text x="638" y="108" text-anchor="middle" fill="#64748b" font-size="10">JSON prediction</text>
+            <text x="638" y="124" text-anchor="middle" fill="#64748b" font-size="9">confidence + metadata</text>
+
+            <text x="380" y="170" text-anchor="middle" fill="#64748b" font-size="10">Entire round trip: typically 50–500 ms · billed per call · no server to maintain</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Specialist contractors you call on demand</h3>
+        <p>Think of each AWS AI service as a specialist contractor who is already expert in their domain. You do not train them — you call them, describe the job, and they hand you back the result. Rekognition is your computer-vision contractor. Comprehend is your language-analysis contractor. Bedrock is your generative writing contractor. SageMaker is what you use when you need a bespoke solution no contractor can provide out of the box.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Pick the service whose specialty matches your task. Use Bedrock for generation, Rekognition for vision, Comprehend for text analysis, Textract for documents, Polly/Transcribe for speech, Lex for conversations. SageMaker is for when no managed service fits.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>AWS deliberately designed these services to compose. A single user workflow might chain several together: Transcribe converts a customer call to text, Comprehend detects sentiment and entities, Bedrock generates a summary, and Polly reads it back to a supervisor — all via four API calls, no ML expertise required.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Pipeline showing Transcribe to Comprehend to Bedrock to Polly for a call analysis workflow">
+            <defs>
+              <marker id="pipeArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="14" y="40" width="148" height="80" rx="16" fill="rgba(236,72,153,0.1)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="88" y="76" text-anchor="middle" fill="#f9a8d4" font-size="13" font-weight="900">Transcribe</text>
+            <text x="88" y="96" text-anchor="middle" fill="#64748b" font-size="10">audio → text</text>
+            <line x1="162" y1="80" x2="192" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#pipeArrow)"/>
+
+            <rect x="192" y="40" width="148" height="80" rx="16" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="266" y="76" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">Comprehend</text>
+            <text x="266" y="96" text-anchor="middle" fill="#64748b" font-size="10">text → sentiment</text>
+            <line x1="340" y1="80" x2="370" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#pipeArrow)"/>
+
+            <rect x="370" y="40" width="148" height="80" rx="16" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="444" y="76" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Bedrock</text>
+            <text x="444" y="96" text-anchor="middle" fill="#64748b" font-size="10">text → summary</text>
+            <line x1="518" y1="80" x2="548" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#pipeArrow)"/>
+
+            <rect x="548" y="40" width="198" height="80" rx="16" fill="rgba(236,72,153,0.1)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="647" y="76" text-anchor="middle" fill="#f9a8d4" font-size="13" font-weight="900">Polly</text>
+            <text x="647" y="96" text-anchor="middle" fill="#64748b" font-size="10">summary → audio playback</text>
+
+            <text x="380" y="140" text-anchor="middle" fill="#64748b" font-size="10">Four API calls. Zero ML training. Complete call-analysis pipeline.</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use a managed AI service when</div>
+            <ul>
+              <li>Your task matches a defined modality: vision, text, speech, documents, conversation, generation.</li>
+              <li>You want results within days, not weeks of ML work.</li>
+              <li>You can accept the model's general capability without custom tuning.</li>
+              <li>You want predictable per-call billing.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Fall back to SageMaker when</div>
+            <ul>
+              <li>No managed service covers your specific domain or output format.</li>
+              <li>You need to fine-tune a model on proprietary data.</li>
+              <li>You need full control over model architecture or training.</li>
+              <li>You have unique inference latency or throughput SLAs.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Mismatching service to modality</div>
+          <p>Using Comprehend on raw binary image bytes, or feeding Rekognition a plain-text string, returns errors or nonsensical results. Always confirm you are sending the right data type for the service.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Treating Bedrock as a replacement for all other services</div>
+          <p>Bedrock's LLMs can describe an image if you pass it as multimodal input, but Rekognition is faster, cheaper, and more accurate for structured tasks like object detection or face comparison. Use the right tool for each subtask.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Forgetting IAM permissions</div>
+          <p>Every AWS AI API call requires IAM authorization. A common beginner error is getting an AccessDeniedException and assuming the service is broken. Always attach the correct IAM policy (e.g. <code>rekognition:DetectLabels</code>) to the calling role.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Architecture note</div>
+          <p>AWS AI services are Region-scoped. Rekognition in us-east-1 is a different endpoint from Rekognition in eu-west-1. If you store data in an EU Region for data residency, call the EU endpoint — your data never crosses to the US.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Service matching drill</div>
+          <p>Match each task to the correct AWS AI service.</p>
+          <ul>
+            <li>Identify whether a product photo contains a knife or firearm before publishing</li>
+            <li>Convert a doctor's dictated notes into a written patient record</li>
+            <li>Extract invoice number, date, and total from a scanned PDF invoice</li>
+            <li>Build a hotel reservation bot for a website</li>
+            <li>Read out turn-by-turn directions in a navigation app</li>
+            <li>Summarize a 50-page contract into three bullet points</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Knife/firearm in photo: Rekognition content moderation</li>
+            <li>Doctor dictation: Transcribe (Medical variant)</li>
+            <li>Invoice fields: Textract AnalyzeExpense</li>
+            <li>Reservation bot: Lex</li>
+            <li>Turn-by-turn voice: Polly</li>
+            <li>Contract summary: Bedrock (Claude or Titan)</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Which service would you use to extract table data from a scanned PDF?</strong>
+              <p>Amazon Textract. It performs OCR plus structural analysis — detecting tables, cells, forms, and key-value pairs — not just raw text extraction. Comprehend and Rekognition are not designed for document structure extraction.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the key difference between Polly and Transcribe?</strong>
+              <p>Polly converts text to speech (output direction: text in, audio out). Transcribe converts speech to text (input direction: audio in, text out). They handle the same modality in opposite directions.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>When would you choose SageMaker over a managed AWS AI service?</strong>
+              <p>When no managed service covers your specific task, when you need to train or fine-tune a model on your own data, or when you require control over model architecture, hyperparameters, or inference behavior that managed APIs do not expose.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>One service per modality: Rekognition (vision), Comprehend (text), Textract (documents), Polly (speech out), Transcribe (speech in), Lex (conversations), Bedrock (generation), SageMaker (custom ML). All are API-first, pay-per-use, and require no model management from you.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <a class="prev" href="01-what-is-aws.html">
+        <div>
+          <div class="dir">&#8592; Previous</div>
+          <div class="title">What is AWS</div>
+        </div>
+      </a>
+      <a class="next" href="03-managed-ai-vs-build-your-own.html">
+        <div>
+          <div class="dir">Next &#8594;</div>
+          <div class="title">Managed AI vs Build-Your-Own</div>
+        </div>
+      </a>
+    </div>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 2 / Byte 2 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

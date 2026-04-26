@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI vs Traditional Software — AWS AI Beginner Byte 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 5 · Module 1 · AI Basics</div>
+          <h1>AI vs <span class="gradient">Traditional Software</span></h1>
+          <p>Traditional software follows explicit rules written by developers. AI systems learn patterns from examples, then make probabilistic predictions on new inputs. The operational difference is not “smart vs dumb.” It is <strong>rules you specify</strong> versus <strong>behavior a model infers</strong>.</p>
+          <div class="formula">traditional = if/else rules &nbsp;&nbsp;|&nbsp;&nbsp; AI = train → infer → predict</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the comparison</a>
+            <a class="btn" href="#aws-lens">Map it to AWS services</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram comparing traditional rules on the left and AI model training and inference on the right">
+            <defs>
+              <linearGradient id="leftGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(59,130,246,0.24)"/>
+                <stop offset="100%" stop-color="rgba(59,130,246,0.06)"/>
+              </linearGradient>
+              <linearGradient id="rightGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.24)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.06)"/>
+              </linearGradient>
+              <marker id="heroArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <rect x="18" y="22" width="150" height="244" rx="18" fill="url(#leftGrad)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="93" y="48" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">Traditional</text>
+            <rect x="34" y="68" width="118" height="34" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="93" y="90" text-anchor="middle" fill="#dbeafe" font-size="10" class="mono">if amount &gt; 1000</text>
+            <rect x="34" y="114" width="118" height="34" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="93" y="136" text-anchor="middle" fill="#dbeafe" font-size="10" class="mono">then require approval</text>
+            <rect x="34" y="160" width="118" height="34" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="93" y="182" text-anchor="middle" fill="#dbeafe" font-size="10" class="mono">else auto-approve</text>
+            <text x="93" y="226" text-anchor="middle" fill="#64748b" font-size="10">Behavior is hand-coded</text>
+            <text x="93" y="242" text-anchor="middle" fill="#64748b" font-size="10">Every edge case needs a rule</text>
+
+            <rect x="212" y="22" width="150" height="244" rx="18" fill="url(#rightGrad)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="287" y="48" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">AI</text>
+            <rect x="228" y="66" width="118" height="28" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="287" y="84" text-anchor="middle" fill="#f5d0fe" font-size="10" class="mono">examples + labels</text>
+            <line x1="287" y1="96" x2="287" y2="122" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <rect x="228" y="124" width="118" height="34" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="287" y="146" text-anchor="middle" fill="#f5d0fe" font-size="10" class="mono">train a model</text>
+            <line x1="287" y1="160" x2="287" y2="186" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArrow)"/>
+            <rect x="228" y="188" width="118" height="34" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="287" y="210" text-anchor="middle" fill="#f5d0fe" font-size="10" class="mono">predict on new input</text>
+            <text x="287" y="242" text-anchor="middle" fill="#64748b" font-size="10">Behavior is learned</text>
+            <text x="287" y="258" text-anchor="middle" fill="#64748b" font-size="10">Outputs are probabilistic</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why this distinction matters</div>
+          <p>Teams often say “we should use AI” when the real question is simpler: <em>is this task a rule problem or a pattern problem?</em> If you can write exact logic for every case, traditional software is easier to test, cheaper to run, and more predictable. If the task depends on fuzzy language, images, speech, or exceptions too numerous to enumerate, rules become brittle fast.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Why rules struggle</th>
+              <th>What AI can do</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Spam detection</td>
+              <td>Spammers keep changing wording</td>
+              <td>Learn suspicious patterns across many examples</td>
+            </tr>
+            <tr>
+              <td>Photo classification</td>
+              <td>Impossible to hand-code every pixel arrangement</td>
+              <td>Infer visual features from labeled images</td>
+            </tr>
+            <tr>
+              <td>Chatbot responses</td>
+              <td>Users ask the same thing in thousands of ways</td>
+              <td>Generalize across natural-language variations</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>Traditional software tells the computer <strong>how</strong> to solve the problem. AI often gives the system examples so it can learn <strong>what patterns lead to the right answer</strong>. One is authored logic. The other is learned behavior.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Traditional software</div>
+            <p>You write exact steps: validate input, apply rules, branch, calculate, return output.</p>
+            <div class="chips">
+              <span class="chip">deterministic</span>
+              <span class="chip">explicit rules</span>
+              <span class="chip">predictable output</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">AI system</div>
+            <p>You prepare data, train or choose a model, then let the model estimate the best output for unseen input.</p>
+            <div class="chips">
+              <span class="chip">probabilistic</span>
+              <span class="chip">pattern recognition</span>
+              <span class="chip">generalization</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Traditional software</strong> is a system where the transformation from input to output is primarily specified by human-authored instructions, decision trees, formulas, and control flow.</p>
+        <p><strong>AI software</strong>, in this byte, means software that uses a trained model to map inputs to outputs by learned parameters rather than only explicit hand-written rules. The model may classify, generate, rank, detect, extract, or predict.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Traditional software</th>
+              <th>AI software</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Source of behavior</td>
+              <td>Human-coded logic</td>
+              <td>Learned weights + inference logic</td>
+            </tr>
+            <tr>
+              <td>Best for</td>
+              <td>Well-defined rules and calculations</td>
+              <td>Ambiguous patterns in text, images, speech, behavior</td>
+            </tr>
+            <tr>
+              <td>Testing style</td>
+              <td>Exact expected outputs</td>
+              <td>Accuracy, precision, recall, human evals</td>
+            </tr>
+            <tr>
+              <td>Failure mode</td>
+              <td>Bug in logic</td>
+              <td>Bad prediction, drift, hallucination, bias</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" role="img" aria-label="Side-by-side flow of traditional software versus AI pipeline from data to prediction">
+            <defs>
+              <marker id="flowArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <text x="190" y="34" text-anchor="middle" fill="#93c5fd" font-size="16" font-weight="900">Traditional Software Flow</text>
+            <rect x="40" y="62" width="300" height="286" rx="20" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="2"/>
+            <rect x="70" y="92" width="240" height="42" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="190" y="119" text-anchor="middle" fill="#dbeafe" font-size="12" class="mono">Input arrives</text>
+            <line x1="190" y1="134" x2="190" y2="162" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="70" y="172" width="240" height="52" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="190" y="198" text-anchor="middle" fill="#dbeafe" font-size="12" class="mono">Apply explicit rules</text>
+            <text x="190" y="214" text-anchor="middle" fill="#64748b" font-size="10">if / else / formulas / thresholds</text>
+            <line x1="190" y1="224" x2="190" y2="252" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="70" y="262" width="240" height="52" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="190" y="288" text-anchor="middle" fill="#dbeafe" font-size="12" class="mono">Return exact output</text>
+            <text x="190" y="304" text-anchor="middle" fill="#64748b" font-size="10">same input + same state = same answer</text>
+
+            <text x="570" y="34" text-anchor="middle" fill="#c4b5fd" font-size="16" font-weight="900">AI System Flow</text>
+            <rect x="420" y="62" width="300" height="286" rx="20" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="2"/>
+            <rect x="450" y="86" width="240" height="42" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="570" y="112" text-anchor="middle" fill="#f5d0fe" font-size="12" class="mono">Training data</text>
+            <line x1="570" y1="128" x2="570" y2="154" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="450" y="164" width="240" height="52" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="570" y="190" text-anchor="middle" fill="#f5d0fe" font-size="12" class="mono">Train or select model</text>
+            <text x="570" y="206" text-anchor="middle" fill="#64748b" font-size="10">learn weights from examples</text>
+            <line x1="570" y1="216" x2="570" y2="242" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow)"/>
+            <rect x="450" y="252" width="240" height="52" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="570" y="278" text-anchor="middle" fill="#f5d0fe" font-size="12" class="mono">Inference on new input</text>
+            <text x="570" y="294" text-anchor="middle" fill="#64748b" font-size="10">predict best output with confidence</text>
+
+            <text x="190" y="366" text-anchor="middle" fill="#93c5fd" font-size="11">Logic is authored directly.</text>
+            <text x="570" y="366" text-anchor="middle" fill="#c4b5fd" font-size="11">Behavior is learned from data.</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Traditional software compiles human rules. AI compiles patterns from data into model weights, then uses those weights during inference.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The contrast becomes obvious in code. A deterministic rules engine is easy to inspect but grows brittle. An AI workflow is shorter at the call site, but the learned behavior lives inside the model rather than the source file.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Rule-based fraud flag</div>
+            <div class="code"><span class="kw">def</span> <span class="fn">flag_transaction</span>(amount, country, velocity):
+    <span class="kw">if</span> amount &gt; <span class="num">5000</span>:
+        <span class="kw">return</span> <span class="str">"review"</span>
+    <span class="kw">if</span> country <span class="kw">not in</span> {<span class="str">"US"</span>, <span class="str">"CA"</span>} <span class="kw">and</span> velocity &gt; <span class="num">3</span>:
+        <span class="kw">return</span> <span class="str">"review"</span>
+    <span class="kw">return</span> <span class="str">"approve"</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Model-based fraud score</div>
+            <div class="code"><span class="kw">import</span> boto3
+
+runtime = boto3.client(<span class="str">"sagemaker-runtime"</span>)
+
+payload = {
+  <span class="str">"amount"</span>: <span class="num">7420</span>,
+  <span class="str">"country"</span>: <span class="str">"BR"</span>,
+  <span class="str">"velocity_1h"</span>: <span class="num">4</span>,
+  <span class="str">"device_trust"</span>: <span class="num">0.31</span>
+}
+
+response = runtime.invoke_endpoint(
+  EndpointName=<span class="str">"fraud-score-v1"</span>,
+  Body=json.dumps(payload),
+  ContentType=<span class="str">"application/json"</span>
+)
+
+<span class="cm"># output: {"score": 0.92, "decision": "review"}</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">What changes operationally</div>
+          <p>With traditional software, you improve behavior by changing code. With AI, you often improve behavior by changing <strong>training data, model choice, prompts, retrieval context, thresholds, or evaluation criteria</strong>. The locus of control moves from pure code logic to a combination of data + model + orchestration.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Training loop versus inference loop for AI systems">
+            <defs>
+              <marker id="hoodArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <rect x="26" y="32" width="330" height="208" rx="18" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="191" y="58" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="900">Training Loop</text>
+            <rect x="54" y="82" width="120" height="40" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="114" y="107" text-anchor="middle" fill="#fff7ed" font-size="11">Collect data</text>
+            <rect x="208" y="82" width="120" height="40" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="268" y="107" text-anchor="middle" fill="#fff7ed" font-size="11">Label / curate</text>
+            <rect x="54" y="154" width="120" height="40" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="114" y="179" text-anchor="middle" fill="#fff7ed" font-size="11">Train / fine-tune</text>
+            <rect x="208" y="154" width="120" height="40" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="268" y="179" text-anchor="middle" fill="#fff7ed" font-size="11">Evaluate</text>
+            <line x1="174" y1="102" x2="208" y2="102" stroke="#ec4899" stroke-width="2" marker-end="url(#hoodArrow)"/>
+            <line x1="268" y1="122" x2="268" y2="154" stroke="#ec4899" stroke-width="2" marker-end="url(#hoodArrow)"/>
+            <line x1="208" y1="174" x2="174" y2="174" stroke="#ec4899" stroke-width="2" marker-end="url(#hoodArrow)"/>
+            <line x1="114" y1="154" x2="114" y2="122" stroke="#ec4899" stroke-width="2" marker-end="url(#hoodArrow)"/>
+
+            <rect x="404" y="32" width="330" height="208" rx="18" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="569" y="58" text-anchor="middle" fill="#c4b5fd" font-size="14" font-weight="900">Inference Loop</text>
+            <rect x="432" y="82" width="120" height="40" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="492" y="107" text-anchor="middle" fill="#f5d0fe" font-size="11">New input</text>
+            <rect x="586" y="82" width="120" height="40" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="646" y="107" text-anchor="middle" fill="#f5d0fe" font-size="11">Model inference</text>
+            <rect x="432" y="154" width="120" height="40" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="492" y="179" text-anchor="middle" fill="#f5d0fe" font-size="11">Confidence / score</text>
+            <rect x="586" y="154" width="120" height="40" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="646" y="179" text-anchor="middle" fill="#f5d0fe" font-size="11">Action in app</text>
+            <line x1="552" y1="102" x2="586" y2="102" stroke="#ec4899" stroke-width="2" marker-end="url(#hoodArrow)"/>
+            <line x1="646" y1="122" x2="646" y2="154" stroke="#ec4899" stroke-width="2" marker-end="url(#hoodArrow)"/>
+            <line x1="586" y1="174" x2="552" y2="174" stroke="#ec4899" stroke-width="2" marker-end="url(#hoodArrow)"/>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Training is how the model learns. Inference is how your application uses the trained model for real user requests.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Recipe book vs experienced chef</h3>
+        <p>Traditional software is like a recipe book: “if the sauce is too thick, add 20 ml of water.” AI is more like an experienced chef: after seeing thousands of dishes, the chef can taste and adjust even when the situation is not exactly in the recipe. The chef is flexible, but not perfectly explainable step by step.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" role="img" aria-label="Mental model diagram comparing recipe book and experienced chef">
+            <defs>
+              <marker id="mindArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <rect x="34" y="36" width="230" height="132" rx="18" fill="rgba(59,130,246,0.09)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="149" y="68" text-anchor="middle" fill="#93c5fd" font-size="14" font-weight="900">Recipe Book</text>
+            <text x="149" y="96" text-anchor="middle" fill="#dbeafe" font-size="11">Exact steps</text>
+            <text x="149" y="116" text-anchor="middle" fill="#dbeafe" font-size="11">Predictable outcomes</text>
+            <text x="149" y="136" text-anchor="middle" fill="#64748b" font-size="10">Good when rules are stable</text>
+
+            <line x1="264" y1="102" x2="362" y2="102" stroke="#8b5cf6" stroke-width="2" marker-end="url(#mindArrow)"/>
+
+            <rect x="398" y="36" width="328" height="132" rx="18" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="2"/>
+            <text x="562" y="68" text-anchor="middle" fill="#86efac" font-size="14" font-weight="900">Experienced Chef</text>
+            <text x="562" y="96" text-anchor="middle" fill="#dcfce7" font-size="11">Learns from many examples</text>
+            <text x="562" y="116" text-anchor="middle" fill="#dcfce7" font-size="11">Adapts to messy real inputs</text>
+            <text x="562" y="136" text-anchor="middle" fill="#64748b" font-size="10">Useful when the problem is pattern-heavy</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>If you can clearly describe the steps, start with software rules. If you can describe examples better than rules, AI becomes attractive.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>AWS AI services mostly expose <strong>inference as an API</strong>. You are not coding image rules by hand. You call a managed service that already learned the patterns.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>AWS service</th>
+              <th>Traditional alternative</th>
+              <th>Why AI is used</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Rekognition</td>
+              <td>Hand-coded pixel heuristics</td>
+              <td>Objects, faces, and scenes are pattern-recognition problems</td>
+            </tr>
+            <tr>
+              <td>Comprehend</td>
+              <td>Keyword lists and regex only</td>
+              <td>Sentiment and entities vary too much for fixed rules alone</td>
+            </tr>
+            <tr>
+              <td>Textract</td>
+              <td>Template-specific OCR scripts</td>
+              <td>Documents differ in layout, quality, and structure</td>
+            </tr>
+            <tr>
+              <td>Bedrock</td>
+              <td>Static templates or search-only workflows</td>
+              <td>Generation, summarization, and question answering need learned language models</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use traditional software when</div>
+            <ul>
+              <li>The business rule is stable and auditable.</li>
+              <li>Exact repeatability matters more than flexibility.</li>
+              <li>Errors are expensive and edge cases are knowable.</li>
+              <li>The problem is arithmetic, routing, validation, or state transitions.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use AI when</div>
+            <ul>
+              <li>The input is messy, human, visual, or ambiguous.</li>
+              <li>The pattern is easier to show with examples than to codify.</li>
+              <li>You can tolerate confidence scores instead of exact certainty.</li>
+              <li>You have enough data or a capable managed model.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" role="img" aria-label="Decision matrix comparing rule clarity and pattern ambiguity">
+            <rect x="98" y="28" width="560" height="160" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+            <line x1="378" y1="28" x2="378" y2="188" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+            <line x1="98" y1="108" x2="658" y2="108" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
+            <text x="378" y="218" text-anchor="middle" fill="#dbeafe" font-size="12" font-weight="800">Rule clarity → low to high</text>
+            <text x="24" y="112" fill="#f5d0fe" font-size="12" font-weight="800" transform="rotate(-90 24 112)">Pattern ambiguity → low to high</text>
+            <text x="238" y="74" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="800">Avoid overengineering</text>
+            <text x="518" y="74" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="800">Traditional wins</text>
+            <text x="238" y="154" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="800">AI or hybrid</text>
+            <text x="518" y="154" text-anchor="middle" fill="#86efac" font-size="12" font-weight="800">Hybrid sweet spot</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Calling something “AI” when a simple rules engine would do. This increases cost, latency, and unpredictability for no benefit.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Expecting AI outputs to behave like exact functions. AI systems need thresholds, human review, fallback logic, and evaluation loops.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Forgetting that most production systems are hybrids. An app may use traditional software for workflow, permissions, billing, and retries, while AI handles only the ambiguous subtask.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior-engineer test</div>
+          <p>If the business asks “why did the system do that?”, traditional logic can usually point to a branch. AI often answers with probabilities, retrieved context, or opaque model behavior. Design your monitoring and governance accordingly.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Classification drill</div>
+          <p>For each task below, decide whether you would start with rules, AI, or a hybrid approach.</p>
+          <ul>
+            <li>Reject passwords shorter than 12 characters</li>
+            <li>Detect whether a support email sounds angry</li>
+            <li>Summarize a 20-page PDF</li>
+            <li>Calculate sales tax for a known jurisdiction</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Password length: rules</li>
+            <li>Angry email detection: AI or hybrid</li>
+            <li>PDF summarization: AI</li>
+            <li>Sales tax calculation: rules, with data updates</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the main difference between AI and traditional software?</strong>
+              <p>Traditional software follows hand-written rules. AI uses a trained model to infer outputs from patterns in data.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why is image recognition usually an AI problem?</strong>
+              <p>Because it is impractical to hand-code every visual variation. Models can learn reusable features from many examples.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>How do most production systems actually work?</strong>
+              <p>As hybrids: traditional software manages workflow and guarantees, while AI handles ambiguous perception or generation tasks.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Traditional software is rule-first. AI is pattern-first. Use rules for certainty, AI for ambiguity, and hybrids for most real products.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 1 / Byte 5 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

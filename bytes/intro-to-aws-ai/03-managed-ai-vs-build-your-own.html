@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Managed AI vs Build-Your-Own — AWS AI Beginner Byte 3 · Module 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 3 · Module 2 · Intro to AWS AI</div>
+          <h1>Managed AI vs <span class="gradient">Build-Your-Own</span></h1>
+          <p>Managed AI means you call an API and get a prediction back — no data science team, no training pipeline, no GPU cluster. Build-your-own means you collect data, train a model, and manage everything end to end. The choice determines speed, cost, control, and how much ML expertise you need.</p>
+          <div class="formula">managed API call = hours &nbsp;|&nbsp; custom model training = months + data + expertise</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the tradeoff matrix</a>
+            <a class="btn" href="#aws-lens">Decision framework</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 310" role="img" aria-label="Hero diagram comparing managed AI path (short, fast) versus custom ML path (long, complex) side by side">
+            <defs>
+              <linearGradient id="managedGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.25)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.06)"/>
+              </linearGradient>
+              <linearGradient id="customGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(245,158,11,0.25)"/>
+                <stop offset="100%" stop-color="rgba(245,158,11,0.06)"/>
+              </linearGradient>
+              <marker id="heroM" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#10b981"/>
+              </marker>
+              <marker id="heroC" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#f59e0b"/>
+              </marker>
+            </defs>
+
+            <!-- Managed path -->
+            <rect x="14" y="18" width="152" height="272" rx="18" fill="url(#managedGrad)" stroke="#10b981" stroke-width="2"/>
+            <text x="90" y="44" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Managed AI</text>
+            <rect x="30" y="60" width="120" height="30" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="90" y="80" text-anchor="middle" fill="#d1fae5" font-size="10">Your app code</text>
+            <line x1="90" y1="90" x2="90" y2="110" stroke="#10b981" stroke-width="1.5" marker-end="url(#heroM)"/>
+            <rect x="30" y="110" width="120" height="30" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="90" y="130" text-anchor="middle" fill="#d1fae5" font-size="10">API call</text>
+            <line x1="90" y1="140" x2="90" y2="160" stroke="#10b981" stroke-width="1.5" marker-end="url(#heroM)"/>
+            <rect x="30" y="160" width="120" height="30" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="90" y="180" text-anchor="middle" fill="#d1fae5" font-size="10">Prediction JSON</text>
+            <text x="90" y="224" text-anchor="middle" fill="#64748b" font-size="9">Hours to first result</text>
+            <text x="90" y="240" text-anchor="middle" fill="#64748b" font-size="9">No ML team needed</text>
+            <text x="90" y="256" text-anchor="middle" fill="#10b981" font-size="9" font-weight="800">Fast · Simple · Less control</text>
+
+            <!-- Custom path -->
+            <rect x="214" y="18" width="152" height="272" rx="18" fill="url(#customGrad)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="290" y="44" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Build-Your-Own</text>
+            <rect x="230" y="58" width="120" height="22" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="290" y="73" text-anchor="middle" fill="#fef9c3" font-size="9">Collect &amp; label data</text>
+            <line x1="290" y1="80" x2="290" y2="93" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#heroC)"/>
+            <rect x="230" y="93" width="120" height="22" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="290" y="108" text-anchor="middle" fill="#fef9c3" font-size="9">Feature engineering</text>
+            <line x1="290" y1="115" x2="290" y2="128" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#heroC)"/>
+            <rect x="230" y="128" width="120" height="22" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="290" y="143" text-anchor="middle" fill="#fef9c3" font-size="9">Train model</text>
+            <line x1="290" y1="150" x2="290" y2="163" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#heroC)"/>
+            <rect x="230" y="163" width="120" height="22" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="290" y="178" text-anchor="middle" fill="#fef9c3" font-size="9">Evaluate &amp; tune</text>
+            <line x1="290" y1="185" x2="290" y2="198" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#heroC)"/>
+            <rect x="230" y="198" width="120" height="22" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="290" y="213" text-anchor="middle" fill="#fef9c3" font-size="9">Deploy endpoint</text>
+            <text x="290" y="248" text-anchor="middle" fill="#64748b" font-size="9">Weeks to months</text>
+            <text x="290" y="264" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="800">Slow · Complex · Full control</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">The trap of defaulting to custom</div>
+          <p>Many teams hear "AI project" and immediately think: hire ML engineers, collect training data, build pipelines, train a model. This path takes 3–12 months before any value is delivered to users. Meanwhile, a managed API call could have solved the same problem in an afternoon. The opposite trap is also real: teams call a managed service for a genuinely custom problem and wonder why accuracy is poor.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>Time to first prediction</th>
+              <th>ML expertise needed</th>
+              <th>Control over accuracy</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Managed API (Rekognition, Comprehend, Bedrock)</td>
+              <td>Minutes to hours</td>
+              <td>None (just API skills)</td>
+              <td>Low — you accept Amazon's pre-trained model</td>
+            </tr>
+            <tr>
+              <td>Fine-tuned model (Bedrock fine-tuning, Comprehend custom)</td>
+              <td>Days</td>
+              <td>Low (labeled data needed)</td>
+              <td>Medium — domain adaptation on top of base model</td>
+            </tr>
+            <tr>
+              <td>Custom model (SageMaker full training)</td>
+              <td>Weeks to months</td>
+              <td>High (ML engineers + data scientists)</td>
+              <td>Full — you own architecture, data, and results</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The restaurant analogy</div>
+          <p>Managed AI is ordering from a restaurant: fast, no kitchen required, consistent quality — but you eat what's on the menu. Build-your-own is cooking from scratch: you choose every ingredient and technique, but you need a chef, time, and a fully equipped kitchen. Most applications are better served by ordering smart than by building a kitchen.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card good">
+            <div class="tag badge-green">Managed AI</div>
+            <p>Amazon pre-trained the model on vast data you couldn't afford to collect. You inherit that investment via an API call. Your differentiation comes from how you use the output, not from the model itself.</p>
+            <div class="chips">
+              <span class="chip">fast time-to-value</span>
+              <span class="chip">no GPUs</span>
+              <span class="chip">predictable cost</span>
+            </div>
+          </div>
+          <div class="compare-card bad">
+            <div class="tag badge-amber">Custom ML</div>
+            <p>You control every layer. Useful when your domain is unique (medical imaging, proprietary financial signals, manufacturing defects) and no general model covers it adequately.</p>
+            <div class="chips">
+              <span class="chip">full control</span>
+              <span class="chip">domain expertise</span>
+              <span class="chip">high investment</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Managed AI</strong> refers to pre-trained ML models exposed via fully managed API endpoints. Amazon operates the model, the infrastructure, and the scaling. You authenticate, send input, receive structured output, and pay per call. No training pipeline, no model versioning, no GPU management on your side.</p>
+        <p><strong>Build-your-own (custom ML)</strong> means you own the training loop: data collection, labeling, preprocessing, model selection, training compute, hyperparameter tuning, evaluation, deployment, and ongoing monitoring. On AWS, this is primarily done via Amazon SageMaker, with optional use of EC2, S3, and ECR for containerized workloads.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Managed AI</th>
+              <th>Build-Your-Own</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Who trains the model</td>
+              <td>Amazon (or model provider)</td>
+              <td>You</td>
+            </tr>
+            <tr>
+              <td>Data requirement</td>
+              <td>None for inference; some for fine-tuning</td>
+              <td>Hundreds to millions of labeled examples</td>
+            </tr>
+            <tr>
+              <td>Infrastructure</td>
+              <td>Fully managed by AWS</td>
+              <td>You configure SageMaker training jobs + endpoints</td>
+            </tr>
+            <tr>
+              <td>Cost structure</td>
+              <td>Per API call or per token</td>
+              <td>Per training-hour + per inference-hour (EC2 instance type)</td>
+            </tr>
+            <tr>
+              <td>Accuracy for your domain</td>
+              <td>General-purpose; good for common tasks</td>
+              <td>High if you have sufficient domain-specific data</td>
+            </tr>
+            <tr>
+              <td>Typical AWS services</td>
+              <td>Bedrock, Rekognition, Comprehend, Textract, Polly, Transcribe, Lex</td>
+              <td>SageMaker, EC2 P/G instances, S3, ECR</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" role="img" aria-label="Tradeoff matrix with speed on Y axis and control on X axis, and cost indicated by bubble size, showing managed AI high-speed low-control and custom ML low-speed high-control">
+            <defs>
+              <marker id="matrixArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#64748b"/>
+              </marker>
+            </defs>
+
+            <!-- Axes -->
+            <line x1="80" y1="360" x2="720" y2="360" stroke="rgba(255,255,255,0.2)" stroke-width="2" marker-end="url(#matrixArrow)"/>
+            <line x1="80" y1="360" x2="80" y2="30" stroke="rgba(255,255,255,0.2)" stroke-width="2" marker-end="url(#matrixArrow)"/>
+
+            <!-- Axis labels -->
+            <text x="400" y="395" text-anchor="middle" fill="#a8b3cf" font-size="13" font-weight="800">Control over model &amp; accuracy →</text>
+            <text x="28" y="200" fill="#a8b3cf" font-size="13" font-weight="800" transform="rotate(-90 28 200)">Speed to production →</text>
+
+            <!-- Grid lines -->
+            <line x1="80" y1="195" x2="720" y2="195" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="4 4"/>
+            <line x1="400" y1="30" x2="400" y2="360" stroke="rgba(255,255,255,0.06)" stroke-width="1" stroke-dasharray="4 4"/>
+
+            <!-- Managed AI bubble (top-left: high speed, low control) -->
+            <circle cx="170" cy="90" r="68" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="2"/>
+            <text x="170" y="82" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Managed AI</text>
+            <text x="170" y="100" text-anchor="middle" fill="#64748b" font-size="10">Bedrock, Rekognition</text>
+            <text x="170" y="116" text-anchor="middle" fill="#64748b" font-size="10">Comprehend, Textract</text>
+
+            <!-- Fine-tuning bubble (middle) -->
+            <circle cx="400" cy="210" r="55" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="400" y="203" text-anchor="middle" fill="#a5f3fc" font-size="12" font-weight="900">Fine-tuning</text>
+            <text x="400" y="220" text-anchor="middle" fill="#64748b" font-size="10">Bedrock fine-tune</text>
+            <text x="400" y="235" text-anchor="middle" fill="#64748b" font-size="10">Comprehend Custom</text>
+
+            <!-- Custom ML bubble (bottom-right: low speed, high control) -->
+            <circle cx="620" cy="310" r="75" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="620" y="302" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">Custom ML</text>
+            <text x="620" y="320" text-anchor="middle" fill="#64748b" font-size="10">SageMaker full pipeline</text>
+            <text x="620" y="336" text-anchor="middle" fill="#64748b" font-size="10">PyTorch / TF on EC2</text>
+
+            <!-- Cost indicators -->
+            <text x="170" y="148" text-anchor="middle" fill="#10b981" font-size="10" font-weight="800">$ per API call</text>
+            <text x="400" y="260" text-anchor="middle" fill="#22d3ee" font-size="10" font-weight="800">$$ data + compute</text>
+            <text x="620" y="376" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="800">$$$ team + compute + ops</text>
+
+            <text x="400" y="18" text-anchor="middle" fill="#64748b" font-size="11">Bubble size reflects typical total investment (time + money + expertise)</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Managed AI wins on speed and cost. Custom ML wins on domain control. Fine-tuning sits between them — domain adaptation without a full training pipeline.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code Contrast</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The difference between the two paths is stark even in a first code snippet. The managed path is 8 lines. The custom path involves months of work before you write inference code.</p>
+        <div class="compare">
+          <div class="compare-card good">
+            <div class="tag badge-green">Managed — Bedrock sentiment prompt</div>
+            <div class="code"><span class="kw">import</span> boto3, json
+
+bedrock = boto3.client(<span class="str">"bedrock-runtime"</span>)
+
+body = {
+  <span class="str">"prompt"</span>: <span class="str">"Classify sentiment: 'The product broke on day one.'"</span>,
+  <span class="str">"max_tokens"</span>: <span class="num">20</span>
+}
+
+resp = bedrock.invoke_model(
+  modelId=<span class="str">"anthropic.claude-3-haiku-20240307-v1:0"</span>,
+  body=json.dumps(body)
+)
+<span class="cm"># response: {"completion": "NEGATIVE"}</span></div>
+          </div>
+          <div class="compare-card bad">
+            <div class="tag badge-amber">Custom — SageMaker training job (sketch)</div>
+            <div class="code"><span class="cm"># Step 1: Collect &amp; label 10,000+ examples</span>
+<span class="cm"># Step 2: Preprocess and upload to S3</span>
+<span class="cm"># Step 3: Define training script</span>
+
+<span class="kw">from</span> sagemaker.sklearn <span class="kw">import</span> SKLearn
+
+estimator = SKLearn(
+  entry_point=<span class="str">"train.py"</span>,
+  role=<span class="str">"arn:aws:iam::123:role/SageMakerRole"</span>,
+  instance_type=<span class="str">"ml.m5.xlarge"</span>
+)
+estimator.fit({<span class="str">"train"</span>: <span class="str">"s3://my-bucket/data/"</span>})
+
+<span class="cm"># Step 4: Deploy to endpoint</span>
+<span class="cm"># Step 5: Monitor for drift</span>
+<span class="cm"># Step 6: Retrain as data changes</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">What you manage vs what AWS manages</div>
+          <p>The Shared Responsibility Model extends to AI. With managed services, AWS is responsible for model accuracy on general tasks, scaling, patching, and infrastructure. With custom ML, you own accuracy on your specific task — including monitoring for model drift as your data distribution changes over time.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 230" role="img" aria-label="Responsibility stack showing what AWS manages versus what you manage for managed AI and custom ML">
+            <!-- Managed AI stack -->
+            <text x="185" y="26" text-anchor="middle" fill="#86efac" font-size="14" font-weight="900">Managed AI</text>
+            <rect x="30" y="36" width="310" height="172" rx="18" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-width="1.5"/>
+
+            <rect x="50" y="52" width="270" height="32" rx="10" fill="rgba(16,185,129,0.2)" stroke="rgba(16,185,129,0.4)"/>
+            <text x="185" y="73" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">Your app logic + prompt design</text>
+            <text x="50" y="98" fill="#10b981" font-size="9" font-weight="800">YOU OWN ↑</text>
+
+            <line x1="185" y1="100" x2="185" y2="106" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            <text x="185" y="106" text-anchor="middle" fill="#64748b" font-size="9">— AWS manages below this line —</text>
+
+            <rect x="50" y="114" width="270" height="24" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="185" y="131" text-anchor="middle" fill="#64748b" font-size="10">Pre-trained model + inference cluster</text>
+            <rect x="50" y="144" width="270" height="24" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="185" y="161" text-anchor="middle" fill="#64748b" font-size="10">Auto-scaling, availability, patching</text>
+            <rect x="50" y="174" width="270" height="24" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="185" y="191" text-anchor="middle" fill="#64748b" font-size="10">Hardware, networking, data centers</text>
+
+            <!-- Custom ML stack -->
+            <text x="575" y="26" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="900">Custom ML (SageMaker)</text>
+            <rect x="420" y="36" width="310" height="172" rx="18" fill="rgba(245,158,11,0.07)" stroke="#f59e0b" stroke-width="1.5"/>
+
+            <rect x="440" y="52" width="270" height="24" rx="8" fill="rgba(245,158,11,0.22)" stroke="rgba(245,158,11,0.4)"/>
+            <text x="575" y="69" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">Your app logic</text>
+            <rect x="440" y="82" width="270" height="24" rx="8" fill="rgba(245,158,11,0.14)" stroke="rgba(245,158,11,0.3)"/>
+            <text x="575" y="99" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">Model accuracy + monitoring + drift</text>
+            <rect x="440" y="112" width="270" height="24" rx="8" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.25)"/>
+            <text x="575" y="129" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">Training pipeline + data labeling</text>
+            <text x="440" y="150" fill="#f59e0b" font-size="9" font-weight="800">YOU OWN ↑</text>
+
+            <line x1="575" y1="152" x2="575" y2="158" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            <text x="575" y="158" text-anchor="middle" fill="#64748b" font-size="9">— AWS manages below this line —</text>
+
+            <rect x="440" y="164" width="270" height="24" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="575" y="181" text-anchor="middle" fill="#64748b" font-size="10">Hardware, networking, data centers</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">With managed AI you own only the top layer. With custom ML you own three layers down. More ownership means more power and more maintenance.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Renting vs buying a car</h3>
+        <p>Managed AI is like renting a car. You turn the key and drive — maintenance, insurance, registration are someone else's problem. You cannot repaint it or swap the engine. Build-your-own ML is buying and customizing a car: full control over every component, but you also handle servicing, breakdowns, and upgrades.</p>
+        <p>Most first-time AI features belong in the rental category. You move fast, prove value, and only buy the car once you know exactly which customizations you need that rental fleets cannot provide.</p>
+        <div class="memory-box">
+          <div class="label">Core decision rule</div>
+          <p>Default to managed. Switch to custom only when managed accuracy is provably insufficient for your domain and you have the labeled data + team to do better.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens — Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>AWS provides a natural ladder from managed to custom. You can start at any rung and move up only when needed — each step adds capability and cost in tandem.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="AWS AI decision ladder showing three rungs from fast managed API to fine-tuning to full custom SageMaker with arrows pointing right for more control">
+            <defs>
+              <marker id="ladderArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <!-- Rung 1 -->
+            <rect x="14" y="24" width="218" height="220" rx="18" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="2"/>
+            <text x="123" y="52" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Rung 1 — Start Here</text>
+            <text x="123" y="70" text-anchor="middle" fill="#64748b" font-size="10">Managed AI APIs</text>
+            <rect x="34" y="84" width="178" height="28" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="123" y="103" text-anchor="middle" fill="#d1fae5" font-size="10">Bedrock, Rekognition</text>
+            <rect x="34" y="120" width="178" height="28" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="123" y="139" text-anchor="middle" fill="#d1fae5" font-size="10">Comprehend, Textract</text>
+            <rect x="34" y="156" width="178" height="28" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="123" y="175" text-anchor="middle" fill="#d1fae5" font-size="10">Polly, Transcribe, Lex</text>
+            <text x="123" y="218" text-anchor="middle" fill="#10b981" font-size="10" font-weight="800">When: general task, fast launch</text>
+
+            <line x1="232" y1="134" x2="264" y2="134" stroke="#22d3ee" stroke-width="2" marker-end="url(#ladderArrow)"/>
+            <text x="248" y="126" text-anchor="middle" fill="#64748b" font-size="9">need domain fit</text>
+
+            <!-- Rung 2 -->
+            <rect x="264" y="24" width="218" height="220" rx="18" fill="rgba(34,211,238,0.08)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="373" y="52" text-anchor="middle" fill="#a5f3fc" font-size="13" font-weight="900">Rung 2 — Adapt</text>
+            <text x="373" y="70" text-anchor="middle" fill="#64748b" font-size="10">Fine-tuning &amp; custom classifiers</text>
+            <rect x="284" y="84" width="178" height="28" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="373" y="103" text-anchor="middle" fill="#e0f2fe" font-size="10">Bedrock fine-tuning</text>
+            <rect x="284" y="120" width="178" height="28" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="373" y="139" text-anchor="middle" fill="#e0f2fe" font-size="10">Comprehend Custom Classifier</text>
+            <rect x="284" y="156" width="178" height="28" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="373" y="175" text-anchor="middle" fill="#e0f2fe" font-size="10">Rekognition Custom Labels</text>
+            <text x="373" y="218" text-anchor="middle" fill="#22d3ee" font-size="10" font-weight="800">When: domain-specific data available</text>
+
+            <line x1="482" y1="134" x2="514" y2="134" stroke="#22d3ee" stroke-width="2" marker-end="url(#ladderArrow)"/>
+            <text x="498" y="126" text-anchor="middle" fill="#64748b" font-size="9">need full control</text>
+
+            <!-- Rung 3 -->
+            <rect x="514" y="24" width="230" height="220" rx="18" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="629" y="52" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">Rung 3 — Build</text>
+            <text x="629" y="70" text-anchor="middle" fill="#64748b" font-size="10">Custom ML with SageMaker</text>
+            <rect x="534" y="84" width="190" height="28" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="629" y="103" text-anchor="middle" fill="#fef9c3" font-size="10">SageMaker Training Jobs</text>
+            <rect x="534" y="120" width="190" height="28" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="629" y="139" text-anchor="middle" fill="#fef9c3" font-size="10">SageMaker Pipelines + AutoML</text>
+            <rect x="534" y="156" width="190" height="28" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="629" y="175" text-anchor="middle" fill="#fef9c3" font-size="10">Model Monitor + Clarify</text>
+            <text x="629" y="218" text-anchor="middle" fill="#f59e0b" font-size="10" font-weight="800">When: unique domain + large dataset</text>
+          </svg>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Signal</th>
+              <th>Recommended rung</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>No labeled data, need something working this week</td>
+              <td>Rung 1 — Managed API</td>
+            </tr>
+            <tr>
+              <td>General model works, but accuracy on your niche content is 70% (need 90%+)</td>
+              <td>Rung 2 — Fine-tuning</td>
+            </tr>
+            <tr>
+              <td>Unique sensor data, proprietary domain, no general model exists</td>
+              <td>Rung 3 — Custom ML</td>
+            </tr>
+            <tr>
+              <td>You have 50+ hours to invest and a data scientist on the team</td>
+              <td>Rung 2 or 3 depending on data volume</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use Managed AI when</div>
+            <ul>
+              <li>Your task is covered by an existing AWS AI service category.</li>
+              <li>You need to ship within days, not months.</li>
+              <li>You do not have labeled training data at scale.</li>
+              <li>You can accept the general model's accuracy or tune it via prompt engineering.</li>
+              <li>You want predictable per-call billing without GPU instances.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Build custom with SageMaker when</div>
+            <ul>
+              <li>Your domain is proprietary (medical imaging, industrial sensors, rare languages).</li>
+              <li>You have thousands or millions of labeled domain-specific examples.</li>
+              <li>Accuracy requirements exceed what any managed API can deliver.</li>
+              <li>You need full model explainability, custom architecture, or regulatory auditability.</li>
+              <li>You have a dedicated data science team with MLOps capacity.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Skipping managed and going straight to SageMaker</div>
+          <p>The most common mistake is treating every AI feature as a custom ML problem. A Bedrock prompt call that takes one afternoon is often superior to a 3-month SageMaker project for the same task. Always try the managed service first and only graduate to custom when you have measured evidence that it is insufficient.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Underestimating the data requirement for custom ML</div>
+          <p>Training a robust custom model typically requires at minimum thousands of labeled examples, and often tens or hundreds of thousands. Teams that start a custom ML project without auditing their labeled data supply usually abandon it halfway through when they realize they have 200 examples and need 20,000.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Forgetting model drift with custom models</div>
+          <p>A managed service is retrained and updated by Amazon. Your custom model is not. If the real-world data distribution shifts after deployment, your model's accuracy silently degrades. You must implement SageMaker Model Monitor or equivalent drift detection from day one of any custom deployment.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Architecture principle</div>
+          <p>The managed-vs-custom decision is not permanent. A common pattern: launch with Bedrock (managed), collect user feedback and labels, then fine-tune a custom Bedrock model with those labels, then — if still needed — move to SageMaker. Each stage is justified by data, not by engineering ambition.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Architecture drill</div>
+          <p>For each scenario, decide whether you would start with managed AI, fine-tuning, or custom SageMaker. Justify your choice.</p>
+          <ul>
+            <li>A startup wants to add sentiment analysis to customer reviews — they have zero labeled data and a 2-week deadline.</li>
+            <li>A radiology clinic wants to detect tumors in CT scans with 99% recall — they have 80,000 labeled scans.</li>
+            <li>A content platform wants to auto-tag uploaded videos with topics like "Sports", "Food", "Travel".</li>
+            <li>A law firm wants to extract party names and dates from legal contracts in a highly specific format.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Startup sentiment: Managed — Comprehend or Bedrock prompt. No data, fast deadline.</li>
+            <li>Radiology CT scans: Custom SageMaker. Medical imaging requires domain-specific model. 80K labeled scans is sufficient. 99% recall requires fine control over the decision threshold.</li>
+            <li>Video topic tagging: Managed Rekognition video labels or Bedrock with a classify prompt. General categories work well with pre-trained models.</li>
+            <li>Law firm contracts: Start with Textract + Bedrock extraction prompt. If extraction format needs to be highly precise, consider Comprehend Custom Entity Recognition fine-tuning with 100+ annotated contracts.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the primary advantage of managed AI over custom ML?</strong>
+              <p>Speed to value. A managed API call returns predictions in milliseconds and can be integrated in hours. A custom ML pipeline from data collection to deployed endpoint typically takes weeks to months and requires ML engineering expertise. Use managed first; move to custom only when needed.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the main limitation of managed AI services?</strong>
+              <p>Limited control over the model. You cannot change the model architecture, training data, or decision logic. If your domain is highly specialized and the general model accuracy is insufficient, managed AI will not meet your requirements no matter how well you engineer the API call.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the recommended decision rule when starting an AI feature?</strong>
+              <p>Default to a managed AWS AI service. Measure whether the general model meets your accuracy requirements with real user data. Move to fine-tuning if you have domain-specific labeled examples. Move to full custom SageMaker only when fine-tuning is provably insufficient and you have the data and team to go further.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Managed AI = hours, no ML team, limited control, per-call billing. Custom ML = months, ML team required, full control, per-hour GPU billing. Default to managed. Upgrade to custom only when measured evidence demands it. The ladder runs: Managed API → Fine-tuning → SageMaker custom.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <a class="prev" href="02-aws-ai-service-map.html">
+        <div>
+          <div class="dir">&#8592; Previous</div>
+          <div class="title">AWS AI Service Map</div>
+        </div>
+      </a>
+      <a class="next" href="#">
+        <div>
+          <div class="dir">Next &#8594;</div>
+          <div class="title">Coming Soon · Module 3</div>
+        </div>
+      </a>
+    </div>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 2 / Byte 3 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>What is a Model — AWS AI Beginner Byte 4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 4 · Module 1 · AI Basics</div>
+          <h1>What is a <span class="gradient">Model</span></h1>
+          <p>An ML model is a mathematical function with learned parameters. You give it an input, it performs a series of calculations using its stored weights, and it returns an output. Understanding this demystifies every AI API call you will ever make — you are always just sending inputs through a function and getting outputs back.</p>
+          <div class="formula">data → training → model = learned function (input → output)</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the pipeline</a>
+            <a class="btn" href="#aws-lens">AWS model services</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Data pipeline showing raw data flowing into training loop producing model weights used for inference">
+            <defs>
+              <linearGradient id="dataGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(59,130,246,0.30)"/>
+                <stop offset="100%" stop-color="rgba(59,130,246,0.08)"/>
+              </linearGradient>
+              <linearGradient id="trainGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(245,158,11,0.40)"/>
+                <stop offset="100%" stop-color="rgba(245,158,11,0.10)"/>
+              </linearGradient>
+              <linearGradient id="inferGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.40)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.10)"/>
+              </linearGradient>
+              <marker id="heroArrow3" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <!-- Data -->
+            <rect x="20" y="20" width="100" height="60" rx="14" fill="url(#dataGrad)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="70" y="48" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Raw Data</text>
+            <text x="70" y="64" text-anchor="middle" fill="#64748b" font-size="9">labeled examples</text>
+            <line x1="122" y1="50" x2="142" y2="50" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow3)"/>
+
+            <!-- Training -->
+            <rect x="144" y="20" width="100" height="60" rx="14" fill="url(#trainGrad)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="194" y="48" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Training</text>
+            <text x="194" y="64" text-anchor="middle" fill="#64748b" font-size="9">optimize weights</text>
+            <line x1="246" y1="50" x2="266" y2="50" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow3)"/>
+
+            <!-- Weights box -->
+            <rect x="268" y="20" width="100" height="60" rx="14" fill="rgba(139,92,246,0.25)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="318" y="44" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Model</text>
+            <text x="318" y="58" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Weights</text>
+            <text x="318" y="72" text-anchor="middle" fill="#64748b" font-size="9">frozen parameters</text>
+
+            <!-- Divider label -->
+            <text x="194" y="110" text-anchor="middle" fill="#64748b" font-size="10">↑ training time · inference time ↓</text>
+
+            <!-- Inference flow -->
+            <rect x="20" y="126" width="100" height="60" rx="14" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+            <text x="70" y="151" text-anchor="middle" fill="#dbeafe" font-size="11" font-weight="900">New Input</text>
+            <text x="70" y="167" text-anchor="middle" fill="#64748b" font-size="9">never seen before</text>
+            <line x1="122" y1="156" x2="142" y2="156" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow3)"/>
+
+            <rect x="144" y="126" width="100" height="60" rx="14" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="194" y="152" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Forward</text>
+            <text x="194" y="168" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Pass</text>
+            <line x1="246" y1="156" x2="266" y2="156" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow3)"/>
+
+            <rect x="268" y="126" width="100" height="60" rx="14" fill="url(#inferGrad)" stroke="#10b981" stroke-width="2"/>
+            <text x="318" y="152" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="900">Output</text>
+            <text x="318" y="168" text-anchor="middle" fill="#64748b" font-size="9">prediction / generation</text>
+
+            <!-- Weights feeds into forward pass -->
+            <line x1="318" y1="82" x2="318" y2="98" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <line x1="318" y1="98" x2="194" y2="124" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#heroArrow3)"/>
+            <text x="276" y="114" text-anchor="middle" fill="#64748b" font-size="9">weights applied</text>
+
+            <!-- Model types at bottom -->
+            <rect x="20" y="214" width="100" height="72" rx="12" fill="rgba(59,130,246,0.08)" stroke="rgba(59,130,246,0.25)"/>
+            <text x="70" y="238" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="900">Classification</text>
+            <text x="70" y="254" text-anchor="middle" fill="#64748b" font-size="9">cat / dog</text>
+            <text x="70" y="268" text-anchor="middle" fill="#64748b" font-size="9">spam / ham</text>
+            <text x="70" y="282" text-anchor="middle" fill="#64748b" font-size="9">discrete labels</text>
+
+            <rect x="140" y="214" width="100" height="72" rx="12" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.25)"/>
+            <text x="190" y="238" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="900">Regression</text>
+            <text x="190" y="254" text-anchor="middle" fill="#64748b" font-size="9">price, ETA,</text>
+            <text x="190" y="268" text-anchor="middle" fill="#64748b" font-size="9">score: 0.87</text>
+            <text x="190" y="282" text-anchor="middle" fill="#64748b" font-size="9">continuous values</text>
+
+            <rect x="260" y="214" width="100" height="72" rx="12" fill="rgba(236,72,153,0.08)" stroke="rgba(236,72,153,0.25)"/>
+            <text x="310" y="238" text-anchor="middle" fill="#f9a8d4" font-size="10" font-weight="900">Generation</text>
+            <text x="310" y="254" text-anchor="middle" fill="#64748b" font-size="9">text, image,</text>
+            <text x="310" y="268" text-anchor="middle" fill="#64748b" font-size="9">code, audio</text>
+            <text x="310" y="282" text-anchor="middle" fill="#64748b" font-size="9">novel content</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why not understanding models causes problems</div>
+          <p>Engineers who treat ML models as black boxes make predictable mistakes: they call a heavy foundation model for tasks a tiny classifier handles at 100x lower cost and latency. They do not understand why accuracy degrades in production. They do not know when to fine-tune versus prompt-engineer. The model is not magic — it is a function with parameters you can inspect, tune, and replace.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Misconception</th>
+              <th>Reality</th>
+              <th>Consequence if ignored</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>"The model knows the truth"</td>
+              <td>It learned a statistical approximation from training data, which may be biased, stale, or incomplete</td>
+              <td>Wrong outputs trusted without evaluation, bias goes undetected</td>
+            </tr>
+            <tr>
+              <td>"Bigger model = better model"</td>
+              <td>A fine-tuned small model often beats a large general model on a specific task</td>
+              <td>Over-spend on Bedrock when a SageMaker endpoint costing 1/20th would suffice</td>
+            </tr>
+            <tr>
+              <td>"Training once is enough"</td>
+              <td>Data distribution shifts over time (concept drift), degrading model performance</td>
+              <td>Silent accuracy loss in production with no alerts</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>An ML model is simply a function with tunable parameters. Training is the process of adjusting those parameters so the function's output matches the desired output on a large set of examples. Once training is done, the parameters are frozen — that frozen function is your model.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Training phase</div>
+            <p>You feed the model thousands of input-output pairs. The optimizer nudges parameters slightly after each example to reduce the error. Repeat millions of times until error is acceptably low. This is slow and resource-intensive.</p>
+            <div class="chips">
+              <span class="chip">gradient descent</span>
+              <span class="chip">loss function</span>
+              <span class="chip">backpropagation</span>
+              <span class="chip">GPU hours</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Inference phase</div>
+            <p>You send a new input through the frozen model. It runs a single forward pass — multiplies the input by the learned weights layer by layer — and returns an output in milliseconds. Parameters do not change.</p>
+            <div class="chips">
+              <span class="chip">forward pass only</span>
+              <span class="chip">milliseconds</span>
+              <span class="chip">no learning</span>
+              <span class="chip">deterministic-ish</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>Parameters — The Learned Knowledge</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A model's <strong>parameters</strong> (also called weights) are the numerical values adjusted during training. They are where the model's "knowledge" lives. GPT-3 has 175 billion parameters. A tiny on-device face detector might have 2 million. More parameters generally means more capacity to learn complex patterns — at a cost of more memory, slower inference, and higher training compute.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Parameter count</th>
+              <th>Typical use</th>
+              <th>Inference cost</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>MobileNet (image classifier)</td>
+              <td>~4 million</td>
+              <td>On-device vision, edge hardware</td>
+              <td>Runs on phone CPU in &lt;10ms</td>
+            </tr>
+            <tr>
+              <td>BERT-base (NLP)</td>
+              <td>~110 million</td>
+              <td>Sentence classification, search</td>
+              <td>Runs on 1 GPU in ~30ms</td>
+            </tr>
+            <tr>
+              <td>GPT-3 (LLM)</td>
+              <td>175 billion</td>
+              <td>General text generation, reasoning</td>
+              <td>Requires multi-GPU cluster</td>
+            </tr>
+            <tr>
+              <td>Bedrock Claude (LLM)</td>
+              <td>Not disclosed, estimated 100B+</td>
+              <td>Instruction following, code, analysis</td>
+              <td>Managed by AWS, billed per token</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual — Full Model Pipeline</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" role="img" aria-label="Complete model lifecycle from raw data through training loop to deployed inference endpoint">
+            <defs>
+              <marker id="fullArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="redArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+
+            <!-- Training pipeline top row -->
+            <text x="380" y="28" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="900">Training Pipeline (runs once or periodically)</text>
+
+            <rect x="20" y="44" width="110" height="64" rx="14" fill="rgba(59,130,246,0.10)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="75" y="70" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Raw Data</text>
+            <text x="75" y="86" text-anchor="middle" fill="#64748b" font-size="10">images, text,</text>
+            <text x="75" y="100" text-anchor="middle" fill="#64748b" font-size="10">tabular records</text>
+            <line x1="132" y1="76" x2="158" y2="76" stroke="#22d3ee" stroke-width="2" marker-end="url(#fullArrow)"/>
+
+            <rect x="160" y="44" width="110" height="64" rx="14" fill="rgba(16,185,129,0.10)" stroke="#10b981" stroke-width="2"/>
+            <text x="215" y="70" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="900">Preprocessing</text>
+            <text x="215" y="86" text-anchor="middle" fill="#64748b" font-size="10">clean, normalize,</text>
+            <text x="215" y="100" text-anchor="middle" fill="#64748b" font-size="10">label, split</text>
+            <line x1="272" y1="76" x2="298" y2="76" stroke="#22d3ee" stroke-width="2" marker-end="url(#fullArrow)"/>
+
+            <rect x="300" y="44" width="110" height="64" rx="14" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="355" y="70" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Training Loop</text>
+            <text x="355" y="86" text-anchor="middle" fill="#64748b" font-size="10">forward pass,</text>
+            <text x="355" y="100" text-anchor="middle" fill="#64748b" font-size="10">loss, backprop</text>
+            <line x1="412" y1="76" x2="438" y2="76" stroke="#22d3ee" stroke-width="2" marker-end="url(#fullArrow)"/>
+
+            <rect x="440" y="44" width="110" height="64" rx="14" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="495" y="70" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Evaluation</text>
+            <text x="495" y="86" text-anchor="middle" fill="#64748b" font-size="10">accuracy, F1,</text>
+            <text x="495" y="100" text-anchor="middle" fill="#64748b" font-size="10">BLEU, AUC</text>
+            <line x1="552" y1="76" x2="578" y2="76" stroke="#22d3ee" stroke-width="2" marker-end="url(#fullArrow)"/>
+
+            <rect x="580" y="44" width="158" height="64" rx="14" fill="rgba(236,72,153,0.10)" stroke="#ec4899" stroke-width="2"/>
+            <text x="659" y="70" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="900">Model Artifact</text>
+            <text x="659" y="86" text-anchor="middle" fill="#64748b" font-size="10">frozen weights file</text>
+            <text x="659" y="100" text-anchor="middle" fill="#64748b" font-size="10">e.g. model.pt / model.tar.gz</text>
+
+            <!-- Arrow down to inference -->
+            <line x1="659" y1="110" x2="659" y2="154" stroke="#ec4899" stroke-width="2" marker-end="url(#redArrow)"/>
+
+            <!-- Inference pipeline bottom row -->
+            <text x="380" y="180" text-anchor="middle" fill="#a5f3fc" font-size="14" font-weight="900">Inference Pipeline (runs every request)</text>
+
+            <rect x="580" y="196" width="158" height="64" rx="14" fill="rgba(236,72,153,0.10)" stroke="#ec4899" stroke-width="2"/>
+            <text x="659" y="222" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="900">Deploy to Endpoint</text>
+            <text x="659" y="238" text-anchor="middle" fill="#64748b" font-size="10">SageMaker / Bedrock</text>
+            <text x="659" y="252" text-anchor="middle" fill="#64748b" font-size="10">load weights into memory</text>
+            <line x1="578" y1="228" x2="552" y2="228" stroke="#22d3ee" stroke-width="2" marker-end="url(#fullArrow)"/>
+
+            <rect x="440" y="196" width="110" height="64" rx="14" fill="rgba(34,211,238,0.10)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="495" y="222" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="900">API Request</text>
+            <text x="495" y="238" text-anchor="middle" fill="#64748b" font-size="10">input JSON,</text>
+            <text x="495" y="252" text-anchor="middle" fill="#64748b" font-size="10">prompt, image</text>
+            <line x1="438" y1="228" x2="412" y2="228" stroke="#22d3ee" stroke-width="2" marker-end="url(#fullArrow)"/>
+
+            <rect x="300" y="196" width="110" height="64" rx="14" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="355" y="222" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Forward Pass</text>
+            <text x="355" y="238" text-anchor="middle" fill="#64748b" font-size="10">input × weights</text>
+            <text x="355" y="252" text-anchor="middle" fill="#64748b" font-size="10">layer by layer</text>
+            <line x1="298" y1="228" x2="272" y2="228" stroke="#22d3ee" stroke-width="2" marker-end="url(#fullArrow)"/>
+
+            <rect x="160" y="196" width="110" height="64" rx="14" fill="rgba(16,185,129,0.10)" stroke="#10b981" stroke-width="2"/>
+            <text x="215" y="222" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="900">Output</text>
+            <text x="215" y="238" text-anchor="middle" fill="#64748b" font-size="10">class label, score,</text>
+            <text x="215" y="252" text-anchor="middle" fill="#64748b" font-size="10">generated text</text>
+            <line x1="158" y1="228" x2="132" y2="228" stroke="#22d3ee" stroke-width="2" marker-end="url(#fullArrow)"/>
+
+            <rect x="20" y="196" width="110" height="64" rx="14" fill="rgba(59,130,246,0.10)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="75" y="222" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Your App</text>
+            <text x="75" y="238" text-anchor="middle" fill="#64748b" font-size="10">uses prediction</text>
+            <text x="75" y="252" text-anchor="middle" fill="#64748b" font-size="10">for user action</text>
+
+            <!-- Fine-tuning note -->
+            <rect x="80" y="300" width="596" height="76" rx="14" fill="rgba(139,92,246,0.08)" stroke="rgba(139,92,246,0.3)" stroke-width="1.5"/>
+            <text x="378" y="326" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Fine-Tuning: adapt a pre-trained model on your domain data</text>
+            <text x="378" y="346" text-anchor="middle" fill="#64748b" font-size="10">Start with a foundation model (already trained on billions of examples). Re-run training on your smaller labeled dataset.</text>
+            <text x="378" y="364" text-anchor="middle" fill="#64748b" font-size="10">The pre-trained weights give a head start — you need far less data and compute than training from scratch.</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Training is expensive and runs periodically. Inference is cheap and runs every request. When you call a Bedrock API, you are only running the bottom row.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Model Types — Classification, Regression, Generation</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The three most common model output types define how you design your system around the model. Each has different evaluation metrics, latency expectations, and cost profiles.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Output</th>
+              <th>Evaluation metric</th>
+              <th>AWS service example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Classification</td>
+              <td>One of N discrete labels with confidence scores</td>
+              <td>Accuracy, precision, recall, F1, AUC-ROC</td>
+              <td>Rekognition (image class), Comprehend (text class)</td>
+            </tr>
+            <tr>
+              <td>Regression</td>
+              <td>A continuous numerical value</td>
+              <td>MAE, RMSE, R²</td>
+              <td>Fraud Detector (fraud score), Forecast (demand prediction)</td>
+            </tr>
+            <tr>
+              <td>Generation</td>
+              <td>A novel sequence (tokens, pixels, embeddings)</td>
+              <td>BLEU, ROUGE, perplexity, human eval</td>
+              <td>Bedrock (text / image generation)</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Three model type cards showing input output examples for classification regression and generation">
+            <rect x="20" y="20" width="220" height="138" rx="16" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="130" y="50" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">Classification</text>
+            <text x="130" y="72" text-anchor="middle" fill="#64748b" font-size="10">Input: email text</text>
+            <text x="130" y="90" text-anchor="middle" fill="#64748b" font-size="10">↓</text>
+            <text x="130" y="110" text-anchor="middle" fill="#dbeafe" font-size="12" font-weight="900">spam: 94%</text>
+            <text x="130" y="130" text-anchor="middle" fill="#64748b" font-size="10">not_spam: 6%</text>
+            <text x="130" y="150" text-anchor="middle" fill="#64748b" font-size="9">discrete label + confidence</text>
+
+            <rect x="270" y="20" width="220" height="138" rx="16" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="380" y="50" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Regression</text>
+            <text x="380" y="72" text-anchor="middle" fill="#64748b" font-size="10">Input: transaction features</text>
+            <text x="380" y="90" text-anchor="middle" fill="#64748b" font-size="10">↓</text>
+            <text x="380" y="110" text-anchor="middle" fill="#fef9c3" font-size="12" font-weight="900">fraud_score: 0.87</text>
+            <text x="380" y="130" text-anchor="middle" fill="#64748b" font-size="10">continuous [0, 1]</text>
+            <text x="380" y="150" text-anchor="middle" fill="#64748b" font-size="9">threshold determines decision</text>
+
+            <rect x="520" y="20" width="220" height="138" rx="16" fill="rgba(236,72,153,0.08)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="630" y="50" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="900">Generation</text>
+            <text x="630" y="72" text-anchor="middle" fill="#64748b" font-size="10">Input: "Explain AI simply"</text>
+            <text x="630" y="90" text-anchor="middle" fill="#64748b" font-size="10">↓</text>
+            <text x="630" y="108" text-anchor="middle" fill="#fce7f3" font-size="11" font-weight="900">"AI is software that</text>
+            <text x="630" y="124" text-anchor="middle" fill="#fce7f3" font-size="11" font-weight="900">learns from examples…"</text>
+            <text x="630" y="150" text-anchor="middle" fill="#64748b" font-size="9">novel sequence, never existed before</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Training vs Inference — The Critical Distinction</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Why this distinction matters operationally</div>
+          <p>When you call a Bedrock API, you are doing <strong>inference</strong> — the weights never change. When Amazon trains Claude, that is <strong>training</strong> — weeks on thousands of GPUs. As a developer using AWS AI services, you will almost always be doing inference. You only do training when you fine-tune or build a custom model on SageMaker.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-amber">Training</div>
+            <p>Run once or periodically. Expensive (GPU hours). Produces a model artifact. You do not do this when calling Rekognition or Bedrock — AWS already did it.</p>
+            <div class="chips">
+              <span class="chip">weeks / days</span>
+              <span class="chip">GPU cluster</span>
+              <span class="chip">SageMaker Training Job</span>
+              <span class="chip">Bedrock fine-tuning</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Inference</div>
+            <p>Run every request. Fast (milliseconds). Reads frozen weights, never modifies them. This is what every API call to Rekognition, Comprehend, Bedrock does.</p>
+            <div class="chips">
+              <span class="chip">milliseconds</span>
+              <span class="chip">single GPU or CPU</span>
+              <span class="chip">API call</span>
+              <span class="chip">pay per request</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Fine-Tuning — Adapting a Pretrained Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The key insight</div>
+          <p>Training a large model from scratch on your data is usually unnecessary and impossibly expensive. Fine-tuning starts from a pre-trained foundation model (which already learned language, vision, or audio from massive data) and continues training on your smaller, domain-specific dataset. You inherit billions of learned parameters for free.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>When to use</th>
+              <th>AWS implementation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Prompt engineering</td>
+              <td>General tasks with a capable foundation model; no labeled data needed</td>
+              <td>Bedrock: craft the system prompt, use few-shot examples in context</td>
+            </tr>
+            <tr>
+              <td>RAG (retrieval-augmented generation)</td>
+              <td>Need model to answer from your documents, not just training data</td>
+              <td>Bedrock Knowledge Bases: embed your docs, retrieve at inference time</td>
+            </tr>
+            <tr>
+              <td>Fine-tuning</td>
+              <td>Consistently need a specific style, domain jargon, or task format</td>
+              <td>Bedrock fine-tuning (Titan, Claude) or SageMaker JumpStart fine-tuning</td>
+            </tr>
+            <tr>
+              <td>Custom training</td>
+              <td>Unique problem, proprietary data, or need full model ownership</td>
+              <td>SageMaker Training Jobs with your own data and algorithm</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>AWS splits model access into two tiers: <strong>pre-trained managed services</strong> (Rekognition, Comprehend, Transcribe — you just call an API) and <strong>foundation models</strong> (Bedrock — you call an LLM or image model with your prompt) and <strong>custom training</strong> (SageMaker — you bring your own data and algorithm). Start with managed, escalate if needed.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>AWS service</th>
+              <th>Model type</th>
+              <th>Training required?</th>
+              <th>Use when</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Rekognition, Comprehend, Transcribe</td>
+              <td>Pre-trained classification / detection</td>
+              <td>No — inference only</td>
+              <td>Your task matches a supported output type (vision class, NLP sentiment, ASR)</td>
+            </tr>
+            <tr>
+              <td>Amazon Bedrock</td>
+              <td>Foundation model (LLM / image gen)</td>
+              <td>No for inference; optional for fine-tuning</td>
+              <td>You need generation, summarization, question answering, embedding</td>
+            </tr>
+            <tr>
+              <td>SageMaker (JumpStart)</td>
+              <td>Fine-tuning of open models (Llama, Mistral, etc.)</td>
+              <td>Yes — you run a training job on your data</td>
+              <td>Domain-specific language, private data, custom model ownership needed</td>
+            </tr>
+            <tr>
+              <td>SageMaker (custom)</td>
+              <td>Any model you bring</td>
+              <td>Yes — full training pipeline</td>
+              <td>Proprietary architecture, specialized data, full MLOps control required</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="memory-box">
+          <div class="label">AWS decision rule</div>
+          <p>Always try managed service first → then Bedrock with prompting → then Bedrock fine-tuning → then SageMaker. Each step up adds flexibility but also cost, complexity, and operational burden.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>A model is a compressed answer key</h3>
+        <p>Imagine a student who studied millions of exam papers and internalized the patterns. After studying (training), the exam papers are gone — what remains is the knowledge compressed into the student's brain (weights). Every new question (inference) draws on that compressed knowledge to produce an answer, in milliseconds, without re-reading the original papers.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Student study analogy for training and inference">
+            <rect x="20" y="28" width="220" height="120" rx="16" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="130" y="58" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">Training = Studying</text>
+            <text x="130" y="78" text-anchor="middle" fill="#64748b" font-size="10">Millions of exam papers</text>
+            <text x="130" y="96" text-anchor="middle" fill="#64748b" font-size="10">Student internalizes patterns</text>
+            <text x="130" y="114" text-anchor="middle" fill="#64748b" font-size="10">Papers are discarded after</text>
+            <text x="130" y="138" text-anchor="middle" fill="#64748b" font-size="9">→ slow, expensive, done once</text>
+
+            <rect x="270" y="28" width="220" height="120" rx="16" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="380" y="58" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Model = The Student's Brain</text>
+            <text x="380" y="78" text-anchor="middle" fill="#64748b" font-size="10">Compressed patterns from all data</text>
+            <text x="380" y="96" text-anchor="middle" fill="#64748b" font-size="10">Stored as billions of numbers</text>
+            <text x="380" y="114" text-anchor="middle" fill="#64748b" font-size="10">Does not remember specific examples</text>
+            <text x="380" y="138" text-anchor="middle" fill="#64748b" font-size="9">→ model.tar.gz, frozen weights</text>
+
+            <rect x="520" y="28" width="220" height="120" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="630" y="58" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="900">Inference = Exam Day</text>
+            <text x="630" y="78" text-anchor="middle" fill="#64748b" font-size="10">New question arrives</text>
+            <text x="630" y="96" text-anchor="middle" fill="#64748b" font-size="10">Brain runs forward pass instantly</text>
+            <text x="630" y="114" text-anchor="middle" fill="#64748b" font-size="10">Answers without re-reading papers</text>
+            <text x="630" y="138" text-anchor="middle" fill="#64748b" font-size="9">→ fast, cheap, repeated millions of times</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Expecting model outputs to be deterministic. Most models (especially LLMs with temperature &gt; 0) are probabilistic — the same prompt can return different outputs. Design your system to handle output variability: validate outputs, set temperature=0 for tasks requiring consistency, and add guardrails.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Treating a model's training cutoff as a knowledge ceiling and nothing more. The model does not know what it does not know — it will often hallucinate plausible-sounding answers for questions outside its training data. Use Retrieval-Augmented Generation (Bedrock Knowledge Bases) to ground answers in your current documents.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Starting with SageMaker custom training when a managed service or Bedrock would suffice. Custom training requires data engineering, hyperparameter tuning, evaluation infrastructure, and model monitoring. Do that work only when the managed services genuinely cannot solve your problem.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior-engineer test</div>
+          <p>Explain the difference between a model's training loss and its production accuracy. Low training loss can coexist with poor production performance if the model overfit to training data, if production data distribution differs from training data, or if the evaluation metric does not match the business objective.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Architecture decision drill</div>
+          <p>For each scenario, choose the correct AWS approach and justify why.</p>
+          <ul>
+            <li>A legal tech startup needs to classify contracts into 12 categories. They have 500 labeled contracts.</li>
+            <li>A fintech needs to answer customer questions about their account statements using natural language. Statements change daily.</li>
+            <li>An e-commerce site needs to detect whether product images contain prohibited items.</li>
+            <li>A healthcare company needs to extract medication names and dosages from clinical notes with high accuracy for their specific terminology.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Contract classification: Comprehend custom classifier (train on 500 examples, cheap inference, purpose-built for text classification). If accuracy insufficient, escalate to SageMaker fine-tuning of a BERT model.</li>
+            <li>Account statement Q&amp;A: Bedrock + Knowledge Bases (RAG). Embed statements daily; at inference, retrieve relevant passages and pass to LLM. The model itself does not need retraining.</li>
+            <li>Product image moderation: Rekognition DetectModerationLabels first. If the pre-trained taxonomy is sufficient, no training required. If custom categories needed, train a Rekognition Custom Labels model.</li>
+            <li>Clinical NER (named entity recognition): Amazon Comprehend Medical for standard medical entities. For highly specific proprietary terminology, fine-tune a NER model on SageMaker with your labeled clinical notes.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the difference between training and inference?</strong>
+              <p>Training adjusts model parameters from data — it is slow, expensive, and done periodically. Inference runs a forward pass through frozen weights to produce a prediction — it is fast and cheap, happening every request.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is fine-tuning and when should you use it on AWS?</strong>
+              <p>Fine-tuning continues training a pre-trained foundation model on your domain data. Use it (via Bedrock fine-tuning or SageMaker JumpStart) when prompt engineering cannot achieve the consistency or domain accuracy you need, and you have sufficient labeled examples.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What are the three core model output types and which AWS services exemplify each?</strong>
+              <p>Classification (discrete labels) → Rekognition, Comprehend. Regression (continuous score) → Fraud Detector, Forecast. Generation (novel content) → Bedrock. Matching the output type to the service avoids over-engineering.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>A model is a function with learned weights. Training compresses data into weights; inference reads those weights to predict. On AWS, most of the time you only do inference — the heavy training was already done for you. Match the model type to the task before picking a service.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <a class="prev" href="03-ai-in-your-daily-life.html">
+        <div>
+          <div class="dir">← Previous</div>
+          <div class="title">Byte 3 · AI in Your Daily Life</div>
+        </div>
+      </a>
+      <a class="next" href="05-ai-vs-traditional-software.html">
+        <div>
+          <div class="dir">Next →</div>
+          <div class="title">Byte 5 · AI vs Traditional Software</div>
+        </div>
+      </a>
+    </div>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 1 / Byte 4 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

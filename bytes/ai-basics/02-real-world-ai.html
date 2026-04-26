@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Real-world AI — AWS AI Beginner Byte 2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 2 · Module 1 · AI Basics</div>
+          <h1>Real-world AI — <span class="gradient">YouTube, ChatGPT, Netflix</span></h1>
+          <p>You have been using AI every day for years — you just did not see the label. The apps you open most run on ML models that personalize, moderate, rank, and generate in real time. Understanding these systems helps you reason about what to build and what AWS tools power it.</p>
+          <div class="formula">recommendation + moderation + generation = AI everywhere</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See how it flows</a>
+            <a class="btn" href="#aws-lens">Map to AWS services</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="User to recommendation engine to personalized feed flow diagram">
+            <defs>
+              <linearGradient id="userGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(59,130,246,0.30)"/>
+                <stop offset="100%" stop-color="rgba(59,130,246,0.08)"/>
+              </linearGradient>
+              <linearGradient id="engGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.40)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.10)"/>
+              </linearGradient>
+              <linearGradient id="feedGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.40)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.10)"/>
+              </linearGradient>
+              <marker id="heroArrow2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- User box -->
+            <rect x="20" y="26" width="100" height="80" rx="16" fill="url(#userGrad)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="70" y="58" text-anchor="middle" fill="#93c5fd" font-size="22">👤</text>
+            <text x="70" y="80" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">User</text>
+            <text x="70" y="96" text-anchor="middle" fill="#64748b" font-size="9">signals &amp; history</text>
+            <!-- Arrow 1 -->
+            <line x1="122" y1="66" x2="148" y2="66" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow2)"/>
+            <!-- Engine box -->
+            <rect x="150" y="26" width="80" height="80" rx="16" fill="url(#engGrad)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="190" y="58" text-anchor="middle" fill="#c4b5fd" font-size="18">🤖</text>
+            <text x="190" y="76" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="900">Rec Engine</text>
+            <text x="190" y="90" text-anchor="middle" fill="#64748b" font-size="9">ML model</text>
+            <!-- Arrow 2 -->
+            <line x1="232" y1="66" x2="258" y2="66" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow2)"/>
+            <!-- Feed box -->
+            <rect x="260" y="26" width="100" height="80" rx="16" fill="url(#feedGrad)" stroke="#10b981" stroke-width="2"/>
+            <text x="310" y="58" text-anchor="middle" fill="#6ee7b7" font-size="22">🎯</text>
+            <text x="310" y="80" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="900">Your Feed</text>
+            <text x="310" y="96" text-anchor="middle" fill="#64748b" font-size="9">personalized</text>
+
+            <!-- Signal feedback loop -->
+            <path d="M310 108 Q310 170 190 170 Q70 170 70 108" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#heroArrow2)"/>
+            <text x="190" y="188" text-anchor="middle" fill="#64748b" font-size="10">watch / skip / like → retrain signals</text>
+
+            <!-- Platform labels -->
+            <rect x="20" y="210" width="100" height="64" rx="14" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="70" y="234" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="900">YouTube</text>
+            <text x="70" y="252" text-anchor="middle" fill="#64748b" font-size="10">watch time</text>
+            <text x="70" y="266" text-anchor="middle" fill="#64748b" font-size="10">ranking</text>
+
+            <rect x="140" y="210" width="100" height="64" rx="14" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="190" y="234" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Netflix</text>
+            <text x="190" y="252" text-anchor="middle" fill="#64748b" font-size="10">collaborative</text>
+            <text x="190" y="266" text-anchor="middle" fill="#64748b" font-size="10">filtering</text>
+
+            <rect x="260" y="210" width="100" height="64" rx="14" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="310" y="234" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">Spotify</text>
+            <text x="310" y="252" text-anchor="middle" fill="#64748b" font-size="10">audio features</text>
+            <text x="310" y="266" text-anchor="middle" fill="#64748b" font-size="10">+ behavior</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why recognizing real-world AI matters</div>
+          <p>Engineers often think "I need to build AI" as if it requires a PhD and a year of R&amp;D. In reality, most consumer AI products are ML model pipelines on top of behavioral data. Understanding what YouTube or Netflix actually do de-mystifies the problem — and shows you exactly which AWS building blocks map to each layer.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Platform feature</th>
+              <th>The ML task underneath</th>
+              <th>Data it uses</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>YouTube "Up Next"</td>
+              <td>Ranking / recommendation</td>
+              <td>Watch time, clicks, search history, content embeddings</td>
+            </tr>
+            <tr>
+              <td>Netflix homepage row order</td>
+              <td>Personalized ranking</td>
+              <td>Viewing history, ratings, similar-user patterns</td>
+            </tr>
+            <tr>
+              <td>ChatGPT reply</td>
+              <td>Autoregressive text generation</td>
+              <td>Your prompt + conversation context</td>
+            </tr>
+            <tr>
+              <td>Spotify Discover Weekly</td>
+              <td>Collaborative filtering + audio features</td>
+              <td>Your plays, skips, similar listener playlists, audio spectrograms</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>Every major consumer platform runs an invisible auction on your attention. AI ranks every possible piece of content by predicted engagement — and surfaces the winner. The model does not know what "good" means abstractly. It only knows what <strong>you and people like you</strong> have engaged with historically.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Recommendation AI</div>
+            <p>Predicts which items a user will most likely engage with, using their behavioral history and patterns from similar users. Output is a ranked list, not generated text.</p>
+            <div class="chips">
+              <span class="chip">collaborative filtering</span>
+              <span class="chip">matrix factorization</span>
+              <span class="chip">two-tower neural net</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Generative AI</div>
+            <p>Takes a user prompt and produces a new response, summary, or image. ChatGPT is not recommending from a list — it is generating a unique response from scratch for every message.</p>
+            <div class="chips">
+              <span class="chip">LLM</span>
+              <span class="chip">next-token prediction</span>
+              <span class="chip">instruction tuning</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>YouTube — Recommendation Deep Dive</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>YouTube's recommendation system is two-stage: a <strong>candidate generation</strong> model narrows billions of videos down to hundreds, then a <strong>ranking</strong> model scores those hundreds by predicted watch time for this specific user.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>Model type</th>
+              <th>Input features</th>
+              <th>Output</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Candidate generation</td>
+              <td>Approximate nearest neighbor / embedding lookup</td>
+              <td>User watch history, search history, demographics</td>
+              <td>Hundreds of candidate videos from billions</td>
+            </tr>
+            <tr>
+              <td>Ranking</td>
+              <td>Deep neural network, supervised on watch time</td>
+              <td>Video features, user-video interaction signals, freshness</td>
+              <td>Score per candidate → ranked list</td>
+            </tr>
+            <tr>
+              <td>Content moderation</td>
+              <td>Computer vision + NLP classifiers</td>
+              <td>Video frames, audio transcription, comments</td>
+              <td>Policy violation flags</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="memory-box">
+          <div class="label">The insight</div>
+          <p>YouTube does not recommend "good videos." It recommends videos predicted to maximize watch time per session. The objective function shapes everything you see.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="Full recommendation pipeline from user signals through retrieval and ranking to personalized feed">
+            <defs>
+              <marker id="pipArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <!-- Step boxes -->
+            <rect x="20" y="60" width="120" height="80" rx="16" fill="rgba(59,130,246,0.10)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="80" y="90" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">User</text>
+            <text x="80" y="108" text-anchor="middle" fill="#64748b" font-size="10">watch history</text>
+            <text x="80" y="122" text-anchor="middle" fill="#64748b" font-size="10">clicks · skips</text>
+
+            <line x1="142" y1="100" x2="168" y2="100" stroke="#22d3ee" stroke-width="2" marker-end="url(#pipArrow)"/>
+
+            <rect x="170" y="60" width="120" height="80" rx="16" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="230" y="88" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Embedding</text>
+            <text x="230" y="104" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">lookup</text>
+            <text x="230" y="122" text-anchor="middle" fill="#64748b" font-size="10">user + item vectors</text>
+
+            <line x1="292" y1="100" x2="318" y2="100" stroke="#22d3ee" stroke-width="2" marker-end="url(#pipArrow)"/>
+
+            <rect x="320" y="60" width="120" height="80" rx="16" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="380" y="88" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Candidate</text>
+            <text x="380" y="104" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Retrieval</text>
+            <text x="380" y="122" text-anchor="middle" fill="#64748b" font-size="10">~500 videos from billions</text>
+
+            <line x1="442" y1="100" x2="468" y2="100" stroke="#22d3ee" stroke-width="2" marker-end="url(#pipArrow)"/>
+
+            <rect x="470" y="60" width="120" height="80" rx="16" fill="rgba(236,72,153,0.10)" stroke="#ec4899" stroke-width="2"/>
+            <text x="530" y="88" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="900">Ranker</text>
+            <text x="530" y="104" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="900">Model</text>
+            <text x="530" y="122" text-anchor="middle" fill="#64748b" font-size="10">score by predicted watch time</text>
+
+            <line x1="592" y1="100" x2="618" y2="100" stroke="#22d3ee" stroke-width="2" marker-end="url(#pipArrow)"/>
+
+            <rect x="620" y="60" width="120" height="80" rx="16" fill="rgba(16,185,129,0.10)" stroke="#10b981" stroke-width="2"/>
+            <text x="680" y="90" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="900">Your Feed</text>
+            <text x="680" y="108" text-anchor="middle" fill="#64748b" font-size="10">top-N ranked</text>
+            <text x="680" y="122" text-anchor="middle" fill="#64748b" font-size="10">personalized results</text>
+
+            <!-- Platform row -->
+            <text x="380" y="185" text-anchor="middle" fill="#64748b" font-size="11" font-weight="800">The same pipeline powers all three platforms — different data, same architecture</text>
+
+            <rect x="40" y="200" width="200" height="130" rx="18" fill="rgba(255,0,0,0.05)" stroke="rgba(255,100,100,0.3)" stroke-width="1.5"/>
+            <text x="140" y="228" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="900">YouTube</text>
+            <text x="140" y="248" text-anchor="middle" fill="#64748b" font-size="10">Objective: maximize watch time</text>
+            <text x="140" y="264" text-anchor="middle" fill="#64748b" font-size="10">Signals: views, likes, comments</text>
+            <text x="140" y="280" text-anchor="middle" fill="#64748b" font-size="10">Extra: content moderation ML</text>
+            <text x="140" y="296" text-anchor="middle" fill="#64748b" font-size="10">to remove policy violations</text>
+
+            <rect x="280" y="200" width="200" height="130" rx="18" fill="rgba(229,9,20,0.05)" stroke="rgba(229,9,20,0.3)" stroke-width="1.5"/>
+            <text x="380" y="228" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Netflix</text>
+            <text x="380" y="248" text-anchor="middle" fill="#64748b" font-size="10">Objective: predicted engagement</text>
+            <text x="380" y="264" text-anchor="middle" fill="#64748b" font-size="10">Signals: % watched, thumbs, genre</text>
+            <text x="380" y="280" text-anchor="middle" fill="#64748b" font-size="10">Extra: row + thumbnail A/B testing</text>
+            <text x="380" y="296" text-anchor="middle" fill="#64748b" font-size="10">driven by ML experiments</text>
+
+            <rect x="520" y="200" width="200" height="130" rx="18" fill="rgba(30,215,96,0.05)" stroke="rgba(30,215,96,0.3)" stroke-width="1.5"/>
+            <text x="620" y="228" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Spotify</text>
+            <text x="620" y="248" text-anchor="middle" fill="#64748b" font-size="10">Objective: predicted streams</text>
+            <text x="620" y="264" text-anchor="middle" fill="#64748b" font-size="10">Signals: plays, skips, saves, audio</text>
+            <text x="620" y="280" text-anchor="middle" fill="#64748b" font-size="10">Extra: audio feature extraction</text>
+            <text x="620" y="296" text-anchor="middle" fill="#64748b" font-size="10">via convolutional neural nets</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Two-stage retrieval + ranking is the industry-standard recommendation architecture. Candidate retrieval is cheap; ranking is expensive — so you minimize what you rank.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>ChatGPT — Generation, Not Recommendation</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>ChatGPT is architecturally different from YouTube. It is not ranking items from a catalogue — it is generating a novel sequence of tokens one at a time, each conditioned on everything before it.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">YouTube recommendation</div>
+            <p>Has a fixed catalogue of videos. The model scores and ranks them. The output is always one of the existing items. Adding a new video to the catalogue does not require retraining the recommender from scratch.</p>
+            <div class="chips">
+              <span class="chip">discrete output space</span>
+              <span class="chip">ranking</span>
+              <span class="chip">real-time scoring</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">ChatGPT generation</div>
+            <p>Has no fixed catalogue. Each response is assembled token by token from a 100,000+ token vocabulary. The model is the entire "knowledge base." Every answer is unique — even to the same question.</p>
+            <div class="chips">
+              <span class="chip">infinite output space</span>
+              <span class="chip">autoregressive</span>
+              <span class="chip">probabilistic sampling</span>
+            </div>
+          </div>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="ChatGPT token-by-token generation loop">
+            <defs>
+              <marker id="genArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <rect x="20" y="40" width="130" height="80" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="85" y="72" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Prompt</text>
+            <text x="85" y="90" text-anchor="middle" fill="#64748b" font-size="10">"Explain AI to</text>
+            <text x="85" y="104" text-anchor="middle" fill="#64748b" font-size="10">a 10 year old"</text>
+
+            <line x1="152" y1="80" x2="178" y2="80" stroke="#ec4899" stroke-width="2" marker-end="url(#genArrow)"/>
+
+            <rect x="180" y="40" width="130" height="80" rx="14" fill="rgba(236,72,153,0.10)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="245" y="72" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="900">LLM</text>
+            <text x="245" y="90" text-anchor="middle" fill="#64748b" font-size="10">attention over</text>
+            <text x="245" y="104" text-anchor="middle" fill="#64748b" font-size="10">all tokens so far</text>
+
+            <line x1="312" y1="80" x2="338" y2="80" stroke="#ec4899" stroke-width="2" marker-end="url(#genArrow)"/>
+
+            <rect x="340" y="40" width="130" height="80" rx="14" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="405" y="72" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Next token</text>
+            <text x="405" y="90" text-anchor="middle" fill="#64748b" font-size="10">sample from</text>
+            <text x="405" y="104" text-anchor="middle" fill="#64748b" font-size="10">probability dist.</text>
+
+            <line x1="472" y1="80" x2="498" y2="80" stroke="#ec4899" stroke-width="2" marker-end="url(#genArrow)"/>
+
+            <rect x="500" y="40" width="130" height="80" rx="14" fill="rgba(16,185,129,0.10)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="565" y="72" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="900">Append token</text>
+            <text x="565" y="90" text-anchor="middle" fill="#64748b" font-size="10">add to context,</text>
+            <text x="565" y="104" text-anchor="middle" fill="#64748b" font-size="10">repeat until EOS</text>
+
+            <path d="M565 120 Q565 155 405 155 Q245 155 245 122" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#genArrow)"/>
+            <text x="405" y="172" text-anchor="middle" fill="#64748b" font-size="10">loop until end-of-sequence token</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Spotify Discover Weekly</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Audio-aware recommendation</div>
+          <p>Spotify's Discover Weekly blends two signals: <strong>collaborative filtering</strong> (people with similar taste liked these tracks) and <strong>audio content features</strong> (the track's tempo, key, energy extracted by a convolutional neural network). This is why it surfaces songs with no play history — the audio model says it matches your sonic fingerprint.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Signal type</th>
+              <th>Model used</th>
+              <th>What it captures</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Collaborative filtering</td>
+              <td>Matrix factorization / neural CF</td>
+              <td>Latent taste vectors from play / skip patterns</td>
+            </tr>
+            <tr>
+              <td>Audio content</td>
+              <td>Convolutional neural network on spectrograms</td>
+              <td>Tempo, energy, danceability, mood — from the raw waveform</td>
+            </tr>
+            <tr>
+              <td>Natural language</td>
+              <td>Word embeddings on playlist names / reviews</td>
+              <td>Cultural and genre context from text about the music</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Content Moderation AI</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The invisible gate</h3>
+        <p>Before any video recommendation can happen, platforms run content moderation: classifying uploaded content against policy. Without AI-scale moderation, billions of user-generated uploads cannot be reviewed. At YouTube scale (500 hours of video uploaded per minute), human review alone is impossible.</p>
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Vision moderation</div>
+            <ul>
+              <li>Frame-by-frame analysis for graphic content, nudity, violence</li>
+              <li>Object detection, scene classification</li>
+              <li>Matching against known-bad hashes (CSAM databases)</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Language moderation</div>
+            <ul>
+              <li>Automatic speech recognition → text transcript</li>
+              <li>NLP classifier for hate speech, harassment, spam</li>
+              <li>Comment toxicity scoring in real time</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>AWS has managed services for every layer of these consumer AI pipelines. You do not need to build YouTube from scratch — you pick the right managed service per task.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Consumer AI feature</th>
+              <th>AWS equivalent</th>
+              <th>How it maps</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Netflix / YouTube recommendations</td>
+              <td>Amazon Personalize</td>
+              <td>Managed real-time recommendation service using collaborative filtering + behavioral data. No ML expertise needed.</td>
+            </tr>
+            <tr>
+              <td>Content moderation (vision)</td>
+              <td>Amazon Rekognition</td>
+              <td>DetectModerationLabels API classifies images and video frames against a pre-trained policy taxonomy.</td>
+            </tr>
+            <tr>
+              <td>Content moderation (text)</td>
+              <td>Amazon Comprehend</td>
+              <td>DetectSentiment, DetectToxicContent — classifies user comments for harmful language.</td>
+            </tr>
+            <tr>
+              <td>ChatGPT-style generation</td>
+              <td>Amazon Bedrock</td>
+              <td>Hosted foundation models (Claude, Titan, Mistral, Llama) with a unified API for text, image, and embeddings.</td>
+            </tr>
+            <tr>
+              <td>Spotify audio feature extraction</td>
+              <td>SageMaker custom model</td>
+              <td>Train your own audio CNN on SageMaker, or use pre-trained embeddings as features in a Personalize custom dataset.</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="memory-box">
+          <div class="label">AWS rule of thumb</div>
+          <p>Personalize = recommendations. Rekognition = visual moderation. Comprehend = text moderation. Bedrock = generation. Combine them like Lego — each does one layer of the pipeline.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>AI as an invisible sommelier</h3>
+        <p>A master sommelier memorizes thousands of wines and matches them to a customer's expressed preferences and past orders — without explaining their reasoning. Recommendation AI does the same with content: it has "tasted" every item and every user, and silently matches them at scale. You never see the reasoning, only the result.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Sommelier analogy for recommendation AI">
+            <rect x="20" y="28" width="220" height="100" rx="16" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="130" y="60" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">Your taste profile</text>
+            <text x="130" y="80" text-anchor="middle" fill="#64748b" font-size="10">past watches, plays, clicks</text>
+            <text x="130" y="98" text-anchor="middle" fill="#64748b" font-size="10">implicit + explicit signals</text>
+
+            <rect x="270" y="28" width="220" height="100" rx="16" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="380" y="60" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Recommendation Model</text>
+            <text x="380" y="80" text-anchor="middle" fill="#64748b" font-size="10">invisible sommelier</text>
+            <text x="380" y="98" text-anchor="middle" fill="#64748b" font-size="10">knows every item + every user</text>
+
+            <rect x="520" y="28" width="220" height="100" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="630" y="60" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="900">Personalized result</text>
+            <text x="630" y="80" text-anchor="middle" fill="#64748b" font-size="10">perfect match surfaced</text>
+            <text x="630" y="98" text-anchor="middle" fill="#64748b" font-size="10">without you asking</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Building a recommendation system without a clear objective function. Optimizing for clicks ≠ optimizing for user satisfaction. Many engagement-optimized systems amplify sensationalism because that drives short-term clicks, not long-term retention.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Treating Amazon Personalize as a drop-in replacement before you have enough data. Personalize requires behavioral interaction data (events) to work well. With fewer than a few thousand interactions, results will be effectively random. Plan your data flywheel before you build.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Confusing recommendation AI with GenAI when speaking to stakeholders. "We'll add Bedrock" does not solve a recommendation problem. These are different tools for different tasks — conflating them leads to wrong architecture decisions and missed requirements.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior-engineer test</div>
+          <p>Can you describe the two-stage retrieval-ranking architecture, explain why you do not rank all items directly, and name the trade-off between precision and latency at each stage? That is the standard framing for recommendation system design interviews.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Mapping drill</div>
+          <p>For each product requirement below, name which AWS service you would reach for first and why.</p>
+          <ul>
+            <li>An e-commerce site wants "customers also bought" style recommendations</li>
+            <li>A video platform needs to flag uploaded clips with adult content before publishing</li>
+            <li>A customer-support portal wants to auto-generate ticket summaries from conversation history</li>
+            <li>A music app wants to filter out hate speech in user-submitted playlist names</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>"Customers also bought" → Amazon Personalize (interaction-based collaborative filtering)</li>
+            <li>Adult content moderation → Rekognition DetectModerationLabels</li>
+            <li>Auto-generate summaries → Bedrock (Claude or Titan for summarization)</li>
+            <li>Hate speech in text → Comprehend DetectToxicContent</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the two-stage architecture used by YouTube and Netflix recommendations?</strong>
+              <p>Candidate retrieval (narrow billions to hundreds using fast embeddings) followed by a ranker (score each candidate by predicted engagement for this specific user).</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>How is ChatGPT fundamentally different from a recommendation system?</strong>
+              <p>A recommendation system ranks items from a fixed catalogue. ChatGPT generates a novel sequence of tokens from scratch with an effectively infinite output space. It does not pick from a list.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Which AWS service maps most directly to Netflix-style recommendations?</strong>
+              <p>Amazon Personalize — a fully managed recommendation service that handles candidate retrieval and ranking using behavioral event data, with no ML model training required by the user.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>Every major consumer AI product is a pipeline: behavioral signals → model → ranked or generated output. AWS has a managed service for each stage. Name the stage before picking the tool.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <a class="prev" href="01-what-is-ai-ml-genai.html">
+        <div>
+          <div class="dir">← Previous</div>
+          <div class="title">Byte 1 · What is AI / ML / GenAI</div>
+        </div>
+      </a>
+      <a class="next" href="03-ai-in-your-daily-life.html">
+        <div>
+          <div class="dir">Next →</div>
+          <div class="title">Byte 3 · AI in Your Daily Life</div>
+        </div>
+      </a>
+    </div>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 1 / Byte 2 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>What is AI / ML / GenAI — AWS AI Beginner Byte 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 1 · Module 1 · AI Basics</div>
+          <h1>What is <span class="gradient">AI / ML / GenAI</span></h1>
+          <p>Three terms used interchangeably — but they are not the same thing. AI is the broad field. ML is one powerful approach inside AI. GenAI is a specific family of ML models that create new content. Understanding the hierarchy unlocks how every AWS AI service fits together.</p>
+          <div class="formula">AI = broad field &nbsp;&nbsp;|&nbsp;&nbsp; ML = learns from data &nbsp;&nbsp;|&nbsp;&nbsp; GenAI = creates new content</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the hierarchy</a>
+            <a class="btn" href="#aws-lens">Map it to AWS services</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Nested circles showing AI containing ML containing GenAI">
+            <defs>
+              <linearGradient id="aiGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(59,130,246,0.30)"/>
+                <stop offset="100%" stop-color="rgba(59,130,246,0.06)"/>
+              </linearGradient>
+              <linearGradient id="mlGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.40)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.10)"/>
+              </linearGradient>
+              <linearGradient id="genGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(236,72,153,0.55)"/>
+                <stop offset="100%" stop-color="rgba(236,72,153,0.18)"/>
+              </linearGradient>
+            </defs>
+            <!-- AI outer circle -->
+            <circle cx="190" cy="155" r="128" fill="url(#aiGrad)" stroke="#3b82f6" stroke-width="2.5"/>
+            <text x="190" y="42" text-anchor="middle" fill="#93c5fd" font-size="14" font-weight="900">AI</text>
+            <text x="190" y="58" text-anchor="middle" fill="#64748b" font-size="10">Artificial Intelligence</text>
+            <!-- ML middle circle -->
+            <circle cx="190" cy="163" r="84" fill="url(#mlGrad)" stroke="#8b5cf6" stroke-width="2.5"/>
+            <text x="190" y="101" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">ML</text>
+            <text x="190" y="116" text-anchor="middle" fill="#a78bfa" font-size="10">Machine Learning</text>
+            <!-- GenAI inner circle -->
+            <circle cx="190" cy="172" r="46" fill="url(#genGrad)" stroke="#ec4899" stroke-width="2.5"/>
+            <text x="190" y="167" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="900">GenAI</text>
+            <text x="190" y="181" text-anchor="middle" fill="#f472b6" font-size="9">Generative AI</text>
+            <!-- Labels on right side -->
+            <text x="330" y="100" text-anchor="start" fill="#64748b" font-size="10">robots, expert</text>
+            <text x="330" y="113" text-anchor="start" fill="#64748b" font-size="10">systems, vision</text>
+            <text x="330" y="148" text-anchor="start" fill="#64748b" font-size="10">supervised,</text>
+            <text x="330" y="161" text-anchor="start" fill="#64748b" font-size="10">unsupervised</text>
+            <text x="330" y="196" text-anchor="start" fill="#64748b" font-size="10">text, image,</text>
+            <text x="330" y="209" text-anchor="start" fill="#64748b" font-size="10">audio, code</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why the confusion causes real problems</div>
+          <p>When engineers say "let's add AI" but mean "let's add a GPT API call", they may be skipping steps. Do they need generation, or would a classification model suffice? Do they need ML at all, or is a lookup table enough? Conflating these three tiers leads to over-engineered solutions, wasted spend, and wrong tool choices.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Term</th>
+              <th>What it actually means</th>
+              <th>Common mistake</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>AI</td>
+              <td>Any technique making computers simulate intelligent behavior</td>
+              <td>Using it as a synonym for "neural network" or "LLM"</td>
+            </tr>
+            <tr>
+              <td>ML</td>
+              <td>Algorithms that learn patterns from data without explicit rules</td>
+              <td>Treating ML and AI as identical, ignoring non-ML AI techniques</td>
+            </tr>
+            <tr>
+              <td>GenAI</td>
+              <td>ML models that generate new content: text, images, code, audio</td>
+              <td>Using GenAI for classification tasks where simpler ML would be cheaper</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>Think of AI as a country, ML as a city inside that country, and GenAI as a specific neighborhood inside the city. Every GenAI system is also ML. Every ML system is also AI. But not every AI system uses ML, and not every ML system generates content.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">AI — the broad field</div>
+            <p>Includes expert systems, logic programming, search algorithms, robotics, computer vision, and anything making a machine seem "intelligent." Has existed since the 1950s.</p>
+            <div class="chips">
+              <span class="chip">expert systems</span>
+              <span class="chip">planning</span>
+              <span class="chip">search</span>
+              <span class="chip">robotics</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">ML — learned behavior</div>
+            <p>A subset of AI where the system learns a mapping from inputs to outputs from data. No rules are hand-coded; the model infers them from examples during training.</p>
+            <div class="chips">
+              <span class="chip">supervised</span>
+              <span class="chip">unsupervised</span>
+              <span class="chip">reinforcement</span>
+              <span class="chip">neural nets</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definitions</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Artificial Intelligence (AI)</strong> is the science of creating systems that exhibit behaviors we associate with human intelligence: understanding language, recognizing objects, making decisions, solving problems. It is an umbrella that covers many sub-fields.</p>
+        <p><strong>Machine Learning (ML)</strong> is an approach to AI where the system learns a statistical model from data. Instead of writing explicit rules, you give the algorithm labeled examples and it discovers the mapping through optimization. ML dominates modern AI because it scales with data.</p>
+        <p><strong>Generative AI (GenAI)</strong> is a class of ML models trained on massive corpora to generate new content — text, images, code, audio, video — that did not exist before. The model learns the underlying distribution of its training data and samples from it to produce outputs.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>Goal</th>
+              <th>Input → Output example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>AI</td>
+              <td>Simulate intelligent behavior</td>
+              <td>Board state → best move (chess engine)</td>
+            </tr>
+            <tr>
+              <td>ML</td>
+              <td>Learn from data automatically</td>
+              <td>Email text → spam / not spam</td>
+            </tr>
+            <tr>
+              <td>GenAI</td>
+              <td>Generate novel content</td>
+              <td>Prompt → paragraph, image, or code snippet</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" role="img" aria-label="Full hierarchy diagram showing AI, ML subtypes, and GenAI with examples">
+            <defs>
+              <marker id="flowArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- AI box -->
+            <rect x="20" y="20" width="720" height="298" rx="20" fill="rgba(59,130,246,0.07)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="380" y="50" text-anchor="middle" fill="#93c5fd" font-size="16" font-weight="900">Artificial Intelligence</text>
+            <text x="380" y="68" text-anchor="middle" fill="#64748b" font-size="11">Any technique making computers simulate intelligent behavior</text>
+
+            <!-- ML box -->
+            <rect x="44" y="84" width="672" height="212" rx="16" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="380" y="110" text-anchor="middle" fill="#c4b5fd" font-size="14" font-weight="900">Machine Learning</text>
+            <text x="380" y="126" text-anchor="middle" fill="#64748b" font-size="10">Systems that learn patterns from data — no hand-coded rules</text>
+
+            <!-- ML type cards -->
+            <rect x="64" y="140" width="168" height="80" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="148" y="164" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="900">Supervised</text>
+            <text x="148" y="182" text-anchor="middle" fill="#64748b" font-size="10">labeled data</text>
+            <text x="148" y="198" text-anchor="middle" fill="#64748b" font-size="10">classify / predict</text>
+
+            <rect x="252" y="140" width="168" height="80" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="336" y="164" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="900">Unsupervised</text>
+            <text x="336" y="182" text-anchor="middle" fill="#64748b" font-size="10">no labels</text>
+            <text x="336" y="198" text-anchor="middle" fill="#64748b" font-size="10">cluster / discover</text>
+
+            <rect x="440" y="140" width="168" height="80" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="524" y="164" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="900">Reinforcement</text>
+            <text x="524" y="182" text-anchor="middle" fill="#64748b" font-size="10">reward signal</text>
+            <text x="524" y="198" text-anchor="middle" fill="#64748b" font-size="10">agent / strategy</text>
+
+            <!-- GenAI box -->
+            <rect x="234" y="238" width="292" height="44" rx="12" fill="rgba(236,72,153,0.18)" stroke="#ec4899" stroke-width="2"/>
+            <text x="380" y="257" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="900">Generative AI</text>
+            <text x="380" y="273" text-anchor="middle" fill="#f472b6" font-size="10">Creates new text · images · code · audio · video</text>
+
+            <!-- Arrows from ML types to GenAI -->
+            <line x1="336" y1="220" x2="336" y2="237" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+            <line x1="380" y1="220" x2="380" y2="237" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#flowArrow)"/>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Every GenAI model is an ML model. Every ML model is an AI system. The reverse is not true.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>ML in Depth — Three Learning Paradigms</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>ML has three fundamental learning paradigms. Knowing which to use depends on what data you have, not on what problem sounds interesting.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Paradigm</th>
+              <th>What you give it</th>
+              <th>What it produces</th>
+              <th>Real example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Supervised</td>
+              <td>Input + correct label pairs</td>
+              <td>A model that predicts labels for new inputs</td>
+              <td>Email marked spam/not-spam → future spam filter</td>
+            </tr>
+            <tr>
+              <td>Unsupervised</td>
+              <td>Input only, no labels</td>
+              <td>Structure: clusters, embeddings, anomalies</td>
+              <td>Customer purchase history → natural segments</td>
+            </tr>
+            <tr>
+              <td>Reinforcement</td>
+              <td>Environment + reward signal</td>
+              <td>A policy: given state X, take action Y</td>
+              <td>Game state → optimal move (AlphaGo, robotics)</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Three ML paradigm flow diagrams side by side">
+            <defs>
+              <marker id="mlArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Supervised -->
+            <rect x="20" y="20" width="220" height="150" rx="16" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="130" y="46" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">Supervised</text>
+            <rect x="44" y="62" width="172" height="30" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="130" y="82" text-anchor="middle" fill="#dbeafe" font-size="10">data + labels → train</text>
+            <line x1="130" y1="93" x2="130" y2="112" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#mlArrow)"/>
+            <rect x="44" y="114" width="172" height="30" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="130" y="134" text-anchor="middle" fill="#dbeafe" font-size="10">predict label on new input</text>
+            <text x="130" y="162" text-anchor="middle" fill="#64748b" font-size="10">e.g. spam filter, image classifier</text>
+
+            <!-- Unsupervised -->
+            <rect x="270" y="20" width="220" height="150" rx="16" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="380" y="46" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Unsupervised</text>
+            <rect x="294" y="62" width="172" height="30" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="380" y="82" text-anchor="middle" fill="#f5d0fe" font-size="10">data only → find structure</text>
+            <line x1="380" y1="93" x2="380" y2="112" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#mlArrow)"/>
+            <rect x="294" y="114" width="172" height="30" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="380" y="134" text-anchor="middle" fill="#f5d0fe" font-size="10">clusters, anomalies, embeddings</text>
+            <text x="380" y="162" text-anchor="middle" fill="#64748b" font-size="10">e.g. customer segmentation</text>
+
+            <!-- Reinforcement -->
+            <rect x="520" y="20" width="220" height="150" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="630" y="46" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="900">Reinforcement</text>
+            <rect x="544" y="62" width="172" height="30" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="630" y="82" text-anchor="middle" fill="#dcfce7" font-size="10">env + rewards → policy</text>
+            <line x1="630" y1="93" x2="630" y2="112" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#mlArrow)"/>
+            <rect x="544" y="114" width="172" height="30" rx="8" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="630" y="134" text-anchor="middle" fill="#dcfce7" font-size="10">agent learns optimal actions</text>
+            <text x="630" y="162" text-anchor="middle" fill="#64748b" font-size="10">e.g. game AI, robotics</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>GenAI — What Makes It Different</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The key insight</div>
+          <p>Most ML models classify, rank, or predict from a fixed set of possible outputs. GenAI models <strong>generate</strong> — each output is a newly created sequence of tokens, pixels, or values that did not exist before. The model learned the structure of its training data deeply enough to produce novel instances of it.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Discriminative ML</div>
+            <p>Given an email, output "spam" or "not spam." The output space is bounded — always one of a predefined set of answers.</p>
+            <div class="chips">
+              <span class="chip">classification</span>
+              <span class="chip">regression</span>
+              <span class="chip">ranking</span>
+              <span class="chip">detection</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Generative ML</div>
+            <p>Given a prompt, output a paragraph, a new image, or a function. The output space is effectively infinite — the model samples from a learned distribution.</p>
+            <div class="chips">
+              <span class="chip">text generation</span>
+              <span class="chip">image synthesis</span>
+              <span class="chip">code completion</span>
+              <span class="chip">summarization</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Real-World Examples</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Placing everyday AI in the hierarchy</h3>
+        <p>The same product you use daily often layers multiple tiers of the hierarchy at once. Recognizing which layer each feature sits in helps you select the right AWS service.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" role="img" aria-label="Examples placed on the AI-ML-GenAI spectrum">
+            <defs>
+              <marker id="exArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <!-- Spectrum bar -->
+            <rect x="40" y="110" width="680" height="14" rx="7" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <rect x="40" y="110" width="227" height="14" rx="7" fill="rgba(59,130,246,0.5)"/>
+            <rect x="267" y="110" width="226" height="14" rx="7" fill="rgba(139,92,246,0.5)"/>
+            <rect x="493" y="110" width="227" height="14" rx="7" fill="rgba(236,72,153,0.5)"/>
+            <text x="153" y="104" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="800">AI (non-ML)</text>
+            <text x="380" y="104" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="800">ML</text>
+            <text x="606" y="104" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="800">GenAI</text>
+
+            <!-- Example labels below bar -->
+            <line x1="130" y1="125" x2="130" y2="160" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="130" y="174" text-anchor="middle" fill="#93c5fd" font-size="10">Chess engine</text>
+            <text x="130" y="188" text-anchor="middle" fill="#64748b" font-size="9">rule-based search</text>
+
+            <line x1="310" y1="125" x2="310" y2="160" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="310" y="174" text-anchor="middle" fill="#c4b5fd" font-size="10">Spam filter</text>
+            <text x="310" y="188" text-anchor="middle" fill="#64748b" font-size="9">supervised ML</text>
+
+            <line x1="440" y1="125" x2="440" y2="160" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="440" y="174" text-anchor="middle" fill="#c4b5fd" font-size="10">Rekognition</text>
+            <text x="440" y="188" text-anchor="middle" fill="#64748b" font-size="9">vision ML</text>
+
+            <line x1="560" y1="125" x2="560" y2="160" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="560" y="174" text-anchor="middle" fill="#f9a8d4" font-size="10">Bedrock Claude</text>
+            <text x="560" y="188" text-anchor="middle" fill="#64748b" font-size="9">GenAI LLM</text>
+
+            <line x1="658" y1="125" x2="658" y2="160" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4 3"/>
+            <text x="658" y="174" text-anchor="middle" fill="#f9a8d4" font-size="10">Stable Diffusion</text>
+            <text x="658" y="188" text-anchor="middle" fill="#64748b" font-size="9">image generation</text>
+
+            <text x="380" y="240" text-anchor="middle" fill="#64748b" font-size="11">← less generative ·················· more generative →</text>
+          </svg>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Product / feature</th>
+              <th>AI tier</th>
+              <th>What it actually does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Google Maps ETA</td>
+              <td>ML (supervised)</td>
+              <td>Predicts travel time from historical route + traffic data</td>
+            </tr>
+            <tr>
+              <td>Gmail spam filter</td>
+              <td>ML (supervised)</td>
+              <td>Classifies emails using text + behavioral features</td>
+            </tr>
+            <tr>
+              <td>ChatGPT response</td>
+              <td>GenAI (LLM)</td>
+              <td>Generates next-token sequences conditioned on a prompt</td>
+            </tr>
+            <tr>
+              <td>DALL-E image</td>
+              <td>GenAI (diffusion)</td>
+              <td>Synthesizes novel pixel data from a text description</td>
+            </tr>
+            <tr>
+              <td>Netflix recommendations</td>
+              <td>ML (collaborative filtering)</td>
+              <td>Ranks unwatched titles by predicted engagement score</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2 id="aws-lens">AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>AWS has purpose-built managed services for each tier of the hierarchy. You do not train models to use most of them — you call an API that already has the learned behavior baked in.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>AWS service</th>
+              <th>AI tier</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Rekognition</td>
+              <td>ML — supervised vision</td>
+              <td>Detects objects, faces, scenes, and text in images/video</td>
+            </tr>
+            <tr>
+              <td>Comprehend</td>
+              <td>ML — supervised NLP</td>
+              <td>Extracts sentiment, entities, key phrases from text</td>
+            </tr>
+            <tr>
+              <td>Forecast</td>
+              <td>ML — supervised time-series</td>
+              <td>Predicts future values (demand, traffic) from historical data</td>
+            </tr>
+            <tr>
+              <td>Bedrock</td>
+              <td>GenAI — foundation models</td>
+              <td>Text, image, and embedding generation via hosted LLMs (Claude, Titan, Stable Diffusion)</td>
+            </tr>
+            <tr>
+              <td>SageMaker</td>
+              <td>ML + GenAI platform</td>
+              <td>Train, fine-tune, and deploy custom models across all ML paradigms</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="memory-box">
+          <div class="label">AWS rule of thumb</div>
+          <p>If you need to detect, classify, extract, or predict on existing patterns → reach for Rekognition, Comprehend, Textract, or Forecast. If you need to generate new text, images, or embeddings → reach for Bedrock.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Library, card catalogue, and author</h3>
+        <p>AI is the whole library. ML is the card catalogue system that learned to organize books by reading millions of them. GenAI is an author who lived in that library and can now write new books in any style. The catalogue system and the author both live inside the library, but they have very different jobs.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Library mental model for AI ML GenAI">
+            <rect x="20" y="20" width="720" height="130" rx="18" fill="rgba(59,130,246,0.07)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="380" y="46" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">AI — The Library</text>
+
+            <rect x="50" y="64" width="280" height="68" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="190" y="88" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">ML — The Card Catalogue</text>
+            <text x="190" y="107" text-anchor="middle" fill="#64748b" font-size="10">Learned to find patterns by reading</text>
+            <text x="190" y="121" text-anchor="middle" fill="#64748b" font-size="10">millions of examples</text>
+
+            <rect x="430" y="64" width="280" height="68" rx="14" fill="rgba(236,72,153,0.1)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="570" y="88" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="900">GenAI — The Author</text>
+            <text x="570" y="107" text-anchor="middle" fill="#64748b" font-size="10">Absorbed the library deeply enough</text>
+            <text x="570" y="121" text-anchor="middle" fill="#64748b" font-size="10">to write original new books</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1</div>
+          <p>Using GenAI for classification tasks. If you only need to output one of a fixed set of labels, a lighter ML model (Comprehend, Rekognition, a fine-tuned classifier) will be faster, cheaper, and more reliable than invoking an LLM.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2</div>
+          <p>Treating all ML models as "AI black boxes." Different ML paradigms have very different debugging strategies. Supervised model failing? Check your labels. Reinforcement model misbehaving? Check your reward function.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3</div>
+          <p>Calling every automation "AI." A rule-based if/else workflow is not ML or GenAI — calling it AI inflates expectations and causes confusion when the "AI" fails to generalize beyond its hard-coded rules.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Interview question you will see</div>
+          <p>"What is the difference between AI, ML, and deep learning?" Deep learning is a sub-category of ML that uses neural networks with many layers. It is the dominant technique powering GenAI today but is not the only ML approach.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Classification drill</div>
+          <p>For each feature below, identify whether it is AI (non-ML), ML, or GenAI.</p>
+          <ul>
+            <li>A chatbot that writes a personalized reply to a customer complaint</li>
+            <li>A system that detects fraudulent transactions from transaction history</li>
+            <li>A GPS app that routes you around traffic in real time</li>
+            <li>A tool that summarizes a PDF into bullet points</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Personalized reply → GenAI (LLM generation)</li>
+            <li>Fraud detection → ML, supervised classification</li>
+            <li>GPS routing → could be heuristic (AI) or ML-hybrid depending on provider</li>
+            <li>PDF summarization → GenAI (abstractive summarization via LLM)</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>How does GenAI relate to ML and AI?</strong>
+              <p>GenAI is a subset of ML, which is itself a subset of AI. Every GenAI system is also an ML system and an AI system, but not every ML system is generative.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the key property that makes a model "generative"?</strong>
+              <p>It generates novel outputs — text, images, or code — by sampling from a learned distribution, rather than picking from a fixed set of labels or scores.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Which AWS service should you pick for text generation versus text classification?</strong>
+              <p>Bedrock for generation (GenAI — foundation models). Comprehend for classification (ML — pre-trained NLP). Using Bedrock for classification is more expensive and often unnecessary.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="memory-box">
+          <div class="label">Key Takeaway</div>
+          <p>AI is the field. ML is learning from data. GenAI creates new content. Match the right tier to the right task before picking a service — that choice drives cost, latency, and accuracy.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-bottom">
+      <span></span>
+      <a class="next" href="02-real-world-ai.html">
+        <div>
+          <div class="dir">Next →</div>
+          <div class="title">Byte 2 · Real-world AI</div>
+        </div>
+      </a>
+    </div>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 1 / Byte 1 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>
