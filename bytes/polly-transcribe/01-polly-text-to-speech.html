@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Polly Text-to-Speech — AWS AI Beginner Byte 1 · Module 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 1 · Module 5 · Speech AI: Polly + Transcribe</div>
+          <h1>Polly <span class="gradient">Text-to-Speech</span></h1>
+          <p>Amazon Polly converts plain text or SSML into lifelike audio. One API call sends text in, and an audio stream comes back. You choose format, voice, and language. Polly handles the rest — no audio engineering required.</p>
+          <div class="formula">text → synthesize_speech() → MP3/OGG audio stream</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the flow</a>
+            <a class="btn" href="#aws-lens">AWS Lens</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing text flowing into Polly and emerging as an audio waveform">
+            <defs>
+              <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.28)"/>
+                <stop offset="100%" stop-color="rgba(34,211,238,0.14)"/>
+              </linearGradient>
+              <marker id="ha" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Text input box -->
+            <rect x="18" y="50" width="100" height="60" rx="14" fill="rgba(59,130,246,0.18)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="68" y="76" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="700">Text Input</text>
+            <text x="68" y="93" text-anchor="middle" fill="#64748b" font-size="9" class="mono">"Hello world"</text>
+            <!-- Arrow 1 -->
+            <line x1="118" y1="80" x2="148" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#ha)"/>
+            <!-- Polly box -->
+            <rect x="150" y="44" width="88" height="72" rx="14" fill="url(#heroGrad)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="194" y="72" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Polly</text>
+            <text x="194" y="88" text-anchor="middle" fill="#a8b3cf" font-size="9">synthesize_</text>
+            <text x="194" y="101" text-anchor="middle" fill="#a8b3cf" font-size="9">speech()</text>
+            <!-- Arrow 2 -->
+            <line x1="238" y1="80" x2="268" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#ha)"/>
+            <!-- Waveform box -->
+            <rect x="270" y="50" width="96" height="60" rx="14" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="2"/>
+            <text x="318" y="72" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">MP3 Audio</text>
+            <!-- waveform lines -->
+            <polyline points="280,87 287,75 294,95 301,68 308,92 315,78 322,98 329,70 336,88 343,80 350,90 357,76" fill="none" stroke="#22d3ee" stroke-width="1.8"/>
+            <!-- Format pills -->
+            <rect x="50" y="150" width="56" height="26" rx="12" fill="rgba(248,152,32,0.14)" stroke="rgba(248,152,32,0.3)"/>
+            <text x="78" y="167" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="800">MP3</text>
+            <rect x="116" y="150" width="56" height="26" rx="12" fill="rgba(139,92,246,0.14)" stroke="rgba(139,92,246,0.3)"/>
+            <text x="144" y="167" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="800">OGG</text>
+            <rect x="182" y="150" width="56" height="26" rx="12" fill="rgba(34,211,238,0.14)" stroke="rgba(34,211,238,0.3)"/>
+            <text x="210" y="167" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="800">PCM</text>
+            <rect x="248" y="150" width="56" height="26" rx="12" fill="rgba(16,185,129,0.14)" stroke="rgba(16,185,129,0.3)"/>
+            <text x="276" y="167" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">JSON</text>
+            <text x="190" y="210" text-anchor="middle" fill="#64748b" font-size="11">Output Formats</text>
+            <!-- SSML badge -->
+            <rect x="130" y="230" width="118" height="34" rx="12" fill="rgba(244,63,94,0.1)" stroke="rgba(244,63,94,0.28)"/>
+            <text x="189" y="252" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="800">SSML supported</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why build TTS from scratch is hard</div>
+          <p>Generating natural-sounding speech requires phoneme dictionaries, prosody models, concatenative or parametric synthesis engines, and per-language training data. Building this yourself takes months. Polly gives you production-quality voices behind a single API call, with pay-per-character pricing and no servers to manage.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Use Case</th><th>Why Polly fits</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Audiobooks &amp; e-learning</td><td>Convert long-form text to narrated audio without hiring voice actors</td></tr>
+            <tr><td>Accessibility (screen readers)</td><td>Add audio versions of web content for visually impaired users</td></tr>
+            <tr><td>IVR phone menus</td><td>Generate custom prompts dynamically without re-recording voice talent</td></tr>
+            <tr><td>Notifications &amp; alerts</td><td>Speak dynamic values (order totals, ETAs) in real time</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Polly is a managed text-to-speech engine. You send characters in, you get audio bytes back. The difficulty of translating written language into natural-sounding human speech is entirely hidden behind the API.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Without Polly</div>
+            <p>You need a TTS library, pronunciation dictionaries, voice models, audio encoding, and servers to host it. Every language requires separate work.</p>
+            <div class="chips">
+              <span class="chip">months of work</span>
+              <span class="chip">per-language models</span>
+              <span class="chip">infra to maintain</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With Polly</div>
+            <p>Call <code>synthesize_speech()</code>, pass your text, pick a voice, receive an audio stream. Supports 30+ languages out of the box.</p>
+            <div class="chips">
+              <span class="chip">one API call</span>
+              <span class="chip">30+ languages</span>
+              <span class="chip">pay per character</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Amazon Polly</strong> is a cloud text-to-speech service that uses deep learning to synthesize natural-sounding human speech from text or SSML. It returns an audio stream in your chosen format (MP3, OGG Vorbis, PCM) or speech marks (JSON metadata for lip-sync and captions).</p>
+        <table>
+          <thead>
+            <tr><th>Parameter</th><th>Options / Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Text</code></td><td>Plain text string or SSML document</td></tr>
+            <tr><td><code>TextType</code></td><td><code>text</code> or <code>ssml</code></td></tr>
+            <tr><td><code>VoiceId</code></td><td>e.g. <code>Joanna</code>, <code>Matthew</code>, <code>Amy</code></td></tr>
+            <tr><td><code>OutputFormat</code></td><td><code>mp3</code>, <code>ogg_vorbis</code>, <code>pcm</code>, <code>json</code></td></tr>
+            <tr><td><code>Engine</code></td><td><code>standard</code> or <code>neural</code></td></tr>
+            <tr><td><code>LanguageCode</code></td><td>BCP-47 tag, e.g. <code>en-US</code>, <code>fr-FR</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-label="Text-to-speech flow diagram: text in, Polly processes, audio waveform out">
+            <defs>
+              <marker id="fArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Step 1: Text -->
+            <rect x="30" y="110" width="130" height="80" rx="18" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="95" y="143" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">Your Text</text>
+            <text x="95" y="163" text-anchor="middle" fill="#64748b" font-size="10" class="mono">"Hello, welcome"</text>
+            <text x="95" y="178" text-anchor="middle" fill="#64748b" font-size="10">plain or SSML</text>
+            <!-- Arrow -->
+            <line x1="160" y1="150" x2="210" y2="150" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#fArr)"/>
+            <!-- Step 2: Polly -->
+            <rect x="212" y="100" width="160" height="100" rx="18" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="292" y="135" text-anchor="middle" fill="#c4b5fd" font-size="14" font-weight="900">Amazon Polly</text>
+            <text x="292" y="155" text-anchor="middle" fill="#a8b3cf" font-size="10">synthesize_speech()</text>
+            <text x="292" y="172" text-anchor="middle" fill="#64748b" font-size="10">neural / standard engine</text>
+            <text x="292" y="186" text-anchor="middle" fill="#64748b" font-size="10">voice selection</text>
+            <!-- Arrow -->
+            <line x1="372" y1="150" x2="420" y2="150" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#fArr)"/>
+            <!-- Step 3: Audio Stream -->
+            <rect x="422" y="110" width="140" height="80" rx="18" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="2"/>
+            <text x="492" y="140" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Audio Stream</text>
+            <polyline points="432,165 440,155 448,175 456,148 464,168 472,158 480,172 488,152 496,166 504,160 512,170 520,155 528,165 536,158 544,168" fill="none" stroke="#22d3ee" stroke-width="1.8"/>
+            <!-- Arrow -->
+            <line x1="562" y1="150" x2="610" y2="150" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#fArr)"/>
+            <!-- Step 4: Save / Play -->
+            <rect x="612" y="110" width="120" height="80" rx="18" fill="rgba(248,152,32,0.12)" stroke="#f89820" stroke-width="2"/>
+            <text x="672" y="143" text-anchor="middle" fill="#fdba74" font-size="13" font-weight="900">Save / Play</text>
+            <text x="672" y="163" text-anchor="middle" fill="#64748b" font-size="10">write to .mp3</text>
+            <text x="672" y="178" text-anchor="middle" fill="#64748b" font-size="10">stream to user</text>
+            <!-- Format pills bottom -->
+            <rect x="212" y="225" width="48" height="22" rx="10" fill="rgba(248,152,32,0.14)" stroke="rgba(248,152,32,0.3)"/>
+            <text x="236" y="240" text-anchor="middle" fill="#fdba74" font-size="10" font-weight="700">MP3</text>
+            <rect x="268" y="225" width="60" height="22" rx="10" fill="rgba(139,92,246,0.14)" stroke="rgba(139,92,246,0.3)"/>
+            <text x="298" y="240" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">OGG Vorbis</text>
+            <rect x="336" y="225" width="48" height="22" rx="10" fill="rgba(34,211,238,0.14)" stroke="rgba(34,211,238,0.3)"/>
+            <text x="360" y="240" text-anchor="middle" fill="#a5f3fc" font-size="10" font-weight="700">PCM</text>
+            <rect x="392" y="225" width="52" height="22" rx="10" fill="rgba(16,185,129,0.14)" stroke="rgba(16,185,129,0.3)"/>
+            <text x="418" y="240" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">JSON</text>
+            <text x="380" y="270" text-anchor="middle" fill="#64748b" font-size="11">Available output formats</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Text enters Polly, the neural or standard engine synthesizes speech, and a binary audio stream is returned in your chosen format.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The minimal Python pattern: create a Polly client, call <code>synthesize_speech()</code>, and write the returned <code>AudioStream</code> bytes to an MP3 file.</p>
+        <div class="code"><span class="kw">import</span> boto3
+
+polly = boto3.<span class="fn">client</span>(<span class="str">"polly"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+response = polly.<span class="fn">synthesize_speech</span>(
+    Text=<span class="str">"Hello! Welcome to AWS Polly. Your audio is ready."</span>,
+    TextType=<span class="str">"text"</span>,          <span class="cm"># or "ssml"</span>
+    VoiceId=<span class="str">"Joanna"</span>,           <span class="cm"># US English female</span>
+    Engine=<span class="str">"neural"</span>,            <span class="cm"># higher quality</span>
+    OutputFormat=<span class="str">"mp3"</span>,
+    LanguageCode=<span class="str">"en-US"</span>
+)
+
+<span class="cm"># AudioStream is a streaming body — read all bytes</span>
+audio_bytes = response[<span class="str">"AudioStream"</span>].<span class="fn">read</span>()
+
+<span class="kw">with</span> <span class="fn">open</span>(<span class="str">"output.mp3"</span>, <span class="str">"wb"</span>) <span class="kw">as</span> f:
+    f.<span class="fn">write</span>(audio_bytes)
+
+<span class="fn">print</span>(<span class="str">"Saved output.mp3"</span>)</div>
+        <div class="insight" style="margin-top:14px;">
+          <div class="label">SSML Example</div>
+          <p>SSML (Speech Synthesis Markup Language) lets you control prosody, pauses, and pronunciation.</p>
+        </div>
+        <div class="code"><span class="cm"># Using SSML for a dramatic pause and emphasis</span>
+ssml_text = <span class="str">"""
+&lt;speak&gt;
+  Welcome to &lt;emphasis level="strong"&gt;AWS Polly&lt;/emphasis&gt;.
+  &lt;break time="500ms"/&gt;
+  Your request has been &lt;prosody rate="slow"&gt;processed.&lt;/prosody&gt;
+&lt;/speak&gt;
+"""</span>
+
+response = polly.<span class="fn">synthesize_speech</span>(
+    Text=ssml_text,
+    TextType=<span class="str">"ssml"</span>,
+    VoiceId=<span class="str">"Matthew"</span>,
+    Engine=<span class="str">"neural"</span>,
+    OutputFormat=<span class="str">"mp3"</span>
+)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">What Polly does internally</div>
+          <p>Polly's neural engine uses a sequence-to-sequence deep learning model trained on hours of professional voice recordings. It converts your text into phonemes, predicts prosody (pitch, timing, stress), and passes these through a vocoder to generate the final waveform. The standard engine uses concatenative synthesis — splicing pre-recorded phoneme segments — which is cheaper but less natural-sounding.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" role="img" aria-label="Inside Polly: text to phonemes to prosody prediction to vocoder to waveform">
+            <defs>
+              <marker id="hArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <rect x="20" y="80" width="110" height="60" rx="14" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="75" y="106" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Text / SSML</text>
+            <text x="75" y="122" text-anchor="middle" fill="#64748b" font-size="9">input string</text>
+            <line x1="130" y1="110" x2="158" y2="110" stroke="#ec4899" stroke-width="2" marker-end="url(#hArr)"/>
+            <rect x="160" y="80" width="120" height="60" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="220" y="106" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Phoneme</text>
+            <text x="220" y="120" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Conversion</text>
+            <text x="220" y="134" text-anchor="middle" fill="#64748b" font-size="9">text → sounds</text>
+            <line x1="280" y1="110" x2="308" y2="110" stroke="#ec4899" stroke-width="2" marker-end="url(#hArr)"/>
+            <rect x="310" y="80" width="130" height="60" rx="14" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="375" y="106" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">Prosody Model</text>
+            <text x="375" y="122" text-anchor="middle" fill="#64748b" font-size="9">pitch, timing, stress</text>
+            <line x1="440" y1="110" x2="468" y2="110" stroke="#ec4899" stroke-width="2" marker-end="url(#hArr)"/>
+            <rect x="470" y="80" width="120" height="60" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="530" y="106" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Vocoder</text>
+            <text x="530" y="122" text-anchor="middle" fill="#64748b" font-size="9">neural waveform gen</text>
+            <line x1="590" y1="110" x2="618" y2="110" stroke="#ec4899" stroke-width="2" marker-end="url(#hArr)"/>
+            <rect x="620" y="80" width="110" height="60" rx="14" fill="rgba(248,152,32,0.1)" stroke="#f89820" stroke-width="1.5"/>
+            <text x="675" y="106" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="700">Audio Output</text>
+            <text x="675" y="122" text-anchor="middle" fill="#64748b" font-size="9">MP3 / PCM stream</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Polly's neural pipeline: text → phonemes → prosody model → neural vocoder → final audio stream.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>A professional voice actor in an API</h3>
+        <p>Think of Polly as a tireless voice actor available 24/7. You hand them a script (your text), specify the accent and style (voice ID + engine), and they hand you back a recording (audio stream) in seconds. The difference: they never get tired, never mispronounce the same word twice, and cost a fraction of a penny per sentence.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Mental model: script handed to Polly voice actor, recording returned">
+            <rect x="34" y="40" width="200" height="100" rx="18" fill="rgba(59,130,246,0.09)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="134" y="75" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">Your Script</text>
+            <text x="134" y="97" text-anchor="middle" fill="#a8b3cf" font-size="11">text / SSML markup</text>
+            <text x="134" y="116" text-anchor="middle" fill="#64748b" font-size="10">voice + language choice</text>
+            <line x1="234" y1="90" x2="294" y2="90" stroke="#8b5cf6" stroke-width="2.5" marker-end="url(#ha)"/>
+            <text x="264" y="82" text-anchor="middle" fill="#c4b5fd" font-size="10">API call</text>
+            <rect x="296" y="40" width="200" height="100" rx="18" fill="rgba(139,92,246,0.09)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="396" y="75" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Polly</text>
+            <text x="396" y="97" text-anchor="middle" fill="#a8b3cf" font-size="11">Neural TTS engine</text>
+            <text x="396" y="116" text-anchor="middle" fill="#64748b" font-size="10">30+ languages, 60+ voices</text>
+            <line x1="496" y1="90" x2="556" y2="90" stroke="#10b981" stroke-width="2.5" marker-end="url(#ha)"/>
+            <text x="526" y="82" text-anchor="middle" fill="#86efac" font-size="10">audio stream</text>
+            <rect x="558" y="40" width="170" height="100" rx="18" fill="rgba(16,185,129,0.09)" stroke="#10b981" stroke-width="2"/>
+            <text x="643" y="75" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Recording</text>
+            <text x="643" y="97" text-anchor="middle" fill="#a8b3cf" font-size="11">binary MP3/OGG bytes</text>
+            <text x="643" y="116" text-anchor="middle" fill="#64748b" font-size="10">play or save instantly</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Polly = text in, audio bytes out. Standard voices are cheaper. Neural voices are more natural. SSML gives you fine-grained control over how the text is spoken.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Polly fits naturally into serverless and event-driven AWS architectures. Lambda can call Polly on demand; S3 can cache generated audio; CloudFront can serve it globally.</p>
+        <table>
+          <thead>
+            <tr><th>AWS Service</th><th>Role with Polly</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Lambda</td><td>Trigger speech synthesis on demand — e.g. when a new blog post is published</td></tr>
+            <tr><td>S3</td><td>Store generated MP3 files and serve them via pre-signed URLs or CDN</td></tr>
+            <tr><td>CloudFront</td><td>Cache and globally distribute audio files with low latency</td></tr>
+            <tr><td>DynamoDB / RDS</td><td>Track which text chunks have been synthesized to avoid re-billing</td></tr>
+            <tr><td>Step Functions</td><td>Orchestrate long-text chunking → Polly synthesis → S3 upload pipeline</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Choose Polly when</div>
+            <ul>
+              <li>You need a hosted, scalable TTS solution with no ML ops.</li>
+              <li>You want to support multiple languages without per-language training.</li>
+              <li>SSML control over pauses and emphasis matters.</li>
+              <li>Cost scales with usage (pay per character synthesized).</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Consider alternatives when</div>
+            <ul>
+              <li>You need a custom, brand-specific voice — use Voice Cloning services.</li>
+              <li>Ultra-low-latency edge TTS — on-device models may be faster.</li>
+              <li>You need real-time emotion control beyond SSML prosody.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Text length limits</div>
+          <p>The <code>synthesize_speech()</code> API has a 3,000 character limit per request (6,000 for SSML). For long documents, you must chunk the text and make multiple calls, then concatenate the audio streams.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Neural voice availability</div>
+          <p>Not every language has a neural voice. Always check which engines a specific <code>VoiceId</code> supports using <code>describe_voices()</code> before assuming Neural is available.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — AudioStream must be read once</div>
+          <p>The <code>AudioStream</code> in the response is a streaming body. If you don't call <code>.read()</code> immediately, it may close. Always read bytes before the connection times out.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Exam tip</div>
+          <p>Polly is a <strong>text-to-speech</strong> service (TTS). The inverse — speech-to-text — is <strong>Amazon Transcribe</strong>. Keep these distinct in your mind.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">SSML drill</div>
+          <p>Write the SSML snippet that produces the following behavior: say "Account balance" normally, then pause 700ms, then say the dollar amount slowly and at a lower pitch.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code"><span class="str">&lt;speak&gt;
+  Account balance
+  &lt;break time="700ms"/&gt;
+  &lt;prosody rate="slow" pitch="-5%"&gt;one hundred and twenty dollars&lt;/prosody&gt;
+&lt;/speak&gt;</span></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What does Amazon Polly return from synthesize_speech()?</strong>
+              <p>An audio stream (binary bytes) in your chosen format — MP3, OGG Vorbis, PCM, or JSON speech marks.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is SSML used for in Polly?</strong>
+              <p>SSML (Speech Synthesis Markup Language) gives fine-grained control over pronunciation, pauses, rate, pitch, and emphasis beyond plain text.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the per-request character limit for synthesize_speech()?</strong>
+              <p>3,000 characters for plain text, 6,000 for SSML. Longer documents must be chunked into multiple API calls.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Polly = text in, audio bytes out. One API call, 30+ languages, Standard or Neural engine. SSML controls prosody. Chunk long text. Pay per character. Polly does TTS — Transcribe does STT.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="#">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Module 5 Start</div>
+        </div>
+      </a>
+      <a class="next" href="02-voice-selection-in-polly.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Voice Selection in Polly</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 5 / Byte 1 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

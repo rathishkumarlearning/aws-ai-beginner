@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Assistant App — Full Walkthrough · AWS AI Beginner Byte 5 · Module 11</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Journey</a>
+        <a href="#code">Full Code</a>
+        <a href="#deploy">Deploy</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 5 · Module 11 · Mini Project: AI Assistant App</div>
+          <h1>AI Assistant App — <span class="gradient">Full Walkthrough</span></h1>
+          <p>Everything comes together in this final byte. You have the three routes from Bytes 2, 3, and 4. Now you combine them into a single <code>app.py</code>, wire up the HTML frontend, run the app, test all three features end-to-end, and see how to deploy it on EC2. Plus a roadmap for what to build next.</p>
+          <div class="formula">app.py + templates/index.html + AWS credentials = running AI Assistant App</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#code">Complete app.py</a>
+            <a class="btn" href="#deploy">Deploy notes</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero showing the complete running app with all three features active">
+            <defs>
+              <linearGradient id="heroGrad5" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.2)"/>
+                <stop offset="100%" stop-color="rgba(34,211,238,0.1)"/>
+              </linearGradient>
+              <marker id="h5Arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#a78bfa"/>
+              </marker>
+            </defs>
+
+            <!-- App window frame -->
+            <rect x="14" y="14" width="352" height="272" rx="20" fill="url(#heroGrad5)" stroke="rgba(139,92,246,0.4)" stroke-width="1.5"/>
+            <!-- Title bar dots -->
+            <circle cx="36" cy="34" r="6" fill="#f43f5e" opacity="0.7"/>
+            <circle cx="54" cy="34" r="6" fill="#f59e0b" opacity="0.7"/>
+            <circle cx="72" cy="34" r="6" fill="#10b981" opacity="0.7"/>
+            <text x="200" y="38" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">AI Assistant App · localhost:5000</text>
+
+            <!-- Section 1: Summarize -->
+            <rect x="28" y="54" width="320" height="58" rx="12" fill="rgba(34,211,238,0.08)" stroke="#22d3ee" stroke-width="1"/>
+            <text x="42" y="74" fill="#67e8f9" font-size="9" font-weight="900">SUMMARIZE</text>
+            <rect x="42" y="80" width="200" height="18" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="148" y="93" text-anchor="middle" fill="#94a3b8" font-size="7">Paste text here...</text>
+            <rect x="254" y="80" width="78" height="18" rx="6" fill="rgba(34,211,238,0.2)" stroke="#22d3ee"/>
+            <text x="293" y="93" text-anchor="middle" fill="#67e8f9" font-size="7" font-weight="700">Summarize</text>
+
+            <!-- Section 2: Speak -->
+            <rect x="28" y="122" width="320" height="48" rx="12" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1"/>
+            <text x="42" y="140" fill="#86efac" font-size="9" font-weight="900">SPEAK</text>
+            <rect x="42" y="146" width="200" height="14" rx="5" fill="rgba(255,255,255,0.04)"/>
+            <!-- waveform -->
+            <polyline points="244,153 250,148 256,157 262,145 268,157 274,149 280,155 286,147 292,155 298,150 304,153 310,151 316,153 322,151 328,153 334,152" stroke="#10b981" stroke-width="1.2" fill="none" opacity="0.7"/>
+            <rect x="42" y="146" width="56" height="14" rx="5" fill="rgba(16,185,129,0.2)" stroke="#10b981"/>
+            <text x="70" y="157" text-anchor="middle" fill="#86efac" font-size="7" font-weight="700">Speak</text>
+
+            <!-- Section 3: Extract -->
+            <rect x="28" y="180" width="320" height="52" rx="12" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="42" y="198" fill="#fde68a" font-size="9" font-weight="900">EXTRACT FROM DOCUMENT</text>
+            <rect x="42" y="204" width="166" height="18" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="125" y="217" text-anchor="middle" fill="#94a3b8" font-size="7">Choose file (PDF/PNG/JPEG)</text>
+            <rect x="220" y="204" width="112" height="18" rx="6" fill="rgba(245,158,11,0.2)" stroke="#f59e0b"/>
+            <text x="276" y="217" text-anchor="middle" fill="#fde68a" font-size="7" font-weight="700">Extract Text</text>
+
+            <!-- Status footer -->
+            <rect x="28" y="244" width="320" height="24" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+            <text x="188" y="260" text-anchor="middle" fill="#64748b" font-size="8">Flask dev server running · 3 routes active</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: What We're Assembling -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>What We're Assembling</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The complete picture</div>
+          <p>Bytes 2, 3, and 4 gave you three isolated routes. This byte combines them into one <code>app.py</code>, adds the Flask app entry point, and pairs it with a minimal <code>templates/index.html</code> that wires up all three features with vanilla JavaScript.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Purpose</th>
+              <th>Size</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>app.py</code></td>
+              <td>Flask server with /summarize, /speak, /extract routes + entry point</td>
+              <td>~80 lines</td>
+            </tr>
+            <tr>
+              <td><code>templates/index.html</code></td>
+              <td>Single HTML page with three feature sections, fetch() calls, audio player</td>
+              <td>~100 lines</td>
+            </tr>
+            <tr>
+              <td><code>requirements.txt</code></td>
+              <td>flask, boto3</td>
+              <td>2 lines</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2: User Journey Visual -->
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>End-to-End User Journey</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="End-to-end user journey through the AI Assistant App showing all three feature paths">
+            <defs>
+              <marker id="journeyArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#a78bfa"/>
+              </marker>
+              <marker id="journeyArrowCyan" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="journeyArrowGreen" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#10b981"/>
+              </marker>
+              <marker id="journeyArrowAmber" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#f59e0b"/>
+              </marker>
+            </defs>
+
+            <!-- User -->
+            <rect x="320" y="10" width="120" height="44" rx="14" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+            <text x="380" y="30" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="900">User opens app</text>
+            <text x="380" y="46" text-anchor="middle" fill="#64748b" font-size="9">localhost:5000</text>
+
+            <line x1="380" y1="54" x2="380" y2="86" stroke="#a78bfa" stroke-width="2" marker-end="url(#journeyArrow)"/>
+
+            <!-- Three paths diverge -->
+            <rect x="270" y="86" width="220" height="44" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="380" y="108" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Flask serves index.html</text>
+            <text x="380" y="122" text-anchor="middle" fill="#64748b" font-size="9">GET / → render_template("index.html")</text>
+
+            <!-- three arrows fan out -->
+            <line x1="310" y1="130" x2="160" y2="166" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#journeyArrowCyan)"/>
+            <line x1="380" y1="130" x2="380" y2="166" stroke="#10b981" stroke-width="1.5" marker-end="url(#journeyArrowGreen)"/>
+            <line x1="450" y1="130" x2="600" y2="166" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#journeyArrowAmber)"/>
+
+            <!-- Path A: Summarize -->
+            <rect x="60" y="166" width="200" height="54" rx="14" fill="rgba(34,211,238,0.08)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="160" y="188" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">Feature A: Summarize</text>
+            <text x="160" y="203" text-anchor="middle" fill="#64748b" font-size="8">User pastes text → click Summarize</text>
+            <text x="160" y="214" text-anchor="middle" fill="#64748b" font-size="8">POST /summarize → Bedrock → JSON</text>
+
+            <!-- Path B: Speak -->
+            <rect x="270" y="166" width="220" height="54" rx="14" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="380" y="188" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Feature B: Speak</text>
+            <text x="380" y="203" text-anchor="middle" fill="#64748b" font-size="8">User clicks Speak on summary</text>
+            <text x="380" y="214" text-anchor="middle" fill="#64748b" font-size="8">POST /speak → Polly → MP3 → plays</text>
+
+            <!-- Path C: Extract -->
+            <rect x="500" y="166" width="200" height="54" rx="14" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="600" y="188" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Feature C: Extract</text>
+            <text x="600" y="203" text-anchor="middle" fill="#64748b" font-size="8">User uploads PDF/image</text>
+            <text x="600" y="214" text-anchor="middle" fill="#64748b" font-size="8">POST /extract → Textract → JSON</text>
+
+            <!-- Converge back to display -->
+            <line x1="160" y1="220" x2="310" y2="256" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <line x1="380" y1="220" x2="380" y2="256" stroke="#10b981" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <line x1="600" y1="220" x2="450" y2="256" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+            <rect x="240" y="256" width="280" height="44" rx="14" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="380" y="278" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="700">Results displayed in browser</text>
+            <text x="380" y="293" text-anchor="middle" fill="#64748b" font-size="9">summary text / audio player / extracted text</text>
+
+            <!-- Chaining arrow -->
+            <line x1="380" y1="300" x2="380" y2="334" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#journeyArrow)"/>
+
+            <rect x="240" y="334" width="280" height="36" rx="14" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="380" y="350" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Chain: extracted text → Summarize → Speak</text>
+            <text x="380" y="362" text-anchor="middle" fill="#64748b" font-size="8">document → summary → audio — all three features in sequence</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">The three features are independent but can be chained: extract text from a document, summarize it via Bedrock, then speak the summary with Polly.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Complete app.py -->
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>Complete app.py</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The full Flask application combining all three routes, the index route, and the app entry point. Copy this file verbatim into your project folder.</p>
+        <div class="code"><span class="cm">"""
+AI Assistant App — app.py
+Flask server with three AWS AI feature routes:
+  POST /summarize  →  Bedrock Claude  →  JSON summary
+  POST /speak      →  Amazon Polly    →  MP3 audio stream
+  POST /extract    →  Amazon Textract →  JSON text blocks
+"""</span>
+<span class="kw">import</span> json
+<span class="kw">import</span> boto3
+<span class="kw">from</span> flask <span class="kw">import</span> Flask, request, jsonify, render_template, Response
+
+app = Flask(__name__)
+
+<span class="cm"># ---------------------------------------------------------------------------
+# AWS clients
+# ---------------------------------------------------------------------------</span>
+bedrock = boto3.client(<span class="str">"bedrock-runtime"</span>, region_name=<span class="str">"us-east-1"</span>)
+polly   = boto3.client(<span class="str">"polly"</span>,           region_name=<span class="str">"us-east-1"</span>)
+textract = boto3.client(<span class="str">"textract"</span>,       region_name=<span class="str">"us-east-1"</span>)
+
+MODEL_ID = <span class="str">"anthropic.claude-3-haiku-20240307-v1:0"</span>
+
+
+<span class="cm"># ---------------------------------------------------------------------------
+# Index — serve the single-page UI
+# ---------------------------------------------------------------------------</span>
+<span class="ann">@app.route</span>(<span class="str">"/"</span>)
+<span class="kw">def</span> <span class="fn">index</span>():
+    <span class="kw">return</span> render_template(<span class="str">"index.html"</span>)
+
+
+<span class="cm"># ---------------------------------------------------------------------------
+# Feature 1: Summarize via Bedrock
+# ---------------------------------------------------------------------------</span>
+<span class="ann">@app.route</span>(<span class="str">"/summarize"</span>, methods=[<span class="str">"POST"</span>])
+<span class="kw">def</span> <span class="fn">summarize</span>():
+    data = request.get_json(force=<span class="num">True</span>)
+    text = data.get(<span class="str">"text"</span>, <span class="str">""</span>).strip()
+    <span class="kw">if not</span> text:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: <span class="str">"No text provided"</span>}), <span class="num">400</span>
+
+    prompt = (
+        <span class="str">"Summarize the following text in 2 to 3 sentences. "</span>
+        <span class="str">"Return only the summary with no preamble or labels.\n\n"</span>
+        <span class="str">f"Text: {text}"</span>
+    )
+    body = json.dumps({
+        <span class="str">"anthropic_version"</span>: <span class="str">"bedrock-2023-05-31"</span>,
+        <span class="str">"max_tokens"</span>: <span class="num">512</span>,
+        <span class="str">"messages"</span>: [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}],
+    })
+    <span class="kw">try</span>:
+        resp = bedrock.invoke_model(
+            modelId=MODEL_ID, body=body,
+            contentType=<span class="str">"application/json"</span>, accept=<span class="str">"application/json"</span>,
+        )
+        result = json.loads(resp[<span class="str">"body"</span>].read())
+        <span class="kw">return</span> jsonify({<span class="str">"summary"</span>: result[<span class="str">"content"</span>][<span class="num">0</span>][<span class="str">"text"</span>]})
+    <span class="kw">except</span> Exception <span class="kw">as</span> e:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: str(e)}), <span class="num">500</span>
+
+
+<span class="cm"># ---------------------------------------------------------------------------
+# Feature 2: Text-to-speech via Polly
+# ---------------------------------------------------------------------------</span>
+<span class="ann">@app.route</span>(<span class="str">"/speak"</span>, methods=[<span class="str">"POST"</span>])
+<span class="kw">def</span> <span class="fn">speak</span>():
+    data = request.get_json(force=<span class="num">True</span>)
+    text = data.get(<span class="str">"text"</span>, <span class="str">""</span>).strip()
+    <span class="kw">if not</span> text:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: <span class="str">"No text provided"</span>}), <span class="num">400</span>
+
+    <span class="kw">try</span>:
+        resp = polly.synthesize_speech(
+            Text=text[:3000],        <span class="cm"># Polly hard limit</span>
+            VoiceId=<span class="str">"Joanna"</span>,
+            OutputFormat=<span class="str">"mp3"</span>,
+            Engine=<span class="str">"neural"</span>,
+        )
+        audio_bytes = resp[<span class="str">"AudioStream"</span>].read()
+        <span class="kw">return</span> Response(audio_bytes, mimetype=<span class="str">"audio/mpeg"</span>)
+    <span class="kw">except</span> Exception <span class="kw">as</span> e:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: str(e)}), <span class="num">500</span>
+
+
+<span class="cm"># ---------------------------------------------------------------------------
+# Feature 3: Document extraction via Textract
+# ---------------------------------------------------------------------------</span>
+<span class="ann">@app.route</span>(<span class="str">"/extract"</span>, methods=[<span class="str">"POST"</span>])
+<span class="kw">def</span> <span class="fn">extract</span>():
+    <span class="kw">if</span> <span class="str">"file"</span> <span class="kw">not in</span> request.files:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: <span class="str">"No file uploaded"</span>}), <span class="num">400</span>
+    file_bytes = request.files[<span class="str">"file"</span>].read()
+    <span class="kw">if not</span> file_bytes:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: <span class="str">"Empty file"</span>}), <span class="num">400</span>
+
+    <span class="kw">try</span>:
+        resp = textract.analyze_document(
+            Document={<span class="str">"Bytes"</span>: file_bytes},
+            FeatureTypes=[<span class="str">"TABLES"</span>, <span class="str">"FORMS"</span>],
+        )
+    <span class="kw">except</span> Exception <span class="kw">as</span> e:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: str(e)}), <span class="num">500</span>
+
+    lines = [
+        b[<span class="str">"Text"</span>] <span class="kw">for</span> b <span class="kw">in</span> resp.get(<span class="str">"Blocks"</span>, [])
+        <span class="kw">if</span> b.get(<span class="str">"BlockType"</span>) == <span class="str">"LINE"</span>
+    ]
+    <span class="kw">return</span> jsonify({<span class="str">"text"</span>: <span class="str">"\n"</span>.join(lines), <span class="str">"line_count"</span>: len(lines)})
+
+
+<span class="cm"># ---------------------------------------------------------------------------
+# Entry point
+# ---------------------------------------------------------------------------</span>
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    app.run(debug=<span class="num">True</span>, port=<span class="num">5000</span>)</div>
+      </div>
+    </section>
+
+    <!-- Section 4: HTML Frontend -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>HTML Frontend — templates/index.html</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A minimal single-page template. Three distinct sections, each calling the corresponding Flask route via <code>fetch()</code>. The audio element is hidden until Polly returns audio.</p>
+        <div class="code"><span class="cm">&lt;!-- templates/index.html --&gt;</span>
+&lt;!DOCTYPE html&gt;
+&lt;html lang=<span class="str">"en"</span>&gt;
+&lt;head&gt;
+  &lt;meta charset=<span class="str">"UTF-8"</span>&gt;
+  &lt;title&gt;<span class="str">AI Assistant App</span>&lt;/title&gt;
+  &lt;style&gt;
+    body &#123; font-family: system-ui, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; &#125;
+    textarea &#123; width: 100%; height: 120px; &#125;
+    button &#123; padding: 10px 18px; margin: 6px 0; cursor: pointer; &#125;
+    #summaryOut, #extractOut &#123; white-space: pre-wrap; background: #f5f5f5; padding: 14px; border-radius: 8px; margin-top: 10px; &#125;
+    audio &#123; display: block; margin-top: 12px; &#125;
+    .section &#123; border: 1px solid #ddd; border-radius: 12px; padding: 20px; margin-bottom: 24px; &#125;
+    h2 &#123; margin-top: 0; &#125;
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;AI Assistant App&lt;/h1&gt;
+
+  <span class="cm">&lt;!-- Feature 1: Summarize --&gt;</span>
+  &lt;div class=<span class="str">"section"</span>&gt;
+    &lt;h2&gt;Summarize Text&lt;/h2&gt;
+    &lt;textarea id=<span class="str">"inputText"</span> placeholder=<span class="str">"Paste text here..."</span>&gt;&lt;/textarea&gt;
+    &lt;button onclick=<span class="str">"runSummarize()"</span>&gt;Summarize&lt;/button&gt;
+    &lt;div id=<span class="str">"summaryOut"</span>&gt;&lt;/div&gt;
+
+    <span class="cm">&lt;!-- Feature 2: Speak uses the summary --&gt;</span>
+    &lt;button id=<span class="str">"speakBtn"</span> style=<span class="str">"display:none"</span> onclick=<span class="str">"runSpeak()"</span>&gt;Speak Summary&lt;/button&gt;
+    &lt;audio id=<span class="str">"audioPlayer"</span> controls style=<span class="str">"display:none"</span>&gt;&lt;/audio&gt;
+  &lt;/div&gt;
+
+  <span class="cm">&lt;!-- Feature 3: Extract --&gt;</span>
+  &lt;div class=<span class="str">"section"</span>&gt;
+    &lt;h2&gt;Extract Text from Document&lt;/h2&gt;
+    &lt;input type=<span class="str">"file"</span> id=<span class="str">"docFile"</span> accept=<span class="str">".pdf,.png,.jpg,.jpeg,.tiff"</span>&gt;
+    &lt;button onclick=<span class="str">"runExtract()"</span>&gt;Extract Text&lt;/button&gt;
+    &lt;div id=<span class="str">"extractOut"</span>&gt;&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;script&gt;
+    <span class="kw">let</span> lastSummary = <span class="str">""</span>;
+
+    <span class="kw">async function</span> <span class="fn">runSummarize</span>() &#123;
+      <span class="kw">const</span> text = document.getElementById(<span class="str">"inputText"</span>).value;
+      document.getElementById(<span class="str">"summaryOut"</span>).textContent = <span class="str">"Summarizing..."</span>;
+      <span class="kw">const</span> res = <span class="kw">await</span> fetch(<span class="str">"/summarize"</span>, &#123;
+        method: <span class="str">"POST"</span>, headers: &#123;<span class="str">"Content-Type"</span>: <span class="str">"application/json"</span>&#125;,
+        body: JSON.stringify(&#123;text&#125;)
+      &#125;);
+      <span class="kw">const</span> data = <span class="kw">await</span> res.json();
+      lastSummary = data.summary || data.error || <span class="str">"Error"</span>;
+      document.getElementById(<span class="str">"summaryOut"</span>).textContent = lastSummary;
+      document.getElementById(<span class="str">"speakBtn"</span>).style.display = <span class="str">"inline-block"</span>;
+    &#125;
+
+    <span class="kw">async function</span> <span class="fn">runSpeak</span>() &#123;
+      <span class="kw">const</span> res = <span class="kw">await</span> fetch(<span class="str">"/speak"</span>, &#123;
+        method: <span class="str">"POST"</span>, headers: &#123;<span class="str">"Content-Type"</span>: <span class="str">"application/json"</span>&#125;,
+        body: JSON.stringify(&#123;text: lastSummary&#125;)
+      &#125;);
+      <span class="kw">if</span> (!res.ok) &#123; alert(<span class="str">"Polly error"</span>); <span class="kw">return</span>; &#125;
+      <span class="kw">const</span> blob = <span class="kw">await</span> res.blob();
+      <span class="kw">const</span> audio = document.getElementById(<span class="str">"audioPlayer"</span>);
+      audio.src = URL.createObjectURL(blob);
+      audio.style.display = <span class="str">"block"</span>;
+      audio.play();
+    &#125;
+
+    <span class="kw">async function</span> <span class="fn">runExtract</span>() &#123;
+      <span class="kw">const</span> file = document.getElementById(<span class="str">"docFile"</span>).files[<span class="num">0</span>];
+      <span class="kw">if</span> (!file) &#123; alert(<span class="str">"Select a file first"</span>); <span class="kw">return</span>; &#125;
+      document.getElementById(<span class="str">"extractOut"</span>).textContent = <span class="str">"Extracting..."</span>;
+      <span class="kw">const</span> fd = <span class="kw">new</span> FormData(); fd.append(<span class="str">"file"</span>, file);
+      <span class="kw">const</span> res = <span class="kw">await</span> fetch(<span class="str">"/extract"</span>, &#123; method: <span class="str">"POST"</span>, body: fd &#125;);
+      <span class="kw">const</span> data = <span class="kw">await</span> res.json();
+      document.getElementById(<span class="str">"extractOut"</span>).textContent =
+        data.text || data.error || <span class="str">"No text found"</span>;
+    &#125;
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</div>
+      </div>
+    </section>
+
+    <!-- Section 5: Running Locally -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Running Locally</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="code"><span class="cm"># From inside the ai-assistant-app/ folder</span>
+python app.py
+
+<span class="cm"># Expected output:</span>
+ * Running on http://127.0.0.1:5000
+ * Debug mode: on
+
+<span class="cm"># Open http://localhost:5000 in a browser
+# Test each feature in sequence:</span>
+<span class="cm"># 1. Paste a paragraph and click Summarize</span>
+<span class="cm"># 2. Click Speak Summary — audio should play</span>
+<span class="cm"># 3. Upload a PNG/PDF and click Extract Text</span></div>
+        <div class="drill" style="margin-top:16px;">
+          <div class="label">End-to-end test script</div>
+          <ul>
+            <li><strong>Test 1:</strong> Open localhost:5000 in a browser, paste 3 paragraphs from any Wikipedia article, click Summarize. Confirm a 2–3 sentence summary appears within ~3 seconds.</li>
+            <li><strong>Test 2:</strong> Click "Speak Summary". Confirm the audio element appears and plays Joanna's voice.</li>
+            <li><strong>Test 3:</strong> Take a screenshot of any printed page and save it as PNG. Upload it. Confirm extracted text appears.</li>
+            <li><strong>Chain test:</strong> Copy the extracted text, paste it into the text area, click Summarize, then Speak — all three services in one flow.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Testing Each Feature -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Testing Each Feature</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="Test checklist for all three features with expected outcomes">
+            <rect x="20" y="16" width="220" height="188" rx="16" fill="rgba(34,211,238,0.06)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="130" y="44" text-anchor="middle" fill="#67e8f9" font-size="12" font-weight="900">Summarize Test</text>
+            <text x="130" y="64" text-anchor="middle" fill="#94a3b8" font-size="9">Input: 200+ word article</text>
+            <text x="130" y="80" text-anchor="middle" fill="#94a3b8" font-size="9">Expected: 2–3 sentence summary</text>
+            <text x="130" y="96" text-anchor="middle" fill="#64748b" font-size="8">Latency: ~2–4 seconds</text>
+            <text x="130" y="114" text-anchor="middle" fill="#64748b" font-size="8">Verify: JSON key "summary" present</text>
+            <text x="130" y="130" text-anchor="middle" fill="#64748b" font-size="8">Error test: send empty text → 400</text>
+            <text x="130" y="148" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Status: PASS ✓</text>
+
+            <rect x="270" y="16" width="220" height="188" rx="16" fill="rgba(16,185,129,0.06)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="380" y="44" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Speak Test</text>
+            <text x="380" y="64" text-anchor="middle" fill="#94a3b8" font-size="9">Input: summary text (&lt;3000 chars)</text>
+            <text x="380" y="80" text-anchor="middle" fill="#94a3b8" font-size="9">Expected: audio plays in browser</text>
+            <text x="380" y="96" text-anchor="middle" fill="#64748b" font-size="8">Latency: ~1–2 seconds</text>
+            <text x="380" y="114" text-anchor="middle" fill="#64748b" font-size="8">Verify: Content-Type: audio/mpeg</text>
+            <text x="380" y="130" text-anchor="middle" fill="#64748b" font-size="8">Check: curl output → valid .mp3</text>
+            <text x="380" y="148" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Status: PASS ✓</text>
+
+            <rect x="520" y="16" width="220" height="188" rx="16" fill="rgba(245,158,11,0.06)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="630" y="44" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Extract Test</text>
+            <text x="630" y="64" text-anchor="middle" fill="#94a3b8" font-size="9">Input: PNG or 1-page PDF</text>
+            <text x="630" y="80" text-anchor="middle" fill="#94a3b8" font-size="9">Expected: JSON with "text" field</text>
+            <text x="630" y="96" text-anchor="middle" fill="#64748b" font-size="8">Latency: ~2–4 seconds</text>
+            <text x="630" y="114" text-anchor="middle" fill="#64748b" font-size="8">Verify: line_count &gt; 0</text>
+            <text x="630" y="130" text-anchor="middle" fill="#64748b" font-size="8">Error test: upload empty file → 400</text>
+            <text x="630" y="148" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Status: PASS ✓</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Deploy Notes -->
+    <section class="section" id="deploy">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Deploy Notes</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card good">
+            <div class="tag badge-green">Run on EC2</div>
+            <div class="code"><span class="cm"># On an EC2 instance (Amazon Linux 2023 or Ubuntu)</span>
+sudo pip install flask boto3 gunicorn
+
+<span class="cm"># Attach an IAM Role to the instance with:</span>
+<span class="cm"># bedrock:InvokeModel</span>
+<span class="cm"># polly:SynthesizeSpeech</span>
+<span class="cm"># textract:AnalyzeDocument</span>
+
+<span class="cm"># Run with gunicorn (production-grade)</span>
+gunicorn -b 0.0.0.0:5000 app:app
+
+<span class="cm"># Open port 5000 in the EC2 Security Group</span>
+<span class="cm"># Access at http://&lt;EC2-public-IP&gt;:5000</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-blue">Wrap as Lambda (optional)</div>
+            <div class="code"><span class="cm"># Install Mangum (ASGI/WSGI adapter for Lambda)</span>
+pip install mangum
+
+<span class="cm"># In app.py, add at the bottom:</span>
+<span class="kw">from</span> mangum <span class="kw">import</span> Mangum
+handler = Mangum(app)
+
+<span class="cm"># Deploy with AWS SAM or CDK</span>
+<span class="cm"># Note: binary (audio) responses need</span>
+<span class="cm"># API Gateway binaryMediaTypes: ["audio/mpeg"]</span></div>
+          </div>
+        </div>
+        <div class="interview" style="margin-top:16px;">
+          <div class="label">Production checklist</div>
+          <p>Before exposing this to real users: remove <code>debug=True</code>, add request size limits, enforce auth, add rate limiting, and store secrets in AWS Secrets Manager rather than environment variables. This mini-project uses debug mode and no auth intentionally to keep learning scope manageable.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: AWS Lens -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens — Full Stack Picture</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>This mini-project uses three AWS AI services, but a production version would layer in additional AWS services for scale, security, and observability.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Concern</th>
+              <th>Dev (this project)</th>
+              <th>Production addition</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>File uploads</td>
+              <td>In-memory bytes via <code>request.files</code></td>
+              <td>Upload directly to S3 via pre-signed URL, reference in Textract</td>
+            </tr>
+            <tr>
+              <td>Secrets</td>
+              <td>Environment variables / <code>~/.aws/credentials</code></td>
+              <td>IAM Role on EC2/Lambda — no static credentials needed</td>
+            </tr>
+            <tr>
+              <td>Web server</td>
+              <td>Flask dev server</td>
+              <td>Gunicorn + Nginx or API Gateway + Lambda</td>
+            </tr>
+            <tr>
+              <td>Logs</td>
+              <td>stdout</td>
+              <td>CloudWatch Logs via boto3 or a log agent</td>
+            </tr>
+            <tr>
+              <td>Audio storage</td>
+              <td>Streamed, not stored</td>
+              <td>Save MP3 to S3, return presigned URL for longer playback</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 9: Next Steps -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Next Steps</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Learning path showing what to study next after completing the AI Assistant App">
+            <text x="380" y="24" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Where to go from here</text>
+
+            <rect x="20" y="38" width="164" height="142" rx="16" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="102" y="64" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Upgrade Bedrock</text>
+            <text x="102" y="82" text-anchor="middle" fill="#94a3b8" font-size="9">Switch to Sonnet</text>
+            <text x="102" y="98" text-anchor="middle" fill="#64748b" font-size="8">Add streaming output</text>
+            <text x="102" y="114" text-anchor="middle" fill="#64748b" font-size="8">Try prompt templates</text>
+            <text x="102" y="130" text-anchor="middle" fill="#64748b" font-size="8">Add conversation history</text>
+            <text x="102" y="146" text-anchor="middle" fill="#64748b" font-size="8">Build a Q&amp;A over docs</text>
+
+            <rect x="196" y="38" width="164" height="142" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="278" y="64" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">Upgrade Polly</text>
+            <text x="278" y="82" text-anchor="middle" fill="#94a3b8" font-size="9">Add SSML for emphasis</text>
+            <text x="278" y="98" text-anchor="middle" fill="#64748b" font-size="8">Save MP3 to S3</text>
+            <text x="278" y="114" text-anchor="middle" fill="#64748b" font-size="8">Multiple voice options</text>
+            <text x="278" y="130" text-anchor="middle" fill="#64748b" font-size="8">Word-level timestamps</text>
+            <text x="278" y="146" text-anchor="middle" fill="#64748b" font-size="8">Karaoke highlighting</text>
+
+            <rect x="372" y="38" width="164" height="142" rx="16" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="454" y="64" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Upgrade Textract</text>
+            <text x="454" y="82" text-anchor="middle" fill="#94a3b8" font-size="9">Parse table cells</text>
+            <text x="454" y="98" text-anchor="middle" fill="#64748b" font-size="8">Extract form key-values</text>
+            <text x="454" y="114" text-anchor="middle" fill="#64748b" font-size="8">Multi-page PDF async</text>
+            <text x="454" y="130" text-anchor="middle" fill="#64748b" font-size="8">Use AnalyzeExpense</text>
+            <text x="454" y="146" text-anchor="middle" fill="#64748b" font-size="8">S3 input for large files</text>
+
+            <rect x="548" y="38" width="192" height="142" rx="16" fill="rgba(34,211,238,0.08)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="644" y="64" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="900">Explore More AWS AI</text>
+            <text x="644" y="82" text-anchor="middle" fill="#94a3b8" font-size="9">Comprehend — NLP</text>
+            <text x="644" y="98" text-anchor="middle" fill="#64748b" font-size="8">Rekognition — vision</text>
+            <text x="644" y="114" text-anchor="middle" fill="#64748b" font-size="8">Kendra — enterprise search</text>
+            <text x="644" y="130" text-anchor="middle" fill="#64748b" font-size="8">SageMaker — custom models</text>
+            <text x="644" y="146" text-anchor="middle" fill="#64748b" font-size="8">Bedrock Agents — agentic AI</text>
+          </svg>
+        </div>
+        <div class="memory-box" style="margin-top:16px;">
+          <div class="label">Continue your learning</div>
+          <p>You have now built a working multi-service AI app on AWS. The pattern — Flask route per service, boto3 for API calls, JSON in/out — applies to every other AWS AI service. Swap Bedrock for Comprehend, or add Rekognition for image analysis, and the wiring is identical.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10: Pitfalls -->
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls — Full App</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Flask debug mode in production</div>
+          <p>The <code>debug=True</code> flag enables the interactive debugger and auto-reloader. This exposes a security vulnerability in production because the debugger has a PIN-protected remote code execution interface. Always set <code>debug=False</code> or use <code>FLASK_ENV=production</code> before exposing to the internet.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — All three routes share the same AWS region</div>
+          <p>If you deploy across regions (e.g., Bedrock in us-east-1, Polly in eu-west-1), you must create separate boto3 clients with the correct <code>region_name</code> for each. A single <code>AWS_DEFAULT_REGION</code> env var controls the default but can be overridden per client.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — No request size limit</div>
+          <p>Flask has no default request size limit. A user uploading a 500 MB file will consume all your server memory. Add <code>app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024</code> (10 MB) to enforce a limit. Flask will return a 413 error automatically for oversized requests.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Debug tip for AWS errors</div>
+          <p>If any route returns a 500, the error string from the <code>except</code> clause is in the JSON response as <code>"error"</code>. AWS errors are usually self-describing: "AccessDeniedException" means IAM, "ValidationException" means bad request shape, "ResourceNotFoundException" means wrong model ID or region.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11: Practice -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Full app integration drill</div>
+          <ul>
+            <li>Combine all three routes into one <code>app.py</code> and verify the app starts without errors.</li>
+            <li>Test all three features from the browser UI in sequence.</li>
+            <li>Run the chain: upload a scanned document → extract → summarize → speak.</li>
+            <li>Add <code>app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024</code> and test that uploading a large file gives a 413 response.</li>
+            <li>Add <code>requirements.txt</code> with <code>flask</code> and <code>boto3</code>, then test a fresh install in a new virtual environment.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>requirements.txt content</summary>
+          <div class="code">flask
+boto3</div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 12: Quiz -->
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What does the browser do with the raw bytes from the /speak route to play audio without saving to disk?</strong>
+              <p>It calls <code>response.blob()</code> to get a Blob object, then <code>URL.createObjectURL(blob)</code> to create a temporary in-memory URL, sets it as the <code>audio.src</code>, and calls <code>audio.play()</code>.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>How do you add a file size limit to the Flask app?</strong>
+              <p>Set <code>app.config["MAX_CONTENT_LENGTH"] = N_bytes</code> before the first request. Flask automatically returns a 413 error for requests exceeding the limit.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the learning pattern you can reuse across all AWS AI services?</strong>
+              <p>Define a Flask route per service. Create a boto3 client for that service. Build the request payload. Call the API. Parse the response. Return JSON (or binary data with the correct MIME type). Handle errors with try/except.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="memory-box">
+          <div class="label">Module 11 Complete — Key Takeaways</div>
+          <p>You built a real AI app. One <code>app.py</code>, three AWS AI services, three routes, one HTML frontend. The pattern — boto3 client per service, route per feature, JSON in/out — is the blueprint for any AWS AI integration. Change the service, keep the wiring.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="04-textract-data-extraction.html">
+        <span style="font-size:20px;">←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Textract Data Extraction</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 11 / Byte 5 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

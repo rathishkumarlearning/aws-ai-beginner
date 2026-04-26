@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Custom Vocabulary in Transcribe — AWS AI Beginner Byte 6 · Module 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 6 · Module 5 · Speech AI: Polly + Transcribe</div>
+          <h1>Custom Vocabulary <span class="gradient">in Transcribe</span></h1>
+          <p>The base Transcribe model is trained on general language. It struggles with medical terms, pharmaceutical brand names, product jargon, and unusual acronyms. Custom Vocabulary lets you teach Transcribe domain-specific words — improving accuracy exactly where it matters most for your use case.</p>
+          <div class="formula">domain words list → CreateVocabulary() → more accurate transcripts</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See before/after</a>
+            <a class="btn" href="#aws-lens">AWS Lens</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram: word list fed into CreateVocabulary, resulting in improved transcript accuracy for domain terms">
+            <defs>
+              <marker id="cva" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Word list box -->
+            <rect x="14" y="30" width="130" height="130" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.8"/>
+            <text x="79" y="56" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Domain Words</text>
+            <text x="79" y="76" text-anchor="middle" fill="#a8b3cf" font-size="10">Metformin</text>
+            <text x="79" y="94" text-anchor="middle" fill="#a8b3cf" font-size="10">HIPAA</text>
+            <text x="79" y="112" text-anchor="middle" fill="#a8b3cf" font-size="10">myocardial</text>
+            <text x="79" y="130" text-anchor="middle" fill="#a8b3cf" font-size="10">AWS re:Invent</text>
+            <text x="79" y="148" text-anchor="middle" fill="#64748b" font-size="9">+ SoundsLike, IPA...</text>
+            <line x1="144" y1="95" x2="172" y2="95" stroke="#22d3ee" stroke-width="2" marker-end="url(#cva)"/>
+            <!-- CreateVocabulary box -->
+            <rect x="174" y="64" width="130" height="62" rx="12" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="1.8"/>
+            <text x="239" y="90" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">CreateVocabulary()</text>
+            <text x="239" y="108" text-anchor="middle" fill="#64748b" font-size="9">builds vocab resource</text>
+            <line x1="239" y1="126" x2="239" y2="154" stroke="#22d3ee" stroke-width="2" marker-end="url(#cva)"/>
+            <!-- Vocabulary ready -->
+            <rect x="174" y="156" width="130" height="46" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="239" y="178" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">VocabularyName</text>
+            <text x="239" y="195" text-anchor="middle" fill="#64748b" font-size="9">status: READY</text>
+            <line x1="239" y1="202" x2="239" y2="228" stroke="#22d3ee" stroke-width="2" marker-end="url(#cva)"/>
+            <!-- Better transcript -->
+            <rect x="148" y="230" width="182" height="50" rx="12" fill="rgba(245,158,11,0.12)" stroke="#f89820" stroke-width="1.8"/>
+            <text x="239" y="252" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="700">Accurate Transcript</text>
+            <text x="239" y="269" text-anchor="middle" fill="#64748b" font-size="9">"Metformin 500mg twice daily"</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why the base model struggles with domain terms</div>
+          <p>The Transcribe base model is trained on broad-domain audio. Rare medical terms like "metformin," technical acronyms like "HVAC" or "FPGA," and product names like "re:Invent" or "DynamoDB" appear so infrequently in general training data that the model often transcribes them as phonetically similar common words — producing errors that are embarrassing or, in healthcare, potentially dangerous.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Spoken phrase</th><th>Without custom vocab</th><th>With custom vocab</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>"Patient needs metformin"</td><td>"met for men"</td><td>"metformin"</td></tr>
+            <tr><td>"Check for HIPAA compliance"</td><td>"hippa compliance"</td><td>"HIPAA compliance"</td></tr>
+            <tr><td>"Attend AWS re:Invent"</td><td>"reinvent"</td><td>"re:Invent"</td></tr>
+            <tr><td>"Route via BGP"</td><td>"route via beige P"</td><td>"BGP"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>A Custom Vocabulary is a list of domain-specific words paired with optional pronunciation hints. You create it once, wait for it to reach READY status, and then reference it by name in any transcription job. The ASR decoder gives higher weight to these words during hypothesis selection.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Base model only</div>
+            <p>General vocabulary — optimized for everyday speech. Domain terms that appear rarely in training data have low prior probability and get replaced by phonetically similar common words.</p>
+            <div class="chips">
+              <span class="chip">medical errors</span>
+              <span class="chip">brand misspellings</span>
+              <span class="chip">acronym confusion</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With custom vocabulary</div>
+            <p>The decoder boosts the probability of listed terms, making them preferred candidates when the phoneme sequence matches. DisplayAs controls the final formatted output in the transcript.</p>
+            <div class="chips">
+              <span class="chip">domain accuracy</span>
+              <span class="chip">brand correct</span>
+              <span class="chip">formatted output</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A <strong>Custom Vocabulary</strong> in Transcribe is a table of word entries. Each row can specify up to four fields:</p>
+        <table>
+          <thead>
+            <tr><th>Field</th><th>Required</th><th>Purpose</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Phrase</code></td><td>Yes</td><td>The word or phrase as it should appear in the transcript</td><td><code>metformin</code></td></tr>
+            <tr><td><code>IPA</code></td><td>No</td><td>International Phonetic Alphabet pronunciation</td><td><code>mɛtˈfɔːrmɪn</code></td></tr>
+            <tr><td><code>SoundsLike</code></td><td>No</td><td>Phonetic approximation using common English words</td><td><code>met-for-min</code></td></tr>
+            <tr><td><code>DisplayAs</code></td><td>No</td><td>How the word appears in the final transcript (formatting, capitalization)</td><td><code>Metformin</code></td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:12px;">If neither IPA nor SoundsLike is provided, Transcribe uses its internal grapheme-to-phoneme model to guess the pronunciation from the spelling.</p>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="Before and after accuracy comparison showing custom vocabulary improving domain-specific word transcription">
+            <defs>
+              <marker id="bArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- BEFORE column -->
+            <rect x="20" y="20" width="320" height="330" rx="18" fill="rgba(244,63,94,0.06)" stroke="#f43f5e" stroke-width="1.8"/>
+            <text x="180" y="48" text-anchor="middle" fill="#fca5a5" font-size="14" font-weight="900">Without Custom Vocabulary</text>
+            <!-- word rows before -->
+            <rect x="40" y="62" width="280" height="38" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="60" y="83" fill="#fca5a5" font-size="11" font-weight="700">Heard:</text>
+            <text x="120" y="83" fill="#a8b3cf" font-size="11">"met for men 500 milligrams"</text>
+            <rect x="40" y="108" width="280" height="38" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="60" y="129" fill="#fca5a5" font-size="11" font-weight="700">Heard:</text>
+            <text x="120" y="129" fill="#a8b3cf" font-size="11">"hippa compliance required"</text>
+            <rect x="40" y="154" width="280" height="38" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="60" y="175" fill="#fca5a5" font-size="11" font-weight="700">Heard:</text>
+            <text x="120" y="175" fill="#a8b3cf" font-size="11">"reinvent conference agenda"</text>
+            <rect x="40" y="200" width="280" height="38" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="60" y="221" fill="#fca5a5" font-size="11" font-weight="700">Heard:</text>
+            <text x="120" y="221" fill="#a8b3cf" font-size="11">"route via beige P"</text>
+            <rect x="40" y="246" width="280" height="38" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="60" y="267" fill="#fca5a5" font-size="11" font-weight="700">Heard:</text>
+            <text x="120" y="267" fill="#a8b3cf" font-size="11">"dynamo DB table not found"</text>
+            <text x="180" y="330" text-anchor="middle" fill="#64748b" font-size="11">Domain errors reduce trust</text>
+
+            <!-- Arrow -->
+            <line x1="340" y1="190" x2="400" y2="190" stroke="#22d3ee" stroke-width="3" marker-end="url(#bArr)"/>
+            <text x="370" y="182" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">+ custom vocab</text>
+
+            <!-- AFTER column -->
+            <rect x="420" y="20" width="320" height="330" rx="18" fill="rgba(16,185,129,0.06)" stroke="#10b981" stroke-width="1.8"/>
+            <text x="580" y="48" text-anchor="middle" fill="#86efac" font-size="14" font-weight="900">With Custom Vocabulary</text>
+            <!-- word rows after -->
+            <rect x="440" y="62" width="280" height="38" rx="10" fill="rgba(16,185,129,0.06)" stroke="rgba(16,185,129,0.2)"/>
+            <text x="460" y="83" fill="#86efac" font-size="11" font-weight="700">Output:</text>
+            <text x="522" y="83" fill="#a8b3cf" font-size="11">"Metformin 500mg"</text>
+            <rect x="440" y="108" width="280" height="38" rx="10" fill="rgba(16,185,129,0.06)" stroke="rgba(16,185,129,0.2)"/>
+            <text x="460" y="129" fill="#86efac" font-size="11" font-weight="700">Output:</text>
+            <text x="522" y="129" fill="#a8b3cf" font-size="11">"HIPAA compliance required"</text>
+            <rect x="440" y="154" width="280" height="38" rx="10" fill="rgba(16,185,129,0.06)" stroke="rgba(16,185,129,0.2)"/>
+            <text x="460" y="175" fill="#86efac" font-size="11" font-weight="700">Output:</text>
+            <text x="522" y="175" fill="#a8b3cf" font-size="11">"re:Invent conference agenda"</text>
+            <rect x="440" y="200" width="280" height="38" rx="10" fill="rgba(16,185,129,0.06)" stroke="rgba(16,185,129,0.2)"/>
+            <text x="460" y="221" fill="#86efac" font-size="11" font-weight="700">Output:</text>
+            <text x="522" y="221" fill="#a8b3cf" font-size="11">"route via BGP"</text>
+            <rect x="440" y="246" width="280" height="38" rx="10" fill="rgba(16,185,129,0.06)" stroke="rgba(16,185,129,0.2)"/>
+            <text x="460" y="267" fill="#86efac" font-size="11" font-weight="700">Output:</text>
+            <text x="522" y="267" fill="#a8b3cf" font-size="11">"DynamoDB table not found"</text>
+            <text x="580" y="330" text-anchor="middle" fill="#64748b" font-size="11">Domain accuracy restored</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Custom vocabulary corrects medical terms, compliance acronyms, product names, and networking jargon that the base model misrecognizes.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Create the vocabulary once, wait for READY status, then reference it in transcription jobs.</p>
+        <div class="code"><span class="kw">import</span> boto3, time
+
+transcribe = boto3.<span class="fn">client</span>(<span class="str">"transcribe"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+<span class="cm"># 1. Create the custom vocabulary</span>
+transcribe.<span class="fn">create_vocabulary</span>(
+    VocabularyName=<span class="str">"medical-vocab-v1"</span>,
+    LanguageCode=<span class="str">"en-US"</span>,
+    Phrases=[
+        <span class="str">"metformin"</span>,
+        <span class="str">"myocardial"</span>,
+        <span class="str">"HIPAA"</span>,
+        <span class="str">"pharmacokinetics"</span>,
+    ]
+    <span class="cm"># Or use VocabularyFileUri pointing to an S3 TSV file
+    # for full Phrase/IPA/SoundsLike/DisplayAs table</span>
+)
+
+<span class="cm"># 2. Wait for vocabulary to reach READY status</span>
+<span class="kw">while True</span>:
+    vocab = transcribe.<span class="fn">get_vocabulary</span>(
+        VocabularyName=<span class="str">"medical-vocab-v1"</span>
+    )
+    status = vocab[<span class="str">"VocabularyState"</span>]
+    <span class="kw">if</span> status == <span class="str">"READY"</span>:
+        <span class="kw">break</span>
+    <span class="kw">elif</span> status == <span class="str">"FAILED"</span>:
+        <span class="kw">raise</span> <span class="type">RuntimeError</span>(<span class="str">"Vocabulary creation failed"</span>)
+    time.<span class="fn">sleep</span>(<span class="num">5</span>)
+
+<span class="cm"># 3. Use the vocabulary in a transcription job</span>
+transcribe.<span class="fn">start_transcription_job</span>(
+    TranscriptionJobName=<span class="str">"medical-call-001"</span>,
+    Media={<span class="str">"MediaFileUri"</span>: <span class="str">"s3://my-bucket/calls/call001.mp3"</span>},
+    MediaFormat=<span class="str">"mp3"</span>,
+    LanguageCode=<span class="str">"en-US"</span>,
+    Settings={
+        <span class="str">"VocabularyName"</span>: <span class="str">"medical-vocab-v1"</span>,
+    }
+)</div>
+        <div class="insight" style="margin-top:14px;">
+          <div class="label">TSV vocabulary file format (S3)</div>
+          <p>For richer pronunciation hints, upload a tab-separated file to S3 and pass its URI as <code>VocabularyFileUri</code>.</p>
+        </div>
+        <div class="code"><span class="cm"># vocabulary.tsv (upload to S3)
+# Phrase     IPA                SoundsLike    DisplayAs
+# metformin  mɛtˈfɔːrmɪn       met-for-min   Metformin
+# HIPAA                         hi-pa         HIPAA
+# re:Invent                     re-in-vent    re:Invent</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How vocabulary boosting works in the decoder</div>
+          <p>During ASR decoding (beam search), the language model assigns a prior probability to each candidate word at each step. Custom vocabulary entries are injected into the decoder's lexicon with boosted priors, making them preferred candidates when the acoustic evidence is ambiguous. The <code>SoundsLike</code> and <code>IPA</code> fields tell the phoneme converter exactly how to pronounce the word, bridging the gap between spelling and sound for unusual terms.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="Decoder beam search with and without vocab boost: custom term rises to top candidate">
+            <defs>
+              <marker id="vArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Without vocab -->
+            <rect x="20" y="20" width="320" height="170" rx="16" fill="rgba(244,63,94,0.06)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="180" y="46" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="900">Beam Search — No Vocab</text>
+            <rect x="40" y="62" width="260" height="30" rx="8" fill="rgba(244,63,94,0.18)" stroke="#f43f5e"/>
+            <text x="170" y="81" text-anchor="middle" fill="#fca5a5" font-size="11">1. "met for men" — score 0.81</text>
+            <rect x="40" y="98" width="260" height="30" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="170" y="117" text-anchor="middle" fill="#64748b" font-size="11">2. "metformin" — score 0.12</text>
+            <rect x="40" y="134" width="260" height="30" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="170" y="153" text-anchor="middle" fill="#64748b" font-size="11">3. "met for bin" — score 0.07</text>
+
+            <!-- Arrow -->
+            <line x1="340" y1="105" x2="398" y2="105" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#vArr)"/>
+            <text x="370" y="97" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">+ vocab boost</text>
+
+            <!-- With vocab -->
+            <rect x="400" y="20" width="340" height="170" rx="16" fill="rgba(16,185,129,0.06)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="570" y="46" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Beam Search — With Vocab</text>
+            <rect x="420" y="62" width="300" height="30" rx="8" fill="rgba(16,185,129,0.18)" stroke="#10b981"/>
+            <text x="570" y="81" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">1. "metformin" — score 0.94</text>
+            <rect x="420" y="98" width="300" height="30" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="570" y="117" text-anchor="middle" fill="#64748b" font-size="11">2. "met for men" — score 0.05</text>
+            <rect x="420" y="134" width="300" height="30" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="570" y="153" text-anchor="middle" fill="#64748b" font-size="11">3. "met for bin" — score 0.01</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Vocabulary boosting re-ranks beam search candidates so domain terms win over acoustically similar common words.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Teaching Autocorrect the right words</h3>
+        <p>Imagine phone autocorrect constantly changing "Metformin" to "met for men." Custom Vocabulary is the equivalent of adding Metformin to your phone's personal dictionary — autocorrect now knows this word exists and stops replacing it. The <code>DisplayAs</code> field is the formatting rule: "when you see this word, write it exactly like this."</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Analogy diagram: custom vocabulary is like adding words to phone dictionary">
+            <rect x="30" y="30" width="300" height="110" rx="16" fill="rgba(244,63,94,0.07)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="180" y="58" text-anchor="middle" fill="#fca5a5" font-size="13" font-weight="900">Without Dictionary Entry</text>
+            <text x="180" y="84" text-anchor="middle" fill="#a8b3cf" font-size="11">"metformin" → autocorrect</text>
+            <text x="180" y="104" text-anchor="middle" fill="#fca5a5" font-size="13">"met for men"</text>
+            <text x="180" y="124" text-anchor="middle" fill="#64748b" font-size="10">word unknown to model</text>
+            <line x1="330" y1="85" x2="396" y2="85" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#cva)"/>
+            <text x="363" y="76" text-anchor="middle" fill="#c4b5fd" font-size="10">add to vocab</text>
+            <rect x="398" y="30" width="330" height="110" rx="16" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="563" y="58" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">With Dictionary Entry</text>
+            <text x="563" y="84" text-anchor="middle" fill="#a8b3cf" font-size="11">"metformin" → recognized</text>
+            <text x="563" y="104" text-anchor="middle" fill="#86efac" font-size="13">"Metformin"</text>
+            <text x="563" y="124" text-anchor="middle" fill="#64748b" font-size="10">DisplayAs controls capitalization</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Custom Vocabulary teaches Transcribe domain words. Phrase = the term. SoundsLike = how to say it. DisplayAs = how to write it. Create once, reuse in every job via <code>VocabularyName</code>. Status must be READY before use.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Custom vocabularies are stored as named resources in your AWS account. They are regional — create them in the same region as your transcription jobs. A vocabulary can be updated with <code>update_vocabulary()</code> (replaces the word list) and deleted with <code>delete_vocabulary()</code>. You pay for vocabulary usage only via the transcription job pricing — there is no separate charge for storing vocabularies.</p>
+        <table>
+          <thead>
+            <tr><th>Operation</th><th>API Call</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Create</td><td><code>create_vocabulary()</code></td><td>Use <code>Phrases</code> list or <code>VocabularyFileUri</code> (S3 TSV)</td></tr>
+            <tr><td>Check status</td><td><code>get_vocabulary()</code></td><td>Poll until <code>VocabularyState == "READY"</code></td></tr>
+            <tr><td>Update</td><td><code>update_vocabulary()</code></td><td>Replaces entire word list; status resets to PENDING</td></tr>
+            <tr><td>List all</td><td><code>list_vocabularies()</code></td><td>Filter by state: PENDING, READY, FAILED</td></tr>
+            <tr><td>Delete</td><td><code>delete_vocabulary()</code></td><td>Cannot be undone; jobs referencing it will fail</td></tr>
+            <tr><td>Use in job</td><td><code>start_transcription_job(Settings={"VocabularyName": "..."})</code></td><td>Also works in Streaming via <code>start_stream_transcription()</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use Custom Vocabulary when</div>
+            <ul>
+              <li>Domain has rare technical terms, medical jargon, or brand names.</li>
+              <li>Transcripts contain frequent specific errors on the same words.</li>
+              <li>Consistency in spelling and formatting of key terms matters.</li>
+              <li>Acronyms are consistently misrecognized (HIPAA, BGP, FPGA).</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Consider alternatives when</div>
+            <ul>
+              <li>Errors are due to poor audio quality — fix the recording first.</li>
+              <li>Need grammar correction — consider Comprehend or a language model post-processor.</li>
+              <li>Very large domain divergence (entire new language) — consider custom language model instead.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Vocabulary not READY before use</div>
+          <p>If you reference a vocabulary whose status is still PENDING in a transcription job, the job fails with a validation error. Always poll <code>get_vocabulary()</code> until status is <code>READY</code> before starting any job that uses it.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Overloading the vocabulary</div>
+          <p>Adding every word in your domain (thousands of entries) can actually degrade accuracy for common words if the boosting interferes with normal language model priors. Focus on terms that are actually being misrecognized, not a full domain glossary.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — update_vocabulary() resets status</div>
+          <p>Calling <code>update_vocabulary()</code> resets the state to PENDING while the new vocabulary is rebuilt. Any jobs started in the interim will fail. Version your vocabularies by name (e.g., <code>medical-vocab-v2</code>) so you can switch atomically.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Exam tip</div>
+          <p>Custom Vocabulary improves accuracy for specific known terms. If the broader acoustic environment or speaking style is causing errors, <strong>Custom Language Model</strong> (CLM) is the more powerful (and more expensive) solution — it fine-tunes the full language model on domain-specific text corpora.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Vocabulary design drill</div>
+          <p>You are building a transcription system for a cloud infrastructure team. The ASR consistently misrecognizes "Kubernetes" as "cube ernettes," "kubectl" as "cube control," and "etcd" as "etsy dee." Design the vocabulary table entries (Phrase, SoundsLike, DisplayAs) for these three terms.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <table>
+            <thead><tr><th>Phrase</th><th>SoundsLike</th><th>DisplayAs</th></tr></thead>
+            <tbody>
+              <tr><td>Kubernetes</td><td>koo-ber-net-eez</td><td>Kubernetes</td></tr>
+              <tr><td>kubectl</td><td>kube-control</td><td>kubectl</td></tr>
+              <tr><td>etcd</td><td>et-see-dee</td><td>etcd</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What does the DisplayAs field in a custom vocabulary entry control?</strong>
+              <p>It controls how the word is formatted in the final transcript output — for example, ensuring "hipaa" is written as "HIPAA" or "re:Invent" includes the colon and capital I, regardless of how the ASR model internally represents it.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What status must a custom vocabulary reach before you can use it in a transcription job?</strong>
+              <p>The vocabulary must reach <code>READY</code> status. While it is in <code>PENDING</code> state, referencing it in a job will cause the job to fail.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the difference between Custom Vocabulary and Custom Language Model?</strong>
+              <p>Custom Vocabulary boosts specific known words in the decoder. Custom Language Model fine-tunes the full language model on domain text corpora — more powerful and more expensive, used when the entire acoustic/language domain diverges significantly from general speech.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Custom Vocabulary = fix specific word errors cheaply. Phrase required; IPA, SoundsLike, DisplayAs optional. Create → poll READY → use VocabularyName in jobs. Don't overload with thousands of terms. Version by name for safe updates. Streaming transcription also supports custom vocabularies.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="05-real-time-transcription.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Real-Time Transcription</div>
+        </div>
+      </a>
+      <a class="next" href="#">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Module 5 Complete</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 5 / Byte 6 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

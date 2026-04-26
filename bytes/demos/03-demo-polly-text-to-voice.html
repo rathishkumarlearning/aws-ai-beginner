@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Demo — Polly Text to Voice — AWS AI Beginner Byte 3 · Module 10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#setup">Setup</a>
+        <a href="#code">The Code</a>
+        <a href="#output">Output</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 3 · Module 10 · Hands-on Demos</div>
+          <h1>Demo — Polly <span class="gradient">Text to Voice</span></h1>
+          <p>Pass any string to Amazon Polly's <code>synthesize_speech()</code> and get back an MP3 file in milliseconds. Pick from 60+ voices across 30 languages. No audio engineering knowledge required — here is the exact code.</p>
+          <div class="formula">text string &nbsp;→&nbsp; Polly synthesize_speech() &nbsp;→&nbsp; MP3 file &nbsp;→&nbsp; play audio</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#code">Jump to the code</a>
+            <a class="btn" href="#setup">Setup first</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Demo flow: text string goes into Polly and comes out as audio waves from a speaker">
+            <defs>
+              <linearGradient id="pollyGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(236,72,153,0.22)"/>
+                <stop offset="100%" stop-color="rgba(245,158,11,0.14)"/>
+              </linearGradient>
+              <marker id="pollyArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Text input -->
+            <rect x="10" y="50" width="108" height="86" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="64" y="76" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="900">TEXT INPUT</text>
+            <rect x="22" y="86" width="84" height="8" rx="3" fill="rgba(147,197,253,0.2)"/>
+            <rect x="22" y="100" width="68" height="8" rx="3" fill="rgba(147,197,253,0.14)"/>
+            <rect x="22" y="114" width="76" height="8" rx="3" fill="rgba(147,197,253,0.1)"/>
+            <!-- Arrow 1 -->
+            <line x1="118" y1="93" x2="150" y2="93" stroke="#22d3ee" stroke-width="2" marker-end="url(#pollyArrow)"/>
+            <!-- Polly box -->
+            <rect x="152" y="46" width="100" height="94" rx="14" fill="url(#pollyGrad)" stroke="#ec4899" stroke-width="2"/>
+            <text x="202" y="76" text-anchor="middle" fill="#fbcfe8" font-size="11" font-weight="900">Polly</text>
+            <text x="202" y="96" text-anchor="middle" fill="#f9a8d4" font-size="9">Joanna (en-US)</text>
+            <text x="202" y="112" text-anchor="middle" fill="#64748b" font-size="8">Neural TTS</text>
+            <text x="202" y="126" text-anchor="middle" fill="#64748b" font-size="8">mp3 output</text>
+            <!-- Arrow 2 -->
+            <line x1="252" y1="93" x2="282" y2="93" stroke="#22d3ee" stroke-width="2" marker-end="url(#pollyArrow)"/>
+            <!-- MP3 file box -->
+            <rect x="284" y="60" width="82" height="64" rx="14" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="325" y="84" text-anchor="middle" fill="#86efac" font-size="10" font-weight="900">output.mp3</text>
+            <text x="325" y="102" text-anchor="middle" fill="#64748b" font-size="8">saved to disk</text>
+            <text x="325" y="114" text-anchor="middle" fill="#64748b" font-size="8">~10–50 KB</text>
+            <!-- Audio waves SVG -->
+            <text x="189" y="188" text-anchor="middle" fill="#64748b" font-size="10">Audio waveform output</text>
+            <!-- Wave lines -->
+            <line x1="60" y1="210" x2="60" y2="250" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="76" y1="200" x2="76" y2="260" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="92" y1="215" x2="92" y2="245" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="108" y1="205" x2="108" y2="255" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="124" y1="218" x2="124" y2="242" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="140" y1="210" x2="140" y2="250" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="156" y1="202" x2="156" y2="258" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="172" y1="216" x2="172" y2="244" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="188" y1="207" x2="188" y2="253" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="204" y1="213" x2="204" y2="247" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="220" y1="200" x2="220" y2="260" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="236" y1="212" x2="236" y2="248" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="252" y1="206" x2="252" y2="254" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="268" y1="214" x2="268" y2="246" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="284" y1="209" x2="284" y2="251" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="300" y1="218" x2="300" y2="242" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="316" y1="210" x2="316" y2="250" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Speaker icon -->
+            <polygon points="344,222 354,212 354,258 344,248" fill="#86efac" opacity="0.8"/>
+            <path d="M358 218 Q368 230 358 242" stroke="#86efac" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M362 212 Q376 230 362 248" stroke="#10b981" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Demo Overview -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>Demo Overview</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">What this demo does</div>
+          <p>One Python script calls <code>synthesize_speech()</code> with a text string and a voice ID (Joanna, en-US). Polly returns an audio stream, which the script writes to <code>output.mp3</code>. Then it auto-plays the file using the system audio player (<code>afplay</code> on macOS, <code>mpg123</code> on Linux, or Windows Media Player on Windows). No S3 needed for text under 3 000 characters.</p>
+        </div>
+        <div class="decision-grid" style="margin-top:16px;">
+          <div class="decision-card do-use">
+            <div class="label">You will learn</div>
+            <ul>
+              <li>How to call <code>synthesize_speech()</code> with boto3</li>
+              <li>How to read the streaming audio response to a file</li>
+              <li>How to auto-play the file with subprocess</li>
+              <li>How to switch voices, engines, and languages</li>
+            </ul>
+          </div>
+          <div class="decision-card" style="border-color:rgba(236,72,153,.25);">
+            <div class="label" style="color:var(--pink);">Prerequisites</div>
+            <ul>
+              <li>Python 3.8+, boto3 installed</li>
+              <li>AWS credentials configured</li>
+              <li>No S3 bucket needed (for short text)</li>
+              <li><code>afplay</code> on Mac · <code>mpg123</code> on Linux</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Setup -->
+    <section class="section" id="setup">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>Setup</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Step 1 — Install boto3 (if not already done)</div>
+          <div class="code">pip install boto3</div>
+        </div>
+        <div class="drill" style="margin-top:12px;">
+          <div class="label">Step 2 — Verify your audio player</div>
+          <div class="code"><span class="cm"># macOS — afplay is built in, no install needed</span>
+afplay --help
+
+<span class="cm"># Linux — install mpg123</span>
+sudo apt-get install mpg123  <span class="cm"># Debian/Ubuntu</span>
+sudo yum install mpg123      <span class="cm"># Amazon Linux</span>
+
+<span class="cm"># Windows — Python uses the default media player via os.startfile()</span>
+<span class="cm"># No install needed</span></div>
+        </div>
+        <div class="drill" style="margin-top:12px;">
+          <div class="label">Step 3 — IAM permission needed</div>
+          <div class="code">{
+  <span class="str">"Effect"</span>: <span class="str">"Allow"</span>,
+  <span class="str">"Action"</span>: [<span class="str">"polly:SynthesizeSpeech"</span>, <span class="str">"polly:DescribeVoices"</span>],
+  <span class="str">"Resource"</span>: <span class="str">"*"</span>
+}
+<span class="cm"># Or attach the managed policy: AmazonPollyFullAccess (for testing)</span></div>
+        </div>
+        <div class="visual" style="margin-top:16px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 140" role="img" aria-label="Setup flow for Polly demo: install boto3, check audio player, add IAM permission, run script">
+            <defs>
+              <marker id="pollySetupArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <rect x="20" y="34" width="140" height="64" rx="14" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="90" y="60" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">1. Install boto3</text>
+            <text x="90" y="78" text-anchor="middle" fill="#64748b" font-size="9">pip install boto3</text>
+            <text x="90" y="90" text-anchor="middle" fill="#64748b" font-size="9">+ AWS credentials</text>
+            <line x1="160" y1="66" x2="196" y2="66" stroke="#ec4899" stroke-width="2" marker-end="url(#pollySetupArrow)"/>
+            <rect x="198" y="34" width="160" height="64" rx="14" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="278" y="60" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">2. Audio Player</text>
+            <text x="278" y="78" text-anchor="middle" fill="#64748b" font-size="9">Mac: afplay (built-in)</text>
+            <text x="278" y="90" text-anchor="middle" fill="#64748b" font-size="9">Linux: mpg123</text>
+            <line x1="358" y1="66" x2="394" y2="66" stroke="#ec4899" stroke-width="2" marker-end="url(#pollySetupArrow)"/>
+            <rect x="396" y="34" width="150" height="64" rx="14" fill="rgba(236,72,153,0.1)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="471" y="60" text-anchor="middle" fill="#fbcfe8" font-size="11" font-weight="900">3. IAM Permission</text>
+            <text x="471" y="78" text-anchor="middle" fill="#64748b" font-size="9">polly:SynthesizeSpeech</text>
+            <text x="471" y="90" text-anchor="middle" fill="#64748b" font-size="9">on Resource *</text>
+            <line x1="546" y1="66" x2="582" y2="66" stroke="#ec4899" stroke-width="2" marker-end="url(#pollySetupArrow)"/>
+            <rect x="584" y="44" width="116" height="44" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="642" y="64" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">Run Script</text>
+            <text x="642" y="80" text-anchor="middle" fill="#64748b" font-size="9">python polly_demo.py</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: The Code -->
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Save as <code>polly_demo.py</code>. Change <code>TEXT</code> and <code>VOICE_ID</code> at the top. Run with <code>python polly_demo.py</code> and listen.</p>
+        <div class="code"><span class="kw">import</span> boto3
+<span class="kw">import</span> subprocess
+<span class="kw">import</span> sys
+<span class="kw">import</span> os
+
+<span class="cm"># ── Configure here ─────────────────────────────────────────────────────────</span>
+TEXT = <span class="str">"""
+Amazon Polly converts text into lifelike speech.
+You can build applications that talk, and create entirely new categories
+of speech-enabled products.
+Polly's Neural Text-to-Speech technology delivers natural-sounding voices
+that are almost indistinguishable from a human voice.
+"""</span>
+
+VOICE_ID      = <span class="str">"Joanna"</span>       <span class="cm"># en-US female, Neural TTS</span>
+ENGINE        = <span class="str">"neural"</span>        <span class="cm"># "neural" or "standard"</span>
+OUTPUT_FORMAT = <span class="str">"mp3"</span>
+OUTPUT_FILE   = <span class="str">"output.mp3"</span>
+REGION        = <span class="str">"us-east-1"</span>
+<span class="cm"># ───────────────────────────────────────────────────────────────────────────</span>
+
+<span class="kw">def</span> <span class="fn">synthesize_to_file</span>(text, voice_id, engine, output_format, output_file, region):
+    <span class="str">"""Call Polly synthesize_speech and write the audio stream to a file."""</span>
+    polly = boto3.<span class="fn">client</span>(<span class="str">"polly"</span>, region_name=region)
+
+    <span class="fn">print</span>(f<span class="str">"Synthesizing speech with voice: {voice_id} (engine: {engine}) ..."</span>)
+
+    response = polly.<span class="fn">synthesize_speech</span>(
+        Text=text,
+        VoiceId=voice_id,
+        Engine=engine,                  <span class="cm"># "neural" gives more natural sound</span>
+        OutputFormat=output_format,     <span class="cm"># "mp3", "ogg_vorbis", or "pcm"</span>
+        TextType=<span class="str">"text"</span>               <span class="cm"># "text" or "ssml" for markup</span>
+    )
+
+    <span class="cm"># response["AudioStream"] is a botocore.response.StreamingBody</span>
+    <span class="cm"># Read the full stream and write to disk</span>
+    audio_data = response[<span class="str">"AudioStream"</span>].<span class="fn">read</span>()
+
+    <span class="kw">with</span> <span class="fn">open</span>(output_file, <span class="str">"wb"</span>) <span class="kw">as</span> f:
+        f.<span class="fn">write</span>(audio_data)
+
+    size_kb = <span class="fn">len</span>(audio_data) / <span class="num">1024</span>
+    <span class="fn">print</span>(f<span class="str">"Saved {output_file} ({size_kb:.1f} KB)"</span>)
+    <span class="kw">return</span> output_file
+
+
+<span class="kw">def</span> <span class="fn">play_audio</span>(filepath):
+    <span class="str">"""Play an MP3 file using the system's audio player."""</span>
+    platform = sys.platform
+    <span class="fn">print</span>(f<span class="str">"Playing {filepath} on {platform} ..."</span>)
+
+    <span class="kw">if</span> platform == <span class="str">"darwin"</span>:
+        <span class="cm"># macOS — afplay is always available</span>
+        subprocess.<span class="fn">run</span>([<span class="str">"afplay"</span>, filepath], check=<span class="num">True</span>)
+
+    <span class="kw">elif</span> platform.<span class="fn">startswith</span>(<span class="str">"linux"</span>):
+        <span class="cm"># Linux — requires mpg123 (sudo apt install mpg123)</span>
+        <span class="kw">if</span> subprocess.<span class="fn">run</span>([<span class="str">"which"</span>, <span class="str">"mpg123"</span>], capture_output=<span class="num">True</span>).returncode == <span class="num">0</span>:
+            subprocess.<span class="fn">run</span>([<span class="str">"mpg123"</span>, filepath], check=<span class="num">True</span>)
+        <span class="kw">else</span>:
+            <span class="fn">print</span>(<span class="str">"mpg123 not found. Install it: sudo apt install mpg123"</span>)
+            <span class="fn">print</span>(f<span class="str">"File saved at: {os.path.abspath(filepath)}"</span>)
+
+    <span class="kw">elif</span> platform == <span class="str">"win32"</span>:
+        <span class="cm"># Windows — open with default media player</span>
+        os.<span class="fn">startfile</span>(filepath)
+
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(f<span class="str">"Unknown platform {platform}. Open {filepath} manually."</span>)
+
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="cm"># Step 1: Synthesize text → MP3</span>
+    audio_file = <span class="fn">synthesize_to_file</span>(
+        text=TEXT,
+        voice_id=VOICE_ID,
+        engine=ENGINE,
+        output_format=OUTPUT_FORMAT,
+        output_file=OUTPUT_FILE,
+        region=REGION
+    )
+
+    <span class="cm"># Step 2: Auto-play the result</span>
+    <span class="fn">play_audio</span>(audio_file)
+
+    <span class="fn">print</span>(<span class="str">"Done."</span>)</div>
+      </div>
+    </section>
+
+    <!-- Section 4: Expected Output -->
+    <section class="section" id="output">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>Expected Output</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Your terminal shows this. Your speakers play the audio immediately afterward.</p>
+        <div class="code"><span class="cm">Synthesizing speech with voice: Joanna (engine: neural) ...
+Saved output.mp3 (28.4 KB)
+Playing output.mp3 on darwin ...</span></div>
+        <div class="drill" style="margin-top:16px;">
+          <div class="label">What you hear</div>
+          <p style="color:var(--muted); margin:8px 0 0;">Joanna speaks the full text in a clear, natural American English female voice. The Neural engine produces smooth prosody — pauses in the right places, natural pitch variation. It does not sound robotic. The entire clip runs approximately 18–22 seconds for the sample text above.</p>
+        </div>
+        <div class="drill" style="margin-top:12px;">
+          <div class="label">The saved file</div>
+          <div class="code"><span class="cm"># Verify the file exists and check its size</span>
+ls -lh output.mp3
+<span class="cm"># -rw-r--r-- 1 user staff 28K Apr 26 10:23 output.mp3</span>
+
+<span class="cm"># On macOS you can open it in QuickTime</span>
+open output.mp3
+
+<span class="cm"># Check audio metadata with ffprobe (if installed)</span>
+ffprobe output.mp3
+<span class="cm"># Duration: 00:00:19.84, bitrate: 24 kb/s, Audio: mp3, 22050 Hz, mono</span></div>
+        </div>
+        <div class="memory-box">
+          <div class="label">File characteristics</div>
+          <p>Polly's MP3 output at the default bitrate is 22 050 Hz mono. It is optimized for speech intelligibility, not music. For higher fidelity (telephony, broadcast) use <code>SampleRate="24000"</code> or the <code>pcm</code> format at 16 kHz.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Under the Hood -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>What's Happening Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Neural TTS pipeline</div>
+          <p>Polly's Neural engine uses a sequence-to-sequence neural network. The first stage (a text encoder) converts your input into a phoneme sequence with prosody targets — pauses, pitch, stress. The second stage (a neural vocoder) converts those targets into raw audio samples, producing audio that sounds much more natural than traditional concatenative or parametric TTS. The audio stream is returned to you as raw bytes in the response body.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 195" role="img" aria-label="Polly neural TTS pipeline: text normalization to phoneme conversion to prosody modeling to neural vocoder to MP3 output">
+            <defs>
+              <marker id="ttsArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <!-- Stage 1 -->
+            <rect x="20" y="58" width="118" height="72" rx="14" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="79" y="82" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="900">Text</text>
+            <text x="79" y="96" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="900">Normalization</text>
+            <text x="79" y="114" text-anchor="middle" fill="#64748b" font-size="8">numbers, abbrevs</text>
+            <text x="79" y="124" text-anchor="middle" fill="#64748b" font-size="8">expanded to words</text>
+            <line x1="138" y1="94" x2="168" y2="94" stroke="#ec4899" stroke-width="2" marker-end="url(#ttsArrow)"/>
+            <!-- Stage 2 -->
+            <rect x="170" y="58" width="118" height="72" rx="14" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="229" y="82" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="900">Phoneme</text>
+            <text x="229" y="96" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="900">Conversion</text>
+            <text x="229" y="114" text-anchor="middle" fill="#64748b" font-size="8">words → phonemes</text>
+            <text x="229" y="124" text-anchor="middle" fill="#64748b" font-size="8">grapheme-to-phoneme</text>
+            <line x1="288" y1="94" x2="318" y2="94" stroke="#ec4899" stroke-width="2" marker-end="url(#ttsArrow)"/>
+            <!-- Stage 3 -->
+            <rect x="320" y="58" width="118" height="72" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="379" y="82" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="900">Prosody</text>
+            <text x="379" y="96" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="900">Modeling</text>
+            <text x="379" y="114" text-anchor="middle" fill="#64748b" font-size="8">pitch, duration</text>
+            <text x="379" y="124" text-anchor="middle" fill="#64748b" font-size="8">stress, pauses</text>
+            <line x1="438" y1="94" x2="468" y2="94" stroke="#ec4899" stroke-width="2" marker-end="url(#ttsArrow)"/>
+            <!-- Stage 4 -->
+            <rect x="470" y="58" width="118" height="72" rx="14" fill="rgba(236,72,153,0.1)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="529" y="82" text-anchor="middle" fill="#fbcfe8" font-size="10" font-weight="900">Neural</text>
+            <text x="529" y="96" text-anchor="middle" fill="#fbcfe8" font-size="10" font-weight="900">Vocoder</text>
+            <text x="529" y="114" text-anchor="middle" fill="#64748b" font-size="8">mel spectrogram</text>
+            <text x="529" y="124" text-anchor="middle" fill="#64748b" font-size="8">→ waveform samples</text>
+            <line x1="588" y1="94" x2="618" y2="94" stroke="#ec4899" stroke-width="2" marker-end="url(#ttsArrow)"/>
+            <!-- Output -->
+            <rect x="620" y="68" width="80" height="52" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="660" y="90" text-anchor="middle" fill="#86efac" font-size="10" font-weight="900">MP3</text>
+            <text x="660" y="106" text-anchor="middle" fill="#64748b" font-size="8">encoded audio</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">The entire pipeline runs in Polly's managed infrastructure. You only send text and receive audio bytes — no model hosting required.</p>
+        </div>
+        <table style="margin-top:16px;">
+          <thead>
+            <tr><th>synthesize_speech parameter</th><th>What it does</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Text</code></td><td>Plain text string or SSML markup to synthesize (up to 3 000 chars for synchronous)</td></tr>
+            <tr><td><code>VoiceId</code></td><td>Which voice to use — "Joanna", "Matthew", "Amy", "Brian", etc.</td></tr>
+            <tr><td><code>Engine</code></td><td>"neural" for high-quality Neural TTS; "standard" for legacy voices</td></tr>
+            <tr><td><code>OutputFormat</code></td><td>"mp3", "ogg_vorbis", or "pcm" (raw PCM for telephony)</td></tr>
+            <tr><td><code>TextType</code></td><td>"text" for plain strings; "ssml" to add pauses, emphasis, phoneme overrides</td></tr>
+            <tr><td><code>SampleRate</code></td><td>For PCM: "8000" (phone), "16000" (default), "22050", "24000"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 6: Voice Explorer -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Voice Explorer</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Polly has 60+ voices across 30+ languages. Here is how to list them programmatically and how to switch voices in the demo.</p>
+        <div class="code"><span class="cm"># List all available voices for a language</span>
+polly = boto3.<span class="fn">client</span>(<span class="str">"polly"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+response = polly.<span class="fn">describe_voices</span>(LanguageCode=<span class="str">"en-US"</span>)
+<span class="kw">for</span> voice <span class="kw">in</span> response[<span class="str">"Voices"</span>]:
+    engines = <span class="str">", "</span>.<span class="fn">join</span>(voice[<span class="str">"SupportedEngines"</span>])
+    <span class="fn">print</span>(f<span class="str">"{voice['Id']:<14} {voice['Gender']:<8} Engines: {engines}"</span>)
+
+<span class="cm"># Sample output:
+# Ivy            Female   Engines: standard, neural
+# Joanna         Female   Engines: standard, neural
+# Kendra         Female   Engines: standard, neural
+# Kevin          Male     Engines: neural
+# Kimberly       Female   Engines: standard, neural
+# Matthew        Male     Engines: standard, neural
+# Ruth           Female   Engines: neural
+# Salli          Female   Engines: standard, neural
+# Joey           Male     Engines: standard, neural
+# Justin         Male     Engines: standard, neural</span></div>
+        <table style="margin-top:16px;">
+          <thead>
+            <tr><th>Voice ID</th><th>Language</th><th>Gender</th><th>Engine</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Joanna</td><td>en-US</td><td>Female</td><td>Neural + Standard</td></tr>
+            <tr><td>Matthew</td><td>en-US</td><td>Male</td><td>Neural + Standard</td></tr>
+            <tr><td>Amy</td><td>en-GB</td><td>Female</td><td>Neural + Standard</td></tr>
+            <tr><td>Brian</td><td>en-GB</td><td>Male</td><td>Neural + Standard</td></tr>
+            <tr><td>Léa</td><td>fr-FR</td><td>Female</td><td>Neural + Standard</td></tr>
+            <tr><td>Zhiyu</td><td>cmn-CN</td><td>Female</td><td>Standard</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 7: SSML Markup -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>SSML — Markup for Natural Speech</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>When <code>TextType="ssml"</code>, Polly interprets Speech Synthesis Markup Language tags to control pauses, emphasis, speed, and pronunciation. This is the quality lever for production use.</p>
+        <div class="code"><span class="cm"># SSML example — pause after announcement, emphasize key phrase</span>
+SSML_TEXT = <span class="str">"""&lt;speak&gt;
+    Welcome to the AWS AI Beginner course.
+    &lt;break time="500ms"/&gt;
+    Today you will learn about
+    &lt;emphasis level="strong"&gt;Amazon Polly&lt;/emphasis&gt;,
+    a service that turns text into
+    &lt;prosody rate="slow"&gt;life like speech&lt;/prosody&gt;.
+    &lt;break time="300ms"/&gt;
+    Let us get started.
+&lt;/speak&gt;"""</span>
+
+response = polly.<span class="fn">synthesize_speech</span>(
+    Text=SSML_TEXT,
+    TextType=<span class="str">"ssml"</span>,      <span class="cm"># &lt;-- tell Polly this is SSML not plain text</span>
+    VoiceId=<span class="str">"Joanna"</span>,
+    Engine=<span class="str">"neural"</span>,
+    OutputFormat=<span class="str">"mp3"</span>
+)</div>
+        <table style="margin-top:16px;">
+          <thead>
+            <tr><th>SSML Tag</th><th>Effect</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>&lt;break time="500ms"/&gt;</code></td><td>Insert a pause</td><td>Between sentences, after headers</td></tr>
+            <tr><td><code>&lt;emphasis level="strong"&gt;</code></td><td>Louder and slightly slower</td><td>Key product names, important warnings</td></tr>
+            <tr><td><code>&lt;prosody rate="slow"&gt;</code></td><td>Change speaking rate</td><td>Legal disclaimers, technical terms</td></tr>
+            <tr><td><code>&lt;phoneme alphabet="ipa" ph="..."/&gt;</code></td><td>Override pronunciation</td><td>Brand names, technical acronyms</td></tr>
+            <tr><td><code>&lt;sub alias="Amazon Web Services"&gt;AWS&lt;/sub&gt;</code></td><td>Expand abbreviations</td><td>Acronyms that should be spoken in full</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 8: Extend It -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Extend It</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Four variations to build after the base demo works.</p>
+        <div class="compare">
+          <div class="compare-card good">
+            <div class="tag badge-green">Variation 1 — Long text via S3</div>
+            <div class="code"><span class="cm"># For text over 3 000 chars, use start_speech_synthesis_task</span>
+response = polly.<span class="fn">start_speech_synthesis_task</span>(
+    Text=long_text,
+    VoiceId=<span class="str">"Joanna"</span>,
+    Engine=<span class="str">"neural"</span>,
+    OutputFormat=<span class="str">"mp3"</span>,
+    OutputS3BucketName=<span class="str">"my-audio-bucket"</span>,
+    OutputS3KeyPrefix=<span class="str">"audio/"</span>
+)
+task_id = response[<span class="str">"SynthesisTask"</span>][<span class="str">"TaskId"</span>]
+<span class="cm"># Poll get_speech_synthesis_task(TaskId=task_id) for completion</span></div>
+          </div>
+          <div class="compare-card" style="border-color:rgba(245,158,11,.25);">
+            <div class="tag badge-amber">Variation 2 — Pipe to web</div>
+            <div class="code"><span class="cm"># Stream audio directly to a Flask HTTP response</span>
+<span class="kw">from</span> flask <span class="kw">import</span> Flask, Response
+app = Flask(__name__)
+
+@app.route(<span class="str">"/speak"</span>)
+<span class="kw">def</span> <span class="fn">speak</span>():
+    resp = polly.<span class="fn">synthesize_speech</span>(
+        Text=<span class="str">"Hello from Polly"</span>,
+        VoiceId=<span class="str">"Joanna"</span>, Engine=<span class="str">"neural"</span>,
+        OutputFormat=<span class="str">"mp3"</span>)
+    <span class="kw">return</span> Response(
+        resp[<span class="str">"AudioStream"</span>].<span class="fn">read</span>(),
+        mimetype=<span class="str">"audio/mpeg"</span>)</div>
+          </div>
+        </div>
+        <div class="compare" style="margin-top:12px;">
+          <div class="compare-card" style="border-color:rgba(59,130,246,.25);">
+            <div class="tag badge-blue">Variation 3 — Multiple voices</div>
+            <div class="code"><span class="cm"># Generate the same text in three voices and compare</span>
+voices = [<span class="str">"Joanna"</span>, <span class="str">"Matthew"</span>, <span class="str">"Amy"</span>]
+<span class="kw">for</span> v <span class="kw">in</span> voices:
+    <span class="fn">synthesize_to_file</span>(
+        text=TEXT, voice_id=v,
+        engine=<span class="str">"neural"</span>, output_format=<span class="str">"mp3"</span>,
+        output_file=f<span class="str">"output_{v}.mp3"</span>,
+        region=<span class="str">"us-east-1"</span>
+    )
+<span class="cm"># Then play each file to compare accents and timbre</span></div>
+          </div>
+          <div class="compare-card" style="border-color:rgba(139,92,246,.25);">
+            <div class="tag" style="background:rgba(139,92,246,.14); color:#e9d5ff;">Variation 4 — Combine with Bedrock</div>
+            <div class="code"><span class="cm"># Generate text with Bedrock then speak it with Polly</span>
+email = <span class="fn">generate_email</span>(SUBJECT, BULLETS)  <span class="cm"># from Byte 1</span>
+<span class="fn">synthesize_to_file</span>(
+    text=email,
+    voice_id=<span class="str">"Matthew"</span>,
+    engine=<span class="str">"neural"</span>,
+    output_format=<span class="str">"mp3"</span>,
+    output_file=<span class="str">"email_audio.mp3"</span>,
+    region=<span class="str">"us-east-1"</span>
+)
+<span class="fn">play_audio</span>(<span class="str">"email_audio.mp3"</span>)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9: Common Errors -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Common Errors</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">TextLengthExceededException</div>
+          <p>The synchronous <code>synthesize_speech()</code> call supports up to 3 000 characters of plain text (or 6 000 bytes of SSML). For longer content use <code>start_speech_synthesis_task()</code>, which returns an async task that writes directly to S3.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">EngineNotSupportedException</div>
+          <p>Not every voice supports the Neural engine. If you get this error, switch to <code>Engine="standard"</code> or choose a different voice. Call <code>describe_voices()</code> first to check <code>SupportedEngines</code> for your chosen voice.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">FileNotFoundError: [Errno 2] No such file or directory: 'afplay'</div>
+          <p>You are on Linux. Install <code>mpg123</code> with <code>sudo apt install mpg123</code> or change the <code>play_audio()</code> function to use <code>mpg123</code> directly: <code>subprocess.run(["mpg123", filepath])</code>.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">InvalidSsmlException</div>
+          <p>Your SSML contains malformed XML. Common issues: unescaped <code>&amp;</code> characters (use <code>&amp;amp;</code>), missing closing tags, or unsupported tag attributes. Validate your SSML with an XML validator before calling Polly.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10: AWS Lens -->
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Polly is the text-to-speech half of AWS's speech portfolio. The complement is Amazon Transcribe for speech-to-text. Together they enable full voice loop applications.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 160" role="img" aria-label="AWS speech services: Polly for TTS and Transcribe for STT forming a voice loop">
+            <defs>
+              <marker id="loopArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <!-- Text -->
+            <rect x="20" y="54" width="100" height="50" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="70" y="78" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Text</text>
+            <text x="70" y="96" text-anchor="middle" fill="#64748b" font-size="9">string/document</text>
+            <!-- Polly -->
+            <line x1="120" y1="79" x2="156" y2="79" stroke="#ec4899" stroke-width="2" marker-end="url(#loopArrow)"/>
+            <rect x="158" y="40" width="140" height="78" rx="14" fill="rgba(236,72,153,0.12)" stroke="#ec4899" stroke-width="2"/>
+            <text x="228" y="70" text-anchor="middle" fill="#fbcfe8" font-size="12" font-weight="900">Amazon Polly</text>
+            <text x="228" y="88" text-anchor="middle" fill="#f9a8d4" font-size="10">Text → Speech</text>
+            <text x="228" y="104" text-anchor="middle" fill="#64748b" font-size="9">synthesize_speech()</text>
+            <!-- Audio -->
+            <line x1="298" y1="79" x2="334" y2="79" stroke="#ec4899" stroke-width="2" marker-end="url(#loopArrow)"/>
+            <rect x="336" y="54" width="100" height="50" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="386" y="78" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">Audio</text>
+            <text x="386" y="96" text-anchor="middle" fill="#64748b" font-size="9">MP3/PCM file</text>
+            <!-- Transcribe -->
+            <line x1="436" y1="79" x2="472" y2="79" stroke="#ec4899" stroke-width="2" marker-end="url(#loopArrow)"/>
+            <rect x="474" y="40" width="150" height="78" rx="14" fill="rgba(34,211,238,0.1)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="549" y="70" text-anchor="middle" fill="#a5f3fc" font-size="12" font-weight="900">Amazon Transcribe</text>
+            <text x="549" y="88" text-anchor="middle" fill="#67e8f9" font-size="10">Speech → Text</text>
+            <text x="549" y="104" text-anchor="middle" fill="#64748b" font-size="9">start_transcription_job()</text>
+            <!-- Text out -->
+            <line x1="624" y1="79" x2="660" y2="79" stroke="#ec4899" stroke-width="2" marker-end="url(#loopArrow)"/>
+            <rect x="662" y="54" width="44" height="50" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="684" y="82" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="900">Text</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Polly goes right → text to audio. Transcribe goes left → audio to text. A voice assistant uses both.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>AWS Service</th><th>Direction</th><th>Primary API call</th><th>Output</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Amazon Polly</td><td>Text → Speech</td><td><code>synthesize_speech()</code></td><td>MP3, OGG, PCM bytes</td></tr>
+            <tr><td>Amazon Transcribe</td><td>Speech → Text</td><td><code>start_transcription_job()</code></td><td>JSON transcript with timestamps</td></tr>
+            <tr><td>Amazon Lex</td><td>Voice/text → Intent</td><td><code>recognize_text()</code></td><td>Intent name + slots (chatbot engine)</td></tr>
+            <tr><td>Amazon Connect</td><td>Phone call ↔ cloud</td><td>Contact flows + Polly</td><td>Managed contact center with TTS</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 11: Practice -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Hands-on drill</div>
+          <ul>
+            <li>Run the demo with Joanna. Then change <code>VOICE_ID = "Matthew"</code> and compare the male voice.</li>
+            <li>Change <code>ENGINE = "standard"</code>. Does the speech quality difference feel significant?</li>
+            <li>Try adding an SSML <code>&lt;break time="1s"/&gt;</code> between two sentences. Does the pause sound natural?</li>
+            <li>Set <code>TEXT</code> to a sentence with a tricky word your name — does Polly pronounce it correctly? If not, use <code>&lt;phoneme&gt;</code> to fix it.</li>
+            <li>Chain Bytes 1 and 3: use the email generator from the Bedrock demo, then speak it with Polly. You have a complete text-to-speech email reader in under 30 lines.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>What to look for</summary>
+          <ul>
+            <li>Neural voices have noticeably more natural prosody — less robotic pacing, better sentence-end intonation.</li>
+            <li>Standard voices are cheaper per character but sound more "traditional TTS" — still useful for telephony.</li>
+            <li>SSML break tags give you precise timing control, critical for IVR (phone menu) systems.</li>
+            <li>Phoneme overrides are the professional tool for brand names: <code>&lt;phoneme alphabet="ipa" ph="dʒoʊˈhænə"&gt;Joanna&lt;/phoneme&gt;</code>.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 12: Quiz -->
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What does <code>response["AudioStream"].read()</code> return from a Polly call?</strong>
+              <p>Raw audio bytes in the format specified by <code>OutputFormat</code> — MP3, OGG, or PCM. You must write these bytes to a file or stream them directly to your audio player or HTTP response.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the character limit for synchronous <code>synthesize_speech()</code> and what do you use for longer text?</strong>
+              <p>3 000 characters for plain text (6 000 bytes for SSML). For longer content, use <code>start_speech_synthesis_task()</code>, which is asynchronous and writes the MP3 directly to an S3 bucket.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the difference between <code>Engine="neural"</code> and <code>Engine="standard"</code>?</strong>
+              <p>Neural TTS uses deep learning vocoders to produce more natural-sounding speech with better prosody. Standard uses older concatenative or parametric methods — it is cheaper per character but sounds less human. Not all voices support Neural; check <code>SupportedEngines</code> in <code>describe_voices()</code>.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Polly is three lines of boto3: create client, call <code>synthesize_speech()</code>, write the audio stream to a file. Neural engine sounds human. SSML gives you fine prosody control. The service handles all the speech science — you just pass text and get back bytes you can play anywhere.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="02-demo-rekognition-detects-objects.html">
+        <span>&#8592;</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Demo — Rekognition Detects Objects</div>
+        </div>
+      </a>
+      <a class="next" href="#">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">More demos coming soon</div>
+        </div>
+        <span>&#8594;</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 10 / Byte 3 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

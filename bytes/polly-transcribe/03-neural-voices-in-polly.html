@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Neural Voices in Polly — AWS AI Beginner Byte 3 · Module 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 3 · Module 5 · Speech AI: Polly + Transcribe</div>
+          <h1>Neural Voices <span class="gradient">in Polly</span></h1>
+          <p>Neural TTS voices use deep learning models trained on professional recordings to produce speech that is almost indistinguishable from a human voice. Polly's Neural engine unlocks Conversational style, Newscaster style, and Long-Form mode — at a 4× cost premium over Standard.</p>
+          <div class="formula">Neural TTS = deep learning → more natural speech → better UX</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the comparison</a>
+            <a class="btn" href="#aws-lens">AWS Lens</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero comparison of jagged standard waveform versus smooth neural waveform">
+            <defs>
+              <linearGradient id="stdGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(245,158,11,0.28)"/>
+                <stop offset="100%" stop-color="rgba(245,158,11,0.06)"/>
+              </linearGradient>
+              <linearGradient id="nrlGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.28)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.06)"/>
+              </linearGradient>
+            </defs>
+            <!-- Standard panel -->
+            <rect x="18" y="22" width="160" height="120" rx="14" fill="url(#stdGrad)" stroke="#f59e0b" stroke-width="1.8"/>
+            <text x="98" y="46" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Standard</text>
+            <!-- jagged waveform -->
+            <polyline points="30,88 40,64 50,100 60,52 70,96 80,68 90,104 100,58 110,92 120,72 130,98 140,60 150,90 160,80" fill="none" stroke="#f59e0b" stroke-width="2"/>
+            <text x="98" y="130" text-anchor="middle" fill="#64748b" font-size="9">Spliced segments — visible joins</text>
+            <!-- Neural panel -->
+            <rect x="198" y="22" width="160" height="120" rx="14" fill="url(#nrlGrad)" stroke="#10b981" stroke-width="1.8"/>
+            <text x="278" y="46" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Neural</text>
+            <!-- smooth waveform -->
+            <path d="M210,80 C220,60 230,100 240,72 C250,44 260,98 270,70 C280,42 290,96 300,68 C310,40 320,94 330,72 C340,50 348,84 358,78" fill="none" stroke="#10b981" stroke-width="2"/>
+            <text x="278" y="130" text-anchor="middle" fill="#64748b" font-size="9">Continuous waveform — smooth</text>
+            <!-- Speaking styles -->
+            <rect x="18" y="168" width="340" height="100" rx="14" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="188" y="190" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Neural Speaking Styles</text>
+            <rect x="30" y="200" width="96" height="28" rx="10" fill="rgba(236,72,153,0.12)" stroke="rgba(236,72,153,0.3)"/>
+            <text x="78" y="218" text-anchor="middle" fill="#f9a8d4" font-size="10" font-weight="700">Conversational</text>
+            <rect x="138" y="200" width="92" height="28" rx="10" fill="rgba(34,211,238,0.12)" stroke="rgba(34,211,238,0.3)"/>
+            <text x="184" y="218" text-anchor="middle" fill="#a5f3fc" font-size="10" font-weight="700">Newscaster</text>
+            <rect x="242" y="200" width="96" height="28" rx="10" fill="rgba(16,185,129,0.12)" stroke="rgba(16,185,129,0.3)"/>
+            <text x="290" y="218" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Long-Form</text>
+            <text x="188" y="250" text-anchor="middle" fill="#64748b" font-size="9">Neural-only features</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why Standard TTS sounds robotic</div>
+          <p>Standard (concatenative) TTS stitches together pre-recorded phoneme clips. At splice boundaries, pitch and timing can jump abruptly, creating an unnatural rhythm. For short system prompts this is acceptable. For longer narration — e-learning, audiobooks, customer service — the robot effect breaks user trust and engagement.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Attribute</th><th>Standard</th><th>Neural</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Synthesis method</td><td>Unit selection (spliced recordings)</td><td>Neural seq2seq + vocoder</td></tr>
+            <tr><td>Prosody smoothness</td><td>Visible splice artifacts at phoneme joins</td><td>Continuous, human-like flow</td></tr>
+            <tr><td>Speaking styles</td><td>One style only</td><td>Conversational, Newscaster, Long-Form</td></tr>
+            <tr><td>Price (per 1M chars)</td><td>$4</td><td>$16</td></tr>
+            <tr><td>Best for</td><td>IVR, alerts, high-volume</td><td>Audiobooks, chatbots, podcasts</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Neural TTS does not stitch segments — it generates every sample of the waveform from scratch using a learned model. This means pitch and timing transitions are predicted holistically, not stitched at boundaries. The result is the characteristic "humanness" that makes Neural voices feel natural.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-amber">Standard TTS</div>
+            <p>Selects the best-matching phoneme recording from a database and concatenates them. Fast to train per voice, but quality depends on database coverage of each phoneme in context.</p>
+            <div class="chips">
+              <span class="chip">splice artifacts</span>
+              <span class="chip">context-insensitive</span>
+              <span class="chip">cheaper</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Neural TTS</div>
+            <p>A deep neural network predicts the full mel-spectrogram of the speech, then a neural vocoder (like WaveNet) converts it into a raw audio waveform in one pass.</p>
+            <div class="chips">
+              <span class="chip">end-to-end generation</span>
+              <span class="chip">context-aware prosody</span>
+              <span class="chip">natural rhythm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Neural TTS</strong> in Polly uses a sequence-to-sequence model that takes a phoneme sequence (derived from text) and predicts a mel-spectrogram, which a vocoder network then converts into an audio waveform. The model is trained end-to-end on hours of voice recordings, learning prosody, coarticulation, and speaking rate implicitly.</p>
+        <table>
+          <thead>
+            <tr><th>Neural Speaking Style</th><th>VoiceId</th><th>Use Case</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Conversational</td><td>Matthew (en-US)</td><td>Chatbots, virtual assistants, casual interactions</td></tr>
+            <tr><td>Newscaster</td><td>Joanna, Matthew (en-US)</td><td>News briefings, announcements, formal narration</td></tr>
+            <tr><td>Long-Form</td><td>Lupe (es-US), Ivy (en-US)</td><td>Audiobooks, e-learning, extended narration</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="Waveform quality comparison standard versus neural and spectrogram concept diagram">
+            <defs>
+              <marker id="qArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Standard waveform block -->
+            <rect x="20" y="20" width="336" height="150" rx="16" fill="rgba(245,158,11,0.07)" stroke="#f59e0b" stroke-width="1.8"/>
+            <text x="188" y="46" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="900">Standard: Concatenative</text>
+            <!-- jagged waveform segments with visible gaps -->
+            <rect x="40" y="70" width="52" height="70" rx="4" fill="rgba(245,158,11,0.14)" stroke="rgba(245,158,11,0.3)"/>
+            <polyline points="42,110 50,80 58,120 66,76 74,108 82,92 88,115" fill="none" stroke="#f59e0b" stroke-width="2"/>
+            <rect x="100" y="65" width="52" height="75" rx="4" fill="rgba(245,158,11,0.14)" stroke="rgba(245,158,11,0.3)"/>
+            <polyline points="102,120 110,82 118,128 126,74 134,118 142,90 148,125" fill="none" stroke="#f59e0b" stroke-width="2"/>
+            <rect x="160" y="72" width="52" height="68" rx="4" fill="rgba(245,158,11,0.14)" stroke="rgba(245,158,11,0.3)"/>
+            <polyline points="162,115 170,86 178,120 186,78 194,112 202,94 208,118" fill="none" stroke="#f59e0b" stroke-width="2"/>
+            <rect x="220" y="68" width="52" height="72" rx="4" fill="rgba(245,158,11,0.14)" stroke="rgba(245,158,11,0.3)"/>
+            <polyline points="222,118 230,84 238,122 246,76 254,116 262,92 268,120" fill="none" stroke="#f59e0b" stroke-width="2"/>
+            <text x="95" y="66" text-anchor="middle" fill="#f59e0b" font-size="8">gap</text>
+            <text x="155" y="66" text-anchor="middle" fill="#f59e0b" font-size="8">gap</text>
+            <text x="215" y="66" text-anchor="middle" fill="#f59e0b" font-size="8">gap</text>
+            <text x="188" y="160" text-anchor="middle" fill="#64748b" font-size="10">Splice artifacts at phoneme boundaries</text>
+
+            <!-- Neural waveform block -->
+            <rect x="404" y="20" width="336" height="150" rx="16" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-width="1.8"/>
+            <text x="572" y="46" text-anchor="middle" fill="#86efac" font-size="14" font-weight="900">Neural: Continuous Generation</text>
+            <path d="M424,105 C440,75 455,130 470,90 C485,50 500,120 515,85 C530,50 545,115 560,80 C575,45 590,118 605,82 C620,46 635,112 650,78 C665,44 678,108 700,90" fill="none" stroke="#10b981" stroke-width="2.5"/>
+            <text x="572" y="160" text-anchor="middle" fill="#64748b" font-size="10">Smooth, continuous waveform — no splicing</text>
+
+            <!-- Spectrogram concept -->
+            <rect x="20" y="200" width="720" height="140" rx="16" fill="rgba(139,92,246,0.06)" stroke="#8b5cf6" stroke-width="1.8"/>
+            <text x="380" y="224" text-anchor="middle" fill="#c4b5fd" font-size="14" font-weight="900">Neural Pipeline: Text → Spectrogram → Waveform</text>
+            <rect x="40" y="240" width="120" height="46" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="100" y="267" text-anchor="middle" fill="#e2e8f0" font-size="11">Text / Phonemes</text>
+            <line x1="160" y1="263" x2="188" y2="263" stroke="#22d3ee" stroke-width="2" marker-end="url(#qArr)"/>
+            <rect x="190" y="240" width="160" height="46" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="270" y="260" text-anchor="middle" fill="#e2e8f0" font-size="11">Seq2Seq Model</text>
+            <text x="270" y="278" text-anchor="middle" fill="#64748b" font-size="9">predicts mel-spectrogram</text>
+            <line x1="350" y1="263" x2="378" y2="263" stroke="#22d3ee" stroke-width="2" marker-end="url(#qArr)"/>
+            <rect x="380" y="240" width="160" height="46" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="460" y="260" text-anchor="middle" fill="#e2e8f0" font-size="11">Neural Vocoder</text>
+            <text x="460" y="278" text-anchor="middle" fill="#64748b" font-size="9">spectrogram → audio samples</text>
+            <line x1="540" y1="263" x2="568" y2="263" stroke="#22d3ee" stroke-width="2" marker-end="url(#qArr)"/>
+            <rect x="570" y="240" width="150" height="46" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="645" y="267" text-anchor="middle" fill="#86efac" font-size="11">Natural Audio Stream</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Standard voices show splice artifacts between phoneme segments. Neural voices generate a continuous waveform via mel-spectrogram prediction and a vocoder.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Enable Neural engine and optionally set a speaking style using SSML <code>&lt;amazon:domain&gt;</code> tag.</p>
+        <div class="code"><span class="kw">import</span> boto3
+
+polly = boto3.<span class="fn">client</span>(<span class="str">"polly"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+<span class="cm"># Newscaster style — requires Neural engine + Matthew or Joanna (en-US)</span>
+newscast_ssml = <span class="str">"""
+&lt;speak&gt;
+  &lt;amazon:domain name="news"&gt;
+    Breaking: Amazon Polly now supports Newscaster style
+    for professional-sounding audio news briefings.
+  &lt;/amazon:domain&gt;
+&lt;/speak&gt;
+"""</span>
+
+response = polly.<span class="fn">synthesize_speech</span>(
+    Text=newscast_ssml,
+    TextType=<span class="str">"ssml"</span>,
+    VoiceId=<span class="str">"Joanna"</span>,
+    Engine=<span class="str">"neural"</span>,         <span class="cm"># required for speaking styles</span>
+    OutputFormat=<span class="str">"mp3"</span>
+)
+
+<span class="cm"># Conversational style — Matthew en-US</span>
+conv_ssml = <span class="str">"""
+&lt;speak&gt;
+  &lt;amazon:domain name="conversational"&gt;
+    Hey, how can I help you today?
+  &lt;/amazon:domain&gt;
+&lt;/speak&gt;
+"""</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Mel-spectrogram and vocoders</div>
+          <p>A mel-spectrogram is a 2D frequency-over-time representation of audio that matches how human hearing perceives pitch. The neural TTS model predicts this representation from text. A neural vocoder (a separate deep network) then converts the spectrogram back to a raw waveform (PCM samples). This two-step process is what enables high-quality, generalizable speech generation.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Spectrogram concept: time on x-axis, frequency on y-axis, energy as color">
+            <rect x="30" y="30" width="340" height="140" rx="16" fill="rgba(139,92,246,0.07)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="200" y="54" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Mel-Spectrogram (predicted)</text>
+            <!-- frequency bands -->
+            <rect x="50" y="64" width="290" height="16" rx="4" fill="rgba(34,211,238,0.5)"/>
+            <rect x="50" y="84" width="290" height="16" rx="4" fill="rgba(139,92,246,0.45)"/>
+            <rect x="50" y="104" width="290" height="16" rx="4" fill="rgba(236,72,153,0.35)"/>
+            <rect x="50" y="124" width="290" height="16" rx="4" fill="rgba(245,158,11,0.25)"/>
+            <text x="50" y="158" fill="#64748b" font-size="9">low freq</text>
+            <text x="320" y="158" fill="#64748b" font-size="9">time →</text>
+
+            <rect x="400" y="30" width="330" height="140" rx="16" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="565" y="54" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Vocoder Output (waveform)</text>
+            <path d="M420,100 C430,72 440,128 450,86 C460,44 470,120 480,80 C490,40 500,118 510,78 C520,38 530,122 540,82 C550,42 560,116 570,76 C580,36 590,120 600,80 C610,40 620,118 630,82 C640,46 650,112 660,78 C670,44 680,116 700,100" fill="none" stroke="#10b981" stroke-width="2"/>
+            <text x="565" y="160" text-anchor="middle" fill="#64748b" font-size="9">raw audio samples (PCM)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Standard = DJ with vinyl cuts · Neural = live musician</h3>
+        <p>Standard TTS is like a DJ mixing pre-cut vinyl — they find the best available segment for each phoneme and splice them together. You can hear the cuts. Neural TTS is like a live musician who has internalized thousands of songs and plays fluidly, producing continuous, natural sound without audible transitions.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Neural = 4× cost but dramatically better quality. Three style modes: Conversational (chatbots), Newscaster (briefings), Long-Form (audiobooks). Styles require the <code>&lt;amazon:domain&gt;</code> SSML tag and the <code>Engine="neural"</code> parameter.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Neural Polly voices are region-specific. AWS us-east-1 has the broadest Neural voice catalog. Neural voices also cost more per character, so architecture should consider caching synthesized audio in S3 to avoid re-generating the same text repeatedly.</p>
+        <table>
+          <thead>
+            <tr><th>Speaking Style</th><th>SSML domain tag</th><th>Supported Voices</th><th>Ideal Use</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Conversational</td><td><code>conversational</code></td><td>Matthew (en-US)</td><td>Virtual assistants, chatbot responses</td></tr>
+            <tr><td>Newscaster</td><td><code>news</code></td><td>Joanna, Matthew (en-US)</td><td>News audio, briefings, announcements</td></tr>
+            <tr><td>Long-Form</td><td>Default (no tag needed)</td><td>Lupe (es-US), Ivy (en-US)</td><td>Audiobooks, e-learning modules</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use Neural when</div>
+            <ul>
+              <li>User-facing output where voice quality affects perception of your brand.</li>
+              <li>Long narration like audiobooks or e-learning courses.</li>
+              <li>You need a specific speaking style (news, conversational).</li>
+              <li>Volume is low enough that 4× cost is acceptable.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use Standard when</div>
+            <ul>
+              <li>Internal notifications, developer tooling, high-volume IVR.</li>
+              <li>Neural is unavailable for the target language.</li>
+              <li>Cost optimization is critical at millions of characters/day.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Style not available for all voices</div>
+          <p>The Newscaster style only works with <code>Joanna</code> and <code>Matthew</code> in <code>en-US</code>. The Conversational style only works with <code>Matthew</code> in <code>en-US</code>. Applying an unsupported style to a different voice throws an error.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Long-Form voices don't support short utterances well</div>
+          <p>Long-Form neural voices are optimized for paragraph-level context. Using them for single-word or very short phrases may produce unexpected prosody — they perform best with at least a few sentences.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Cost scaling</div>
+          <p>Neural costs $16/million characters. An audiobook of 300,000 words (~2M characters) costs ~$32 in Neural vs ~$8 in Standard. Cache the output in S3 to avoid regenerating unchanged content.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Exam tip</div>
+          <p>Speaking styles are controlled via the <code>&lt;amazon:domain name="..."&gt;</code> SSML tag — not via a separate API parameter. The <code>Engine</code> must be set to <code>"neural"</code> when using any speaking style.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Cost estimation drill</div>
+          <p>You need to synthesize 500,000 characters of audiobook narration. What is the estimated cost in Neural vs Standard pricing? What S3 strategy would you use to avoid re-generating unchanged chapters?</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <p style="color:var(--muted);padding:12px 0;">Neural: 500,000 / 1,000,000 × $16 = <strong>$8</strong>. Standard: 500,000 / 1,000,000 × $4 = <strong>$2</strong>. S3 strategy: hash the source text of each chapter → use hash as S3 key → only call Polly if the key doesn't exist in S3 yet.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the main technical difference between Standard and Neural TTS in Polly?</strong>
+              <p>Standard stitches pre-recorded phoneme segments (concatenative). Neural generates the full waveform from scratch using a deep learning model, producing smoother, more natural speech.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>How do you enable the Newscaster speaking style in Polly?</strong>
+              <p>Set <code>Engine="neural"</code>, use <code>TextType="ssml"</code>, and wrap content in <code>&lt;amazon:domain name="news"&gt;&lt;/amazon:domain&gt;</code> SSML tags with Joanna or Matthew voice.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the cost difference between Neural and Standard Polly voices?</strong>
+              <p>Neural is priced at $16 per million characters — 4× more expensive than Standard at $4 per million characters.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Neural TTS = continuous waveform generation via deep learning. 4× cost of Standard but far more natural. Three styles: Conversational, Newscaster, Long-Form. Styles use <code>&lt;amazon:domain&gt;</code> SSML tag. Cache synthesized audio in S3 to avoid cost duplication.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="02-voice-selection-in-polly.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Voice Selection in Polly</div>
+        </div>
+      </a>
+      <a class="next" href="04-transcribe-speech-to-text.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Transcribe: Speech to Text</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 5 / Byte 3 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

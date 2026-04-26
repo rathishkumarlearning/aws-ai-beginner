@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Entity Extraction — AWS AI Beginner Byte 4 · Module 6</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 4 · Module 6 · Language AI: Comprehend</div>
+          <h1>Entity <span class="gradient">Extraction</span></h1>
+          <p>Named Entity Recognition (NER) finds and classifies specific real-world references in text — people, organizations, locations, dates, quantities, and more. Comprehend's detect_entities() returns typed spans with character offsets and confidence scores, turning unstructured prose into structured data you can query and act on.</p>
+          <div class="formula">text → detect_entities() → [&#123;Text: "Amazon", Type: "ORGANIZATION"&#125;]</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See entity types</a>
+            <a class="btn" href="#aws-lens">AWS patterns</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Text sentence with colored entity spans annotated by type and confidence score">
+            <defs>
+              <linearGradient id="nerHeroGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(245,158,11,0.26)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.18)"/>
+              </linearGradient>
+            </defs>
+            <!-- Sentence annotation panel -->
+            <rect x="10" y="14" width="360" height="60" rx="14" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="20" y="38" fill="#a8b3cf" font-size="12">"</text>
+            <rect x="28" y="22" width="52" height="22" rx="6" fill="rgba(245,158,11,0.3)" stroke="#f59e0b" stroke-width="1.2"/>
+            <text x="54" y="37" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Jeff Bezos</text>
+            <text x="84" y="38" fill="#a8b3cf" font-size="12">founded</text>
+            <rect x="136" y="22" width="48" height="22" rx="6" fill="rgba(245,158,11,0.3)" stroke="#f59e0b" stroke-width="1.2"/>
+            <text x="160" y="37" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Amazon</text>
+            <text x="188" y="38" fill="#a8b3cf" font-size="12">in</text>
+            <rect x="204" y="22" width="28" height="22" rx="6" fill="rgba(139,92,246,0.3)" stroke="#8b5cf6" stroke-width="1.2"/>
+            <text x="218" y="37" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">1994</text>
+            <text x="236" y="38" fill="#a8b3cf" font-size="12">in</text>
+            <rect x="250" y="22" width="56" height="22" rx="6" fill="rgba(34,211,238,0.25)" stroke="#22d3ee" stroke-width="1.2"/>
+            <text x="278" y="37" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="700">Bellevue, WA</text>
+            <text x="308" y="38" fill="#a8b3cf" font-size="12">."</text>
+
+            <!-- Entity cards -->
+            <rect x="10" y="90" width="168" height="88" rx="14" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="94" y="114" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">PERSON</text>
+            <text x="94" y="132" text-anchor="middle" fill="#a8b3cf" font-size="11">"Jeff Bezos"</text>
+            <text x="94" y="148" text-anchor="middle" fill="#64748b" font-size="10">Score: 0.99</text>
+            <text x="94" y="164" text-anchor="middle" fill="#64748b" font-size="10">chars [1:11]</text>
+
+            <rect x="188" y="90" width="168" height="88" rx="14" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="272" y="114" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">ORGANIZATION</text>
+            <text x="272" y="132" text-anchor="middle" fill="#a8b3cf" font-size="11">"Amazon"</text>
+            <text x="272" y="148" text-anchor="middle" fill="#64748b" font-size="10">Score: 0.98</text>
+            <text x="272" y="164" text-anchor="middle" fill="#64748b" font-size="10">chars [20:26]</text>
+
+            <rect x="10" y="190" width="168" height="88" rx="14" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="94" y="214" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">DATE</text>
+            <text x="94" y="232" text-anchor="middle" fill="#a8b3cf" font-size="11">"1994"</text>
+            <text x="94" y="248" text-anchor="middle" fill="#64748b" font-size="10">Score: 0.97</text>
+            <text x="94" y="264" text-anchor="middle" fill="#64748b" font-size="10">chars [30:34]</text>
+
+            <rect x="188" y="190" width="168" height="88" rx="14" fill="rgba(34,211,238,0.10)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="272" y="214" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="900">LOCATION</text>
+            <text x="272" y="232" text-anchor="middle" fill="#a8b3cf" font-size="11">"Bellevue, WA"</text>
+            <text x="272" y="248" text-anchor="middle" fill="#64748b" font-size="10">Score: 0.95</text>
+            <text x="272" y="264" text-anchor="middle" fill="#64748b" font-size="10">chars [38:50]</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why regex-based entity extraction fails at scale</div>
+          <p>Extracting entities with regular expressions works for highly structured data (phone formats, email addresses, fixed-length IDs), but it breaks immediately on names ("Jeff Bezos" vs "Mr. Bezos" vs "Bezos"), organizations ("AWS" vs "Amazon Web Services" vs "the company"), and ambiguous tokens ("Apple" could be fruit or corporation). Comprehend's NER model handles context-dependent disambiguation automatically.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Entity type</th>
+              <th>Why regex fails</th>
+              <th>What Comprehend does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>PERSON</td>
+              <td>Names have no fixed pattern; casing varies</td>
+              <td>Learns from context: "CEO John Smith said…"</td>
+            </tr>
+            <tr>
+              <td>ORGANIZATION</td>
+              <td>Same word used as common noun or proper noun</td>
+              <td>Disambiguates "Apple launched" vs "eat an apple"</td>
+            </tr>
+            <tr>
+              <td>DATE</td>
+              <td>Dozens of date formats; relative dates ("last Tuesday")</td>
+              <td>Normalizes all formats including relative temporal references</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Named Entity Recognition (NER)</div>
+          <p>NER finds spans of text that refer to a specific named thing in the world and labels them by type. The key insight is that entity type depends on context, not just the word itself. "Washington" is a PERSON in "George Washington" and a LOCATION in "Washington DC." Comprehend resolves this using the surrounding sentence structure.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Context matters: same word, different type</div>
+            <p>"Washington signed the treaty." → PERSON<br/>"The summit was held in Washington." → LOCATION</p>
+            <div class="chips">
+              <span class="chip">context-dependent</span>
+              <span class="chip">disambiguation</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Comprehend resolves with context</div>
+            <p>The model reads the full sentence structure before assigning a type. Role words ("signed the treaty") signal PERSON; preposition patterns ("held in") signal LOCATION.</p>
+            <div class="chips">
+              <span class="chip">sentence-level context</span>
+              <span class="chip">bidirectional model</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>Entity Types Reference</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Comprehend's built-in NER model recognizes the following entity types. Custom entity recognizers can add domain-specific types on top of these.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>What it matches</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>PERSON</td>
+              <td>People by name, role, or title reference</td>
+              <td>"Elon Musk", "the CEO"</td>
+            </tr>
+            <tr>
+              <td>ORGANIZATION</td>
+              <td>Companies, agencies, institutions</td>
+              <td>"Amazon", "FDA", "NATO"</td>
+            </tr>
+            <tr>
+              <td>LOCATION</td>
+              <td>Physical places — countries, cities, addresses</td>
+              <td>"Seattle", "Europe", "123 Main St"</td>
+            </tr>
+            <tr>
+              <td>DATE</td>
+              <td>Absolute and relative temporal expressions</td>
+              <td>"March 2024", "last Tuesday", "Q3"</td>
+            </tr>
+            <tr>
+              <td>QUANTITY</td>
+              <td>Numeric measurements with units</td>
+              <td>"$4.5 billion", "200 employees", "50 km"</td>
+            </tr>
+            <tr>
+              <td>COMMERCIAL_ITEM</td>
+              <td>Products, brands, named goods</td>
+              <td>"iPhone 15", "Tesla Model S"</td>
+            </tr>
+            <tr>
+              <td>EVENT</td>
+              <td>Named occurrences (conferences, disasters)</td>
+              <td>"Hurricane Katrina", "re:Invent 2024"</td>
+            </tr>
+            <tr>
+              <td>TITLE</td>
+              <td>Works of art, books, films, publications</td>
+              <td>"The New York Times", "Inception"</td>
+            </tr>
+            <tr>
+              <td>OTHER</td>
+              <td>Entities that don't fit standard categories</td>
+              <td>Domain-specific terms not in taxonomy</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual — Entity Span Diagram</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" role="img" aria-label="Paragraph text with colored entity spans labeled by type, plus entity type legend with color coding">
+            <text x="380" y="26" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="900">Named Entity Annotation — Color-Coded by Type</text>
+
+            <!-- Annotated text block -->
+            <rect x="18" y="38" width="724" height="148" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)"/>
+
+            <!-- Line 1 -->
+            <rect x="34" y="58" width="66" height="22" rx="7" fill="rgba(245,158,11,0.28)" stroke="#f59e0b" stroke-width="1.2"/>
+            <text x="67" y="74" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Sundar Pichai</text>
+            <text x="102" y="73" fill="#a8b3cf" font-size="12">, CEO of</text>
+            <rect x="152" y="58" width="44" height="22" rx="7" fill="rgba(245,158,11,0.28)" stroke="#f59e0b" stroke-width="1.2"/>
+            <text x="174" y="74" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Google</text>
+            <text x="198" y="73" fill="#a8b3cf" font-size="12">, announced</text>
+            <rect x="282" y="58" width="88" height="22" rx="7" fill="rgba(139,92,246,0.28)" stroke="#8b5cf6" stroke-width="1.2"/>
+            <text x="326" y="74" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">$2.7 billion</text>
+            <text x="373" y="73" fill="#a8b3cf" font-size="12">in investment on</text>
+            <rect x="502" y="58" width="102" height="22" rx="7" fill="rgba(34,211,238,0.25)" stroke="#22d3ee" stroke-width="1.2"/>
+            <text x="553" y="74" text-anchor="middle" fill="#a5f3fc" font-size="12" font-weight="700">January 15, 2025</text>
+            <text x="608" y="73" fill="#a8b3cf" font-size="12">.</text>
+
+            <!-- Line 2 -->
+            <text x="34" y="110" fill="#a8b3cf" font-size="12">The investment targets</text>
+            <rect x="184" y="96" width="56" height="22" rx="7" fill="rgba(16,185,129,0.25)" stroke="#10b981" stroke-width="1.2"/>
+            <text x="212" y="112" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">data center</text>
+            <text x="244" y="110" fill="#a8b3cf" font-size="12">expansion in</text>
+            <rect x="324" y="96" width="48" height="22" rx="7" fill="rgba(34,211,238,0.25)" stroke="#22d3ee" stroke-width="1.2"/>
+            <text x="348" y="112" text-anchor="middle" fill="#a5f3fc" font-size="12" font-weight="700">Ohio</text>
+            <text x="374" y="110" fill="#a8b3cf" font-size="12">and</text>
+            <rect x="400" y="96" width="42" height="22" rx="7" fill="rgba(34,211,238,0.25)" stroke="#22d3ee" stroke-width="1.2"/>
+            <text x="421" y="112" text-anchor="middle" fill="#a5f3fc" font-size="12" font-weight="700">Texas</text>
+            <text x="444" y="110" fill="#a8b3cf" font-size="12">, boosting</text>
+            <rect x="514" y="96" width="78" height="22" rx="7" fill="rgba(139,92,246,0.28)" stroke="#8b5cf6" stroke-width="1.2"/>
+            <text x="553" y="112" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">5,000 new jobs</text>
+            <text x="594" y="110" fill="#a8b3cf" font-size="12">.</text>
+
+            <!-- Line 3 -->
+            <rect x="34" y="136" width="52" height="22" rx="7" fill="rgba(236,72,153,0.25)" stroke="#ec4899" stroke-width="1.2"/>
+            <text x="60" y="152" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="700">Pixel 9 Pro</text>
+            <text x="88" y="151" fill="#a8b3cf" font-size="12">devices will run new</text>
+            <rect x="264" y="136" width="72" height="22" rx="7" fill="rgba(245,158,11,0.28)" stroke="#f59e0b" stroke-width="1.2"/>
+            <text x="300" y="152" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Gemini Ultra</text>
+            <text x="340" y="151" fill="#a8b3cf" font-size="12">models.</text>
+
+            <!-- Legend -->
+            <text x="380" y="208" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="900">Entity Type Legend</text>
+            <rect x="18" y="218" width="16" height="16" rx="5" fill="#f59e0b" opacity="0.7"/>
+            <text x="40" y="231" fill="#a8b3cf" font-size="11">PERSON / ORGANIZATION</text>
+            <rect x="200" y="218" width="16" height="16" rx="5" fill="#22d3ee" opacity="0.7"/>
+            <text x="222" y="231" fill="#a8b3cf" font-size="11">LOCATION</text>
+            <rect x="330" y="218" width="16" height="16" rx="5" fill="#8b5cf6" opacity="0.7"/>
+            <text x="352" y="231" fill="#a8b3cf" font-size="11">QUANTITY</text>
+            <rect x="460" y="218" width="16" height="16" rx="5" fill="#10b981" opacity="0.7"/>
+            <text x="482" y="231" fill="#a8b3cf" font-size="11">COMMERCIAL_ITEM</text>
+            <rect x="622" y="218" width="16" height="16" rx="5" fill="#ec4899" opacity="0.7"/>
+            <text x="644" y="231" fill="#a8b3cf" font-size="11">COMMERCIAL_ITEM</text>
+
+            <!-- Confidence bars -->
+            <text x="380" y="260" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700">Sample Confidence Scores</text>
+            <text x="22" y="283" fill="#fde68a" font-size="11">Sundar Pichai [PERSON]</text>
+            <rect x="22" y="289" width="280" height="9" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="22" y="289" width="277" height="9" rx="4" fill="#f59e0b" opacity="0.7"/>
+            <text x="306" y="297" fill="#fde68a" font-size="11">0.99</text>
+            <text x="22" y="319" fill="#a5f3fc" font-size="11">Ohio [LOCATION]</text>
+            <rect x="22" y="325" width="280" height="9" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="22" y="325" width="266" height="9" rx="4" fill="#22d3ee" opacity="0.7"/>
+            <text x="306" y="333" fill="#a5f3fc" font-size="11">0.95</text>
+            <text x="420" y="283" fill="#c4b5fd" font-size="11">$2.7 billion [QUANTITY]</text>
+            <rect x="420" y="289" width="280" height="9" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="420" y="289" width="271" height="9" rx="4" fill="#8b5cf6" opacity="0.7"/>
+            <text x="704" y="297" fill="#c4b5fd" font-size="11">0.97</text>
+            <text x="420" y="319" fill="#86efac" font-size="11">data center [COMMERCIAL_ITEM]</text>
+            <rect x="420" y="325" width="280" height="9" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="420" y="325" width="246" height="9" rx="4" fill="#10b981" opacity="0.7"/>
+            <text x="704" y="333" fill="#86efac" font-size="11">0.88</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Each entity span includes Type, Text, Score, BeginOffset, and EndOffset. Multiple entity types can appear in a single sentence.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Calling detect_entities() and filtering results by entity type — a common pattern for extracting only the types you need (e.g. PERSON and ORGANIZATION for CRM enrichment).</p>
+        <div class="code"><span class="kw">import</span> boto3
+<span class="kw">from</span> collections <span class="kw">import</span> defaultdict
+
+comprehend = boto3.client(<span class="str">"comprehend"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+text = <span class="str">"""
+Sundar Pichai, CEO of Google, announced $2.7 billion in investment
+on January 15, 2025. The Pixel 9 Pro will ship to customers
+in Ohio, Texas, and California by March.
+"""</span>
+
+response = comprehend.<span class="fn">detect_entities</span>(
+    Text=text.strip(),
+    LanguageCode=<span class="str">"en"</span>
+)
+
+<span class="cm"># ── Print all entities ─────────────────────────────────────</span>
+<span class="kw">for</span> ent <span class="kw">in</span> response[<span class="str">"Entities"</span>]:
+    print(
+        <span class="fn">f</span><span class="str">"{ent['Type']:20} {ent['Score']:.2f}  {ent['Text']}"</span>
+    )
+<span class="cm"># PERSON               0.99  Sundar Pichai</span>
+<span class="cm"># ORGANIZATION         0.98  Google</span>
+<span class="cm"># QUANTITY             0.97  $2.7 billion</span>
+<span class="cm"># DATE                 0.96  January 15, 2025</span>
+<span class="cm"># COMMERCIAL_ITEM      0.92  Pixel 9 Pro</span>
+<span class="cm"># LOCATION             0.95  Ohio</span>
+<span class="cm"># LOCATION             0.94  Texas</span>
+<span class="cm"># LOCATION             0.91  California</span>
+<span class="cm"># DATE                 0.88  March</span>
+
+<span class="cm"># ── Filter by type ────────────────────────────────────────</span>
+by_type = defaultdict(<span class="fn">list</span>)
+<span class="kw">for</span> ent <span class="kw">in</span> response[<span class="str">"Entities"</span>]:
+    <span class="kw">if</span> ent[<span class="str">"Score"</span>] &gt; <span class="num">0.90</span>:
+        by_type[ent[<span class="str">"Type"</span>]].append(ent[<span class="str">"Text"</span>])
+
+print(dict(by_type))
+<span class="cm"># {'PERSON': ['Sundar Pichai'],</span>
+<span class="cm">#  'ORGANIZATION': ['Google'],</span>
+<span class="cm">#  'QUANTITY': ['$2.7 billion'],</span>
+<span class="cm">#  'DATE': ['January 15, 2025'],</span>
+<span class="cm">#  'COMMERCIAL_ITEM': ['Pixel 9 Pro'],</span>
+<span class="cm">#  'LOCATION': ['Ohio', 'Texas', 'California']}</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Custom Entity Recognizer</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">When built-in types aren't enough</div>
+          <p>Comprehend's built-in NER covers general entity types, but many domains have specialized terminology. A healthcare company may need to extract drug names, dosages, and ICD codes. A legal firm may need to extract contract clauses and case numbers. Comprehend Custom Entity Recognizer lets you train a model on your own labeled examples to recognize domain-specific entity types.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="Custom entity recognizer training workflow from labeled data to custom endpoint">
+            <defs>
+              <marker id="cusArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#10b981"/>
+              </marker>
+            </defs>
+            <rect x="18" y="38" width="136" height="140" rx="18" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="86" y="68" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="800">Training Data</text>
+            <text x="86" y="90" text-anchor="middle" fill="#64748b" font-size="10">labeled CSV or</text>
+            <text x="86" y="106" text-anchor="middle" fill="#64748b" font-size="10">annotated docs</text>
+            <text x="86" y="126" text-anchor="middle" fill="#64748b" font-size="10">Min: 200 annotated</text>
+            <text x="86" y="142" text-anchor="middle" fill="#64748b" font-size="10">examples per type</text>
+            <text x="86" y="162" text-anchor="middle" fill="#64748b" font-size="10">stored in S3</text>
+            <line x1="154" y1="108" x2="178" y2="108" stroke="#10b981" stroke-width="2" marker-end="url(#cusArrow)"/>
+
+            <rect x="180" y="38" width="140" height="140" rx="18" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="250" y="68" text-anchor="middle" fill="#86efac" font-size="12" font-weight="800">Train Recognizer</text>
+            <text x="250" y="90" text-anchor="middle" fill="#64748b" font-size="10">CreateEntityRecognizer</text>
+            <text x="250" y="108" text-anchor="middle" fill="#64748b" font-size="10">async training job</text>
+            <text x="250" y="126" text-anchor="middle" fill="#64748b" font-size="10">hours not minutes</text>
+            <text x="250" y="146" text-anchor="middle" fill="#64748b" font-size="10">F1 score in</text>
+            <text x="250" y="162" text-anchor="middle" fill="#64748b" font-size="10">training metrics</text>
+            <line x1="320" y1="108" x2="344" y2="108" stroke="#10b981" stroke-width="2" marker-end="url(#cusArrow)"/>
+
+            <rect x="346" y="38" width="136" height="140" rx="18" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="414" y="68" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="800">Deploy Endpoint</text>
+            <text x="414" y="90" text-anchor="middle" fill="#64748b" font-size="10">CreateEndpoint</text>
+            <text x="414" y="108" text-anchor="middle" fill="#64748b" font-size="10">provisioned IUs</text>
+            <text x="414" y="126" text-anchor="middle" fill="#64748b" font-size="10">(Inference Units)</text>
+            <text x="414" y="146" text-anchor="middle" fill="#64748b" font-size="10">real-time or</text>
+            <text x="414" y="162" text-anchor="middle" fill="#64748b" font-size="10">batch analysis</text>
+            <line x1="482" y1="108" x2="506" y2="108" stroke="#10b981" stroke-width="2" marker-end="url(#cusArrow)"/>
+
+            <rect x="508" y="38" width="230" height="140" rx="18" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="623" y="68" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">Custom NER Output</text>
+            <text x="623" y="90" text-anchor="middle" fill="#64748b" font-size="10">detect_entities() with</text>
+            <text x="623" y="108" text-anchor="middle" fill="#64748b" font-size="10">EndpointArn parameter</text>
+            <text x="623" y="128" text-anchor="middle" fill="#a8b3cf" font-size="10">Type: "DRUG_NAME"</text>
+            <text x="623" y="146" text-anchor="middle" fill="#a8b3cf" font-size="10">Type: "ICD_CODE"</text>
+            <text x="623" y="164" text-anchor="middle" fill="#a8b3cf" font-size="10">Type: "DOSAGE"</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Custom recognizers extend built-in NER with your own entity taxonomy. You own the training data and Comprehend trains and hosts the model.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Colored name badges for every reference</h3>
+        <p>Imagine a document editor that automatically places a colored name badge over every reference to a specific real-world thing. People get gold badges, companies get orange, cities get blue, amounts get purple. You can instantly filter to show only people, or only companies, or export all amounts. Custom entity recognizers let you define your own badge color for concepts specific to your industry.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Paragraph with entity badges floating above each span showing type and color coding">
+            <text x="380" y="28" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="900">Entity Badges Floating Above Text Spans</text>
+            <!-- Sentence -->
+            <text x="38" y="120" fill="#a8b3cf" font-size="14">"</text>
+            <rect x="48" y="103" width="56" height="22" rx="7" fill="rgba(245,158,11,0.25)" stroke="#f59e0b" stroke-width="1.2"/>
+            <text x="76" y="119" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Tim Cook</text>
+            <!-- Badge above -->
+            <rect x="50" y="60" width="52" height="20" rx="6" fill="#f59e0b" opacity="0.9"/>
+            <text x="76" y="74" text-anchor="middle" fill="#000" font-size="10" font-weight="900">PERSON</text>
+            <line x1="76" y1="80" x2="76" y2="103" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3,2"/>
+
+            <text x="107" y="120" fill="#a8b3cf" font-size="14">at</text>
+            <rect x="128" y="103" width="38" height="22" rx="7" fill="rgba(245,158,11,0.25)" stroke="#f59e0b" stroke-width="1.2"/>
+            <text x="147" y="119" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">Apple</text>
+            <rect x="128" y="60" width="38" height="20" rx="6" fill="#f59e0b" opacity="0.9"/>
+            <text x="147" y="74" text-anchor="middle" fill="#000" font-size="10" font-weight="900">ORG</text>
+            <line x1="147" y1="80" x2="147" y2="103" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3,2"/>
+
+            <text x="170" y="120" fill="#a8b3cf" font-size="14">unveiled</text>
+            <rect x="254" y="103" width="78" height="22" rx="7" fill="rgba(236,72,153,0.25)" stroke="#ec4899" stroke-width="1.2"/>
+            <text x="293" y="119" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="700">iPhone 16 Pro</text>
+            <rect x="262" y="60" width="62" height="20" rx="6" fill="#ec4899" opacity="0.9"/>
+            <text x="293" y="74" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">COM_ITEM</text>
+            <line x1="293" y1="80" x2="293" y2="103" stroke="#ec4899" stroke-width="1" stroke-dasharray="3,2"/>
+
+            <text x="336" y="120" fill="#a8b3cf" font-size="14">for</text>
+            <rect x="360" y="103" width="54" height="22" rx="7" fill="rgba(139,92,246,0.25)" stroke="#8b5cf6" stroke-width="1.2"/>
+            <text x="387" y="119" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">$1,199</text>
+            <rect x="360" y="60" width="54" height="20" rx="6" fill="#8b5cf6" opacity="0.9"/>
+            <text x="387" y="74" text-anchor="middle" fill="#fff" font-size="10" font-weight="900">QUANTITY</text>
+            <line x1="387" y1="80" x2="387" y2="103" stroke="#8b5cf6" stroke-width="1" stroke-dasharray="3,2"/>
+
+            <text x="418" y="120" fill="#a8b3cf" font-size="14">in</text>
+            <rect x="436" y="103" width="114" height="22" rx="7" fill="rgba(34,211,238,0.25)" stroke="#22d3ee" stroke-width="1.2"/>
+            <text x="493" y="119" text-anchor="middle" fill="#a5f3fc" font-size="12" font-weight="700">San Francisco</text>
+            <rect x="448" y="60" width="90" height="20" rx="6" fill="#22d3ee" opacity="0.9"/>
+            <text x="493" y="74" text-anchor="middle" fill="#000" font-size="10" font-weight="900">LOCATION</text>
+            <line x1="493" y1="80" x2="493" y2="103" stroke="#22d3ee" stroke-width="1" stroke-dasharray="3,2"/>
+
+            <text x="554" y="120" fill="#a8b3cf" font-size="14">on</text>
+            <rect x="572" y="103" width="98" height="22" rx="7" fill="rgba(16,185,129,0.25)" stroke="#10b981" stroke-width="1.2"/>
+            <text x="621" y="119" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">September 9th</text>
+            <rect x="576" y="60" width="90" height="20" rx="6" fill="#10b981" opacity="0.9"/>
+            <text x="621" y="74" text-anchor="middle" fill="#000" font-size="10" font-weight="900">DATE</text>
+            <line x1="621" y1="80" x2="621" y2="103" stroke="#10b981" stroke-width="1" stroke-dasharray="3,2"/>
+            <text x="672" y="120" fill="#a8b3cf" font-size="14">."</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Entities = typed, named real-world references. Nine built-in types. Custom recognizer for domain-specific types. Same output structure: Text + Type + Score + BeginOffset + EndOffset.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens — NER Pipeline Patterns</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Entity extraction integrates with CRM, compliance, and data enrichment pipelines across AWS. Extracted entities can feed structured databases or trigger downstream workflows.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Pattern</th>
+              <th>Services</th>
+              <th>Entity types used</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>CRM enrichment</td>
+              <td>Lambda + Comprehend + DynamoDB</td>
+              <td>PERSON, ORGANIZATION — link contacts to companies automatically</td>
+            </tr>
+            <tr>
+              <td>Compliance logging</td>
+              <td>Kinesis + Comprehend + S3 + Athena</td>
+              <td>PERSON, DATE, QUANTITY — audit trail for financial regulations</td>
+            </tr>
+            <tr>
+              <td>Knowledge graph</td>
+              <td>Comprehend + Neptune</td>
+              <td>All types — nodes (entities) + edges (co-occurrence)</td>
+            </tr>
+            <tr>
+              <td>News monitoring</td>
+              <td>EventBridge Pipes + Comprehend + SNS</td>
+              <td>ORGANIZATION — alert when your company is mentioned</td>
+            </tr>
+            <tr>
+              <td>Clinical data extraction</td>
+              <td>Comprehend Medical (specialized service)</td>
+              <td>Custom medical entities: MEDICATION, DOSAGE, CONDITION</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Use Cases</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">CRM &amp; Sales Intelligence</div>
+            <ul>
+              <li>Extract company and person names from inbound emails to auto-populate CRM records.</li>
+              <li>Identify mentioned competitors in sales call transcripts.</li>
+              <li>Pull contract values (QUANTITY) and dates from deal documents.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Compliance &amp; Risk</div>
+            <ul>
+              <li>Flag documents that mention specific organizations subject to sanctions.</li>
+              <li>Extract dates and parties from legal contracts for indexing.</li>
+              <li>Build audit trails linking people and amounts to events.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Entity type ambiguity</div>
+          <p>"Amazon" might appear as ORGANIZATION in a news article but as COMMERCIAL_ITEM in a product review ("my Amazon delivery"). Entity type depends on context. Review low-confidence results carefully and filter by score threshold for high-stakes use cases.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Custom recognizer requires labeled data</div>
+          <p>A custom entity recognizer needs at least 200 annotated examples per entity type (plain-text CSV annotation format or PDF annotations). Collecting and labeling that data is the real time investment. Plan for it before choosing the custom route.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Comprehend Medical is a separate service</div>
+          <p>For clinical NLP (medications, conditions, dosages, test results), use Amazon Comprehend Medical — a separate service purpose-built for healthcare text. Do not try to use custom entity recognizers to replicate what Comprehend Medical already does out of the box.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Exam tip</div>
+          <p>Know the nine entity types (PERSON, ORGANIZATION, LOCATION, DATE, QUANTITY, COMMERCIAL_ITEM, EVENT, TITLE, OTHER). Know that custom entity recognizers extend those for domain-specific vocabulary. Know that Comprehend Medical is separate from Amazon Comprehend.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Entity type drill</div>
+          <p>Match each bolded span to the Comprehend entity type it would receive.</p>
+          <ul>
+            <li>"<strong>Satya Nadella</strong> presented the earnings report."</li>
+            <li>"The summit was held in <strong>Geneva, Switzerland</strong>."</li>
+            <li>"<strong>Microsoft Azure</strong> grew revenue by <strong>$8.4 billion</strong>."</li>
+            <li>"The policy takes effect on <strong>April 1, 2026</strong>."</li>
+            <li>"They ordered <strong>50 units</strong> of the <strong>Surface Pro 10</strong>."</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Satya Nadella → PERSON</li>
+            <li>Geneva, Switzerland → LOCATION</li>
+            <li>Microsoft Azure → ORGANIZATION; $8.4 billion → QUANTITY</li>
+            <li>April 1, 2026 → DATE</li>
+            <li>50 units → QUANTITY; Surface Pro 10 → COMMERCIAL_ITEM</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What fields does each entity object from detect_entities() contain?</strong>
+              <p>Text (the exact span), Type (entity category), Score (confidence 0–1), BeginOffset, and EndOffset (character positions in the source string).</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>When would you use a custom entity recognizer instead of built-in NER?</strong>
+              <p>When your domain has specialized entity types not covered by the nine standard types — for example, drug names and dosages in healthcare, or part numbers and warranty codes in manufacturing.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is Amazon Comprehend Medical?</strong>
+              <p>A separate AWS service specialized for clinical and biomedical text NLP. It extracts medical entities such as medications, dosages, diagnoses, procedures, and test results — purpose-built for healthcare data.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>detect_entities() returns typed named entity spans: PERSON, ORG, LOCATION, DATE, QUANTITY, COMMERCIAL_ITEM, EVENT, TITLE, OTHER. Filter by type and threshold score. Custom recognizer for domain vocabulary (min 200 examples per type). Healthcare text: use Comprehend Medical.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="03-key-phrase-extraction.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Byte 3 · Key Phrase Extraction</div>
+        </div>
+      </a>
+      <a class="next" href="../lex/01-lex-overview.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Module 7 · Amazon Lex</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 6 / Byte 4 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Voice Selection in Polly — AWS AI Beginner Byte 2 · Module 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 2 · Module 5 · Speech AI: Polly + Transcribe</div>
+          <h1>Voice Selection <span class="gradient">in Polly</span></h1>
+          <p>Polly ships with over 60 voices across 30+ languages. You pick by language code, gender, and engine type. The <code>describe_voices()</code> API lets you enumerate every available voice so you can choose programmatically, not by guessing.</p>
+          <div class="formula">language + gender + style → describe_voices() → pick your voice</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the decision tree</a>
+            <a class="btn" href="#aws-lens">AWS Lens</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing three voice dimension axes: language, gender, engine">
+            <defs>
+              <marker id="va" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Language column -->
+            <rect x="18" y="30" width="100" height="220" rx="14" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="68" y="54" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Language</text>
+            <text x="68" y="82" text-anchor="middle" fill="#a8b3cf" font-size="10">en-US</text>
+            <text x="68" y="102" text-anchor="middle" fill="#a8b3cf" font-size="10">en-GB</text>
+            <text x="68" y="122" text-anchor="middle" fill="#a8b3cf" font-size="10">fr-FR</text>
+            <text x="68" y="142" text-anchor="middle" fill="#a8b3cf" font-size="10">de-DE</text>
+            <text x="68" y="162" text-anchor="middle" fill="#a8b3cf" font-size="10">ja-JP</text>
+            <text x="68" y="182" text-anchor="middle" fill="#a8b3cf" font-size="10">pt-BR</text>
+            <text x="68" y="202" text-anchor="middle" fill="#64748b" font-size="9">30+ more...</text>
+            <!-- Gender column -->
+            <rect x="140" y="30" width="100" height="100" rx="14" fill="rgba(236,72,153,0.1)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="190" y="54" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="900">Gender</text>
+            <text x="190" y="82" text-anchor="middle" fill="#a8b3cf" font-size="10">Female</text>
+            <text x="190" y="102" text-anchor="middle" fill="#a8b3cf" font-size="10">Male</text>
+            <!-- Engine column -->
+            <rect x="140" y="150" width="100" height="100" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="190" y="174" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">Engine</text>
+            <text x="190" y="198" text-anchor="middle" fill="#a8b3cf" font-size="10">Standard</text>
+            <text x="190" y="218" text-anchor="middle" fill="#a8b3cf" font-size="10">Neural</text>
+            <!-- Voice result -->
+            <rect x="262" y="100" width="104" height="80" rx="14" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="314" y="128" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">VoiceId</text>
+            <text x="314" y="148" text-anchor="middle" fill="#a8b3cf" font-size="10">e.g. "Joanna"</text>
+            <text x="314" y="164" text-anchor="middle" fill="#a8b3cf" font-size="10">"Matthew"</text>
+            <line x1="240" y1="80" x2="260" y2="130" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#va)"/>
+            <line x1="240" y1="200" x2="260" y2="155" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#va)"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why voice selection matters</div>
+          <p>Picking the wrong voice for your audience creates jarring UX. A US English voice mispronounces names in UK English. A standard voice sounds robotic in a premium consumer app. Understanding the catalog lets you match voice characteristics to your product tone and user locale.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Dimension</th><th>Standard Voices</th><th>Neural Voices</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Technology</td><td>Concatenative synthesis (spliced recordings)</td><td>Deep learning waveform generation</td></tr>
+            <tr><td>Naturalness</td><td>Functional but slightly robotic</td><td>Highly natural, human-like</td></tr>
+            <tr><td>Cost</td><td>$4 per 1M characters</td><td>$16 per 1M characters (4×)</td></tr>
+            <tr><td>Languages</td><td>All supported languages</td><td>Subset — check availability per region</td></tr>
+            <tr><td>Use case</td><td>High-volume, cost-sensitive</td><td>Consumer-facing, brand-critical</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Every Polly voice has a unique ID (like <code>Joanna</code> or <code>Brian</code>), a language code, a gender, and one or more supported engines. You query these properties with <code>describe_voices()</code> and filter to find the right fit for your application.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Guessing voice IDs</div>
+            <p>Hard-coding voice IDs without checking support leads to runtime errors when a voice is unavailable in a region or doesn't support the Neural engine.</p>
+            <div class="chips">
+              <span class="chip">fragile</span>
+              <span class="chip">runtime errors</span>
+              <span class="chip">wrong language</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">describe_voices() first</div>
+            <p>Query the API for voices filtered by language and engine. Build voice selection logic from the response, making your app portable across regions.</p>
+            <div class="chips">
+              <span class="chip">dynamic</span>
+              <span class="chip">region-aware</span>
+              <span class="chip">fail-safe</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The <strong>ListVoices / describe_voices</strong> API returns a list of voice objects. Each voice object contains: <code>Id</code>, <code>Name</code>, <code>LanguageCode</code>, <code>LanguageName</code>, <code>Gender</code>, and <code>SupportedEngines</code>.</p>
+        <table>
+          <thead>
+            <tr><th>Field</th><th>Example</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Id</code></td><td><code>Joanna</code></td><td>Use this as <code>VoiceId</code> in synthesize_speech</td></tr>
+            <tr><td><code>LanguageCode</code></td><td><code>en-US</code></td><td>BCP-47 language tag</td></tr>
+            <tr><td><code>Gender</code></td><td><code>Female</code></td><td>Male or Female</td></tr>
+            <tr><td><code>SupportedEngines</code></td><td><code>["standard", "neural"]</code></td><td>Some voices only support one engine</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="Voice selection decision tree from language code to gender to engine to final voice ID">
+            <defs>
+              <marker id="dArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <!-- Root: Language -->
+            <rect x="295" y="18" width="170" height="46" rx="14" fill="rgba(59,130,246,0.16)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="380" y="42" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">Language Code</text>
+            <text x="380" y="56" text-anchor="middle" fill="#64748b" font-size="10">e.g. en-US, fr-FR, de-DE</text>
+            <!-- Branch arrows -->
+            <line x1="310" y1="64" x2="200" y2="114" stroke="#8b5cf6" stroke-width="1.8" marker-end="url(#dArr)"/>
+            <line x1="450" y1="64" x2="560" y2="114" stroke="#8b5cf6" stroke-width="1.8" marker-end="url(#dArr)"/>
+            <!-- Female branch -->
+            <rect x="120" y="116" width="160" height="40" rx="12" fill="rgba(236,72,153,0.14)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="200" y="140" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="800">Female Voices</text>
+            <!-- Male branch -->
+            <rect x="480" y="116" width="160" height="40" rx="12" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="560" y="140" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="800">Male Voices</text>
+            <!-- Standard/Neural under Female -->
+            <line x1="170" y1="156" x2="120" y2="196" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#dArr)"/>
+            <line x1="230" y1="156" x2="280" y2="196" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#dArr)"/>
+            <rect x="48" y="198" width="140" height="38" rx="10" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="118" y="221" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">Standard Engine</text>
+            <rect x="210" y="198" width="140" height="38" rx="10" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="280" y="221" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">Neural Engine</text>
+            <!-- Standard/Neural under Male -->
+            <line x1="530" y1="156" x2="480" y2="196" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#dArr)"/>
+            <line x1="590" y1="156" x2="640" y2="196" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#dArr)"/>
+            <rect x="408" y="198" width="140" height="38" rx="10" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="478" y="221" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">Standard Engine</text>
+            <rect x="568" y="198" width="140" height="38" rx="10" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="638" y="221" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">Neural Engine</text>
+            <!-- Voice IDs -->
+            <line x1="118" y1="236" x2="118" y2="278" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#dArr)"/>
+            <rect x="48" y="280" width="140" height="38" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="118" y="302" text-anchor="middle" fill="#dbeafe" font-size="11" class="mono">Salli, Kendra, Kimberly</text>
+            <line x1="280" y1="236" x2="280" y2="278" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#dArr)"/>
+            <rect x="210" y="280" width="140" height="38" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="280" y="302" text-anchor="middle" fill="#dbeafe" font-size="11" class="mono">Joanna, Ruth</text>
+            <line x1="478" y1="236" x2="478" y2="278" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#dArr)"/>
+            <rect x="408" y="280" width="140" height="38" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="478" y="302" text-anchor="middle" fill="#dbeafe" font-size="11" class="mono">Joey, Justin</text>
+            <line x1="638" y1="236" x2="638" y2="278" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#dArr)"/>
+            <rect x="568" y="280" width="140" height="38" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="638" y="302" text-anchor="middle" fill="#dbeafe" font-size="11" class="mono">Matthew, Stephen</text>
+            <text x="380" y="348" text-anchor="middle" fill="#64748b" font-size="11">Use VoiceId in synthesize_speech()</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Start with language code, then filter by gender and engine to arrive at specific VoiceIds.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Use <code>describe_voices()</code> to list available voices, then filter by language and engine before synthesizing.</p>
+        <div class="code"><span class="kw">import</span> boto3
+
+polly = boto3.<span class="fn">client</span>(<span class="str">"polly"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+<span class="cm"># List all voices for a language</span>
+response = polly.<span class="fn">describe_voices</span>(LanguageCode=<span class="str">"en-US"</span>)
+
+<span class="cm"># Filter for female neural voices</span>
+neural_female = [
+    v <span class="kw">for</span> v <span class="kw">in</span> response[<span class="str">"Voices"</span>]
+    <span class="kw">if</span> v[<span class="str">"Gender"</span>] == <span class="str">"Female"</span>
+    <span class="kw">and</span> <span class="str">"neural"</span> <span class="kw">in</span> v[<span class="str">"SupportedEngines"</span>]
+]
+
+<span class="kw">for</span> voice <span class="kw">in</span> neural_female:
+    <span class="fn">print</span>(voice[<span class="str">"Id"</span>], voice[<span class="str">"LanguageName"</span>])
+<span class="cm"># e.g. Joanna  US English
+#      Ruth    US English</span>
+
+<span class="cm"># Use the chosen voice</span>
+chosen = neural_female[<span class="num">0</span>][<span class="str">"Id"</span>]   <span class="cm"># "Joanna"</span>
+speech = polly.<span class="fn">synthesize_speech</span>(
+    Text=<span class="str">"Voice selected dynamically!"</span>,
+    VoiceId=chosen,
+    Engine=<span class="str">"neural"</span>,
+    OutputFormat=<span class="str">"mp3"</span>
+)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Voice model architecture</div>
+          <p>Standard voices use Unit Selection synthesis — the voice is constructed by stitching together pre-recorded phoneme segments from a large audio database. Neural voices use a neural TTS model (similar to WaveNet or Tacotron) that generates a continuous waveform from learned parameters. Neural models generalize better to unseen text and produce smoother prosody transitions.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="Architecture comparison: standard concatenative versus neural waveform generation">
+            <rect x="20" y="30" width="330" height="158" rx="18" fill="rgba(245,158,11,0.07)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="185" y="56" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">Standard Voice (Concatenative)</text>
+            <rect x="42" y="74" width="120" height="36" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="102" y="96" text-anchor="middle" fill="#fde68a" font-size="10">Phoneme DB</text>
+            <rect x="188" y="74" width="140" height="36" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="258" y="96" text-anchor="middle" fill="#fde68a" font-size="10">Splice + Stitch segments</text>
+            <text x="185" y="148" text-anchor="middle" fill="#64748b" font-size="10">Cost-effective · Slightly robotic</text>
+
+            <rect x="410" y="30" width="330" height="158" rx="18" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-width="2"/>
+            <text x="575" y="56" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Neural Voice (Deep Learning)</text>
+            <rect x="430" y="74" width="120" height="36" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="490" y="96" text-anchor="middle" fill="#86efac" font-size="10">Neural TTS Model</text>
+            <rect x="576" y="74" width="140" height="36" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="646" y="96" text-anchor="middle" fill="#86efac" font-size="10">Generated waveform</text>
+            <text x="575" y="148" text-anchor="middle" fill="#64748b" font-size="10">4× cost · Highly natural</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>A casting directory for voice actors</h3>
+        <p>Think of <code>describe_voices()</code> as a casting agency directory. You filter by language (nationality), gender, and skill level (Neural = premium). The agency returns a shortlist. You pick the best fit for your production — your app — and book them via <code>synthesize_speech()</code>.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Always call <code>describe_voices()</code> to discover available voices dynamically. Never hard-code a voice ID without verifying it exists and supports the engine you need in the target region.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Voice availability can vary by AWS region. A voice available in <code>us-east-1</code> may not be available in <code>ap-southeast-1</code>. Always test voice selection in your target deployment region.</p>
+        <table>
+          <thead>
+            <tr><th>Sample Voice</th><th>Language</th><th>Gender</th><th>Engines</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Joanna</code></td><td>en-US</td><td>Female</td><td>standard, neural</td></tr>
+            <tr><td><code>Matthew</code></td><td>en-US</td><td>Male</td><td>standard, neural</td></tr>
+            <tr><td><code>Amy</code></td><td>en-GB</td><td>Female</td><td>standard, neural</td></tr>
+            <tr><td><code>Brian</code></td><td>en-GB</td><td>Male</td><td>standard, neural</td></tr>
+            <tr><td><code>Celine</code></td><td>fr-FR</td><td>Female</td><td>standard</td></tr>
+            <tr><td><code>Vicki</code></td><td>de-DE</td><td>Female</td><td>standard, neural</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Choose Neural when</div>
+            <ul>
+              <li>Consumer-facing app where voice quality impacts brand perception.</li>
+              <li>Voice plays for long durations (audiobooks, e-learning).</li>
+              <li>Prosody naturalness is more important than cost.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Choose Standard when</div>
+            <ul>
+              <li>High-volume, cost-sensitive use case (thousands of API calls/day).</li>
+              <li>Internal tooling where voice quality is secondary.</li>
+              <li>Neural is unavailable in target language or region.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Engine mismatch</div>
+          <p>Requesting <code>Engine="neural"</code> with a voice that only supports <code>standard</code> throws a <code>EngineNotSupportedException</code>. Always check <code>SupportedEngines</code> from <code>describe_voices()</code>.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Language code precision</div>
+          <p><code>en-US</code> and <code>en-GB</code> have different voice catalogs and pronunciation rules. Using an <code>en-US</code> voice for British English text produces incorrect accents and will mispronounce some words.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Region availability</div>
+          <p>Not all Polly voices or features are available in every AWS region. Always test your specific voice + engine combination in the region where your Lambda or application runs.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Exam tip</div>
+          <p>The API is called <code>describe_voices()</code> in the boto3 SDK (maps to the <code>ListVoices</code> underlying API action). Both names appear in documentation — know both.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Filtering drill</div>
+          <p>Write a Python function <code>find_voices(language_code, gender, engine)</code> that queries Polly and returns a list of matching VoiceIds.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <div class="code"><span class="kw">def</span> <span class="fn">find_voices</span>(language_code, gender, engine):
+    polly = boto3.<span class="fn">client</span>(<span class="str">"polly"</span>)
+    resp = polly.<span class="fn">describe_voices</span>(LanguageCode=language_code)
+    <span class="kw">return</span> [
+        v[<span class="str">"Id"</span>] <span class="kw">for</span> v <span class="kw">in</span> resp[<span class="str">"Voices"</span>]
+        <span class="kw">if</span> v[<span class="str">"Gender"</span>] == gender
+        <span class="kw">and</span> engine <span class="kw">in</span> v[<span class="str">"SupportedEngines"</span>]
+    ]</div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Which API call lists available Polly voices?</strong>
+              <p><code>describe_voices()</code> (boto3) / <code>ListVoices</code> (underlying API). Filter by <code>LanguageCode</code> to narrow results.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>How does a Standard voice differ from a Neural voice in Polly?</strong>
+              <p>Standard uses concatenative synthesis (spliced recordings) — cheaper, slightly robotic. Neural uses deep learning waveform generation — more natural, 4× more expensive.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What field in the describe_voices response tells you which engines a voice supports?</strong>
+              <p><code>SupportedEngines</code> — a list containing "standard" and/or "neural". Always check this before specifying an engine.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Use <code>describe_voices()</code> to enumerate voices by language + gender. Check <code>SupportedEngines</code> before using Neural. Neural = better quality, 4× cost. Standard = cost-efficient, all languages. Region availability varies.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="01-polly-text-to-speech.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Polly Text-to-Speech</div>
+        </div>
+      </a>
+      <a class="next" href="03-neural-voices-in-polly.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Neural Voices in Polly</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 5 / Byte 2 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

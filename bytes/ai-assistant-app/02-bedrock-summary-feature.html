@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Assistant App — Bedrock Summary Feature · AWS AI Beginner Byte 2 · Module 11</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Flow</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 2 · Module 11 · Mini Project: AI Assistant App</div>
+          <h1>Bedrock <span class="gradient">Summary Feature</span></h1>
+          <p>The first of three AI features: a Flask route that accepts raw text from the browser, constructs a summarization prompt, calls Amazon Bedrock with Claude, and returns the summary as JSON. This byte covers every line from HTTP request to parsed response.</p>
+          <div class="formula">POST /summarize → text → Bedrock Claude → summary → return JSON</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the flow</a>
+            <a class="btn" href="#code">Go to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero showing text input flowing into Bedrock and returning a summary">
+            <defs>
+              <linearGradient id="heroGrad2" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(34,211,238,0.22)"/>
+                <stop offset="100%" stop-color="rgba(34,211,238,0.05)"/>
+              </linearGradient>
+              <marker id="h2Arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Input box -->
+            <rect x="20" y="30" width="148" height="52" rx="14" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.16)"/>
+            <text x="94" y="54" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="700">User text</text>
+            <text x="94" y="70" text-anchor="middle" fill="#64748b" font-size="9">"The quick brown fox..."</text>
+
+            <line x1="168" y1="56" x2="214" y2="56" stroke="#22d3ee" stroke-width="2" marker-end="url(#h2Arrow)"/>
+            <text x="191" y="48" text-anchor="middle" fill="#22d3ee" font-size="8">POST</text>
+            <text x="191" y="73" text-anchor="middle" fill="#64748b" font-size="8">/summarize</text>
+
+            <!-- Flask -->
+            <rect x="214" y="30" width="148" height="52" rx="14" fill="url(#heroGrad2)" stroke="#22d3ee" stroke-width="1.8"/>
+            <text x="288" y="54" text-anchor="middle" fill="#67e8f9" font-size="11" font-weight="700">Flask Route</text>
+            <text x="288" y="70" text-anchor="middle" fill="#94a3b8" font-size="9">build prompt</text>
+
+            <line x1="288" y1="82" x2="288" y2="120" stroke="#22d3ee" stroke-width="2" marker-end="url(#h2Arrow)"/>
+            <text x="300" y="106" fill="#94a3b8" font-size="9">invoke_model</text>
+
+            <!-- Bedrock -->
+            <rect x="174" y="120" width="228" height="64" rx="16" fill="rgba(34,211,238,0.1)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="288" y="148" text-anchor="middle" fill="#67e8f9" font-size="13" font-weight="900">Amazon Bedrock</text>
+            <text x="288" y="166" text-anchor="middle" fill="#94a3b8" font-size="10">Claude · us-east-1</text>
+            <text x="288" y="178" text-anchor="middle" fill="#64748b" font-size="9">completion token stream</text>
+
+            <line x1="288" y1="184" x2="288" y2="222" stroke="#22d3ee" stroke-width="2" marker-end="url(#h2Arrow)"/>
+            <text x="300" y="208" fill="#86efac" font-size="9">summary text</text>
+
+            <!-- Output -->
+            <rect x="174" y="222" width="228" height="52" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.8"/>
+            <text x="288" y="248" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">JSON Response</text>
+            <text x="288" y="263" text-anchor="middle" fill="#64748b" font-size="9">&#123; "summary": "..." &#125;</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: The Pain -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">What goes wrong without good prompt design</div>
+          <p>If you send raw text to Claude without explicit instructions you will get varied outputs: sometimes a summary, sometimes an explanation, sometimes a list. Bedrock does not define "summarize" for you — you define it in the prompt. A poorly constrained prompt means unpredictable outputs in production.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Prompt style</th>
+              <th>Typical output</th>
+              <th>Suitable?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>No instruction — just paste text</td>
+              <td>Model may continue the text or ask a question</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td>"Summarize:" prefix only</td>
+              <td>Summary, but length and format vary widely</td>
+              <td>Inconsistent</td>
+            </tr>
+            <tr>
+              <td>Explicit instruction with length and format</td>
+              <td>Consistent short summary, predictable structure</td>
+              <td>Yes</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2: The Intuition -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Prompt as contract</div>
+          <p>Think of the system prompt as a contract between you and the model. You specify: what to do, how long the output should be, what format to use, and what to omit. Claude honors well-written contracts reliably. The Flask route is just the delivery mechanism for that contract.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Weak prompt</div>
+            <p>Summarize the following text: {text}</p>
+            <div class="chips">
+              <span class="chip">no length bound</span>
+              <span class="chip">no format</span>
+              <span class="chip">unpredictable</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Strong prompt</div>
+            <p>Summarize the following text in 2–3 sentences. Return only the summary, with no preamble. Text: {text}</p>
+            <div class="chips">
+              <span class="chip">bounded length</span>
+              <span class="chip">no preamble</span>
+              <span class="chip">deterministic</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: The Formal Definition -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Amazon Bedrock InvokeModel</strong> is a synchronous API call that takes a JSON body containing a prompt and inference parameters, sends it to a hosted foundation model, and returns the model's completion as a JSON response body. For Claude models the body follows the Anthropic Messages API format.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Value used in this app</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>modelId</code></td>
+              <td><code>anthropic.claude-3-haiku-20240307-v1:0</code></td>
+              <td>Fast, cheap, good at summarization. Change to Sonnet for quality.</td>
+            </tr>
+            <tr>
+              <td><code>max_tokens</code></td>
+              <td><code>512</code></td>
+              <td>Summaries are short; cap prevents unexpectedly long responses.</td>
+            </tr>
+            <tr>
+              <td><code>anthropic_version</code></td>
+              <td><code>bedrock-2023-05-31</code></td>
+              <td>Required header for Claude via Bedrock.</td>
+            </tr>
+            <tr>
+              <td>messages role</td>
+              <td><code>user</code></td>
+              <td>The prompt sits in a single user turn message.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4: The Visual (Flow) -->
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>Request Flow Diagram</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="Step-by-step request flow for the summarize feature from browser to Bedrock and back">
+            <defs>
+              <marker id="flowArrow2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="flowArrowBack" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#86efac"/>
+              </marker>
+            </defs>
+
+            <!-- Step labels along top -->
+            <text x="80" y="24" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700">1. Browser</text>
+            <text x="240" y="24" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700">2. Flask route</text>
+            <text x="400" y="24" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700">3. Build prompt</text>
+            <text x="560" y="24" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700">4. Bedrock API</text>
+            <text x="690" y="24" text-anchor="middle" fill="#64748b" font-size="10" font-weight="700">5. Parse &amp; return</text>
+
+            <!-- Forward path -->
+            <rect x="20" y="46" width="120" height="52" rx="14" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.16)"/>
+            <text x="80" y="70" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">POST /summarize</text>
+            <text x="80" y="86" text-anchor="middle" fill="#64748b" font-size="9">body: &#123;"text":"..."&#125;</text>
+
+            <line x1="140" y1="72" x2="179" y2="72" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow2)"/>
+
+            <rect x="180" y="46" width="120" height="52" rx="14" fill="rgba(34,211,238,0.08)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="240" y="70" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">@app.route</text>
+            <text x="240" y="86" text-anchor="middle" fill="#64748b" font-size="9">request.json["text"]</text>
+
+            <line x1="300" y1="72" x2="339" y2="72" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow2)"/>
+
+            <rect x="340" y="46" width="120" height="52" rx="14" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="400" y="67" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">Format messages</text>
+            <text x="400" y="82" text-anchor="middle" fill="#64748b" font-size="9">role: user</text>
+            <text x="400" y="93" text-anchor="middle" fill="#64748b" font-size="9">inject text into prompt</text>
+
+            <line x1="460" y1="72" x2="499" y2="72" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow2)"/>
+
+            <rect x="500" y="46" width="120" height="52" rx="14" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="560" y="67" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">invoke_model()</text>
+            <text x="560" y="82" text-anchor="middle" fill="#64748b" font-size="9">boto3 Bedrock</text>
+            <text x="560" y="93" text-anchor="middle" fill="#64748b" font-size="9">waits ~1-2s</text>
+
+            <line x1="620" y1="72" x2="649" y2="72" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow2)"/>
+
+            <rect x="650" y="46" width="100" height="52" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="700" y="70" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">json.dumps</text>
+            <text x="700" y="86" text-anchor="middle" fill="#64748b" font-size="9">summary: "..."</text>
+
+            <!-- Separator -->
+            <line x1="20" y1="130" x2="740" y2="130" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="4,4"/>
+            <text x="380" y="148" text-anchor="middle" fill="#64748b" font-size="10">Return path (response flows back left)</text>
+
+            <!-- Detailed breakdown of Bedrock request body -->
+            <rect x="20" y="170" width="340" height="160" rx="18" fill="rgba(34,211,238,0.05)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="190" y="196" text-anchor="middle" fill="#67e8f9" font-size="12" font-weight="900">Bedrock Request Body</text>
+            <text x="190" y="216" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">&#123;</text>
+            <text x="190" y="232" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">  "anthropic_version": "bedrock-2023-05-31",</text>
+            <text x="190" y="248" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">  "max_tokens": 512,</text>
+            <text x="190" y="264" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">  "messages": [&#123;</text>
+            <text x="190" y="280" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">    "role": "user",</text>
+            <text x="190" y="296" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">    "content": "Summarize in 2–3 sentences..."</text>
+            <text x="190" y="312" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">  &#125;]</text>
+            <text x="190" y="322" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">&#125;</text>
+
+            <!-- Bedrock Response Body -->
+            <rect x="400" y="170" width="340" height="160" rx="18" fill="rgba(16,185,129,0.05)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="570" y="196" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Bedrock Response Body</text>
+            <text x="570" y="216" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">&#123;</text>
+            <text x="570" y="232" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">  "content": [&#123;</text>
+            <text x="570" y="248" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">    "type": "text",</text>
+            <text x="570" y="264" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">    "text": "The article covers three..."</text>
+            <text x="570" y="280" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">  &#125;],</text>
+            <text x="570" y="296" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">  "stop_reason": "end_turn",</text>
+            <text x="570" y="312" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">  "usage": &#123;"input_tokens":…,"output_tokens":…&#125;</text>
+            <text x="570" y="322" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">&#125;</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">The response body is JSON. You navigate <code>body["content"][0]["text"]</code> to extract the summary string.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: The Code -->
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The complete <code>/summarize</code> route. Drop this into <code>app.py</code>. The function reads text from the POST body, builds the Claude prompt, calls Bedrock, parses the response, and returns JSON.</p>
+        <div class="code"><span class="kw">import</span> json
+<span class="kw">import</span> boto3
+<span class="kw">from</span> flask <span class="kw">import</span> Flask, request, jsonify
+
+app = Flask(__name__)
+bedrock = boto3.client(<span class="str">"bedrock-runtime"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+MODEL_ID = <span class="str">"anthropic.claude-3-haiku-20240307-v1:0"</span>
+
+<span class="ann">@app.route</span>(<span class="str">"/summarize"</span>, methods=[<span class="str">"POST"</span>])
+<span class="kw">def</span> <span class="fn">summarize</span>():
+    data = request.get_json(force=<span class="num">True</span>)
+    text = data.get(<span class="str">"text"</span>, <span class="str">""</span>).strip()
+
+    <span class="kw">if not</span> text:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: <span class="str">"No text provided"</span>}), <span class="num">400</span>
+
+    prompt = (
+        <span class="str">"Summarize the following text in 2 to 3 sentences. "</span>
+        <span class="str">"Return only the summary with no preamble or labels.\n\n"</span>
+        <span class="str">f"Text: {text}"</span>
+    )
+
+    body = json.dumps({
+        <span class="str">"anthropic_version"</span>: <span class="str">"bedrock-2023-05-31"</span>,
+        <span class="str">"max_tokens"</span>: <span class="num">512</span>,
+        <span class="str">"messages"</span>: [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}],
+    })
+
+    <span class="kw">try</span>:
+        response = bedrock.invoke_model(
+            modelId=MODEL_ID,
+            body=body,
+            contentType=<span class="str">"application/json"</span>,
+            accept=<span class="str">"application/json"</span>,
+        )
+        result = json.loads(response[<span class="str">"body"</span>].read())
+        summary = result[<span class="str">"content"</span>][<span class="num">0</span>][<span class="str">"text"</span>]
+        <span class="kw">return</span> jsonify({<span class="str">"summary"</span>: summary})
+    <span class="kw">except</span> Exception <span class="kw">as</span> e:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: str(e)}), <span class="num">500</span></div>
+      </div>
+    </section>
+
+    <!-- Section 6: Under the Hood -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Why invoke_model not invoke_model_with_response_stream?</div>
+          <p>Streaming returns tokens incrementally — great for chat UIs where you want real-time typewriter output. For a summarization use case in this mini-project, we wait for the full response and return it in one JSON payload. This is simpler to implement and test. Streaming is a natural next step if you upgrade the UI.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Bedrock API</th>
+              <th>When to use</th>
+              <th>Used here?</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>invoke_model</code></td>
+              <td>Wait for full response; simple integration</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td><code>invoke_model_with_response_stream</code></td>
+              <td>Token-by-token streaming; chat UIs; long outputs</td>
+              <td>No (extension exercise)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 7: Mental Model -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Bedrock as a managed GPU behind an HTTP call</h3>
+        <p>You are not spinning up a server, loading model weights, or managing a GPU. You are making an HTTP POST to an AWS endpoint that runs the model on managed infrastructure and returns the completion. Your code cares only about the request shape and the response schema.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Mental model of Bedrock as a black box API">
+            <rect x="20" y="40" width="160" height="100" rx="16" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="100" y="82" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="700">Your Flask app</text>
+            <text x="100" y="100" text-anchor="middle" fill="#64748b" font-size="9">json.dumps(body)</text>
+            <text x="100" y="116" text-anchor="middle" fill="#64748b" font-size="9">bedrock.invoke_model()</text>
+
+            <line x1="180" y1="90" x2="248" y2="90" stroke="#22d3ee" stroke-width="2"/>
+            <polygon points="248,86 258,90 248,94" fill="#22d3ee"/>
+            <text x="219" y="82" text-anchor="middle" fill="#22d3ee" font-size="9">HTTPS</text>
+
+            <rect x="258" y="40" width="220" height="100" rx="16" fill="rgba(34,211,238,0.1)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="368" y="78" text-anchor="middle" fill="#67e8f9" font-size="12" font-weight="900">Amazon Bedrock</text>
+            <text x="368" y="96" text-anchor="middle" fill="#94a3b8" font-size="9">Managed GPU fleet</text>
+            <text x="368" y="112" text-anchor="middle" fill="#64748b" font-size="9">Model weights loaded</text>
+            <text x="368" y="126" text-anchor="middle" fill="#64748b" font-size="9">Inference executed</text>
+
+            <line x1="478" y1="90" x2="546" y2="90" stroke="#86efac" stroke-width="2"/>
+            <polygon points="546,86 556,90 546,94" fill="#86efac"/>
+            <text x="512" y="82" text-anchor="middle" fill="#86efac" font-size="9">JSON</text>
+
+            <rect x="556" y="40" width="184" height="100" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="648" y="78" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Your response</text>
+            <text x="648" y="96" text-anchor="middle" fill="#64748b" font-size="9">result["content"][0]["text"]</text>
+            <text x="648" y="112" text-anchor="middle" fill="#64748b" font-size="9">return jsonify(summary)</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Bedrock abstracts all model infrastructure. Your only jobs: shape the request correctly, parse the response correctly, and handle errors gracefully.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: AWS Lens -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Bedrock sits inside the <strong>AI &amp; ML</strong> service family. It differs from SageMaker in that you do not provision endpoints — billing is per-token on a fully managed API.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Bedrock concept</th>
+              <th>What it means</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Foundation model</td>
+              <td>A pre-trained large model you access via API (Claude, Llama, Titan, etc.)</td>
+            </tr>
+            <tr>
+              <td>Model ID</td>
+              <td>A unique string identifying the model version; used in the <code>modelId</code> param</td>
+            </tr>
+            <tr>
+              <td>bedrock-runtime client</td>
+              <td>The boto3 client for invoking models (distinct from the bedrock client for management)</td>
+            </tr>
+            <tr>
+              <td>Input / output tokens</td>
+              <td>Units of billing; prompt tokens + completion tokens = total cost</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 9: Decision Notes -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Notes</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Why Claude 3 Haiku</div>
+            <ul>
+              <li>Fastest Claude model on Bedrock</li>
+              <li>Cheapest per token — good for learning</li>
+              <li>Excellent at short summarization tasks</li>
+              <li>Change the model ID string to upgrade at any time</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">When to upgrade to Sonnet / Opus</div>
+            <ul>
+              <li>Summaries require more nuance or domain knowledge</li>
+              <li>Multi-document or very long text inputs</li>
+              <li>You need the model to follow complex formatting rules</li>
+              <li>Quality matters more than latency or cost</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10: Pitfalls -->
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Reading the body stream twice</div>
+          <p>The <code>response["body"]</code> is a streaming object. Once you call <code>.read()</code> it is exhausted. Always do <code>result = json.loads(response["body"].read())</code> in a single call — never try to read it again.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Wrong client: bedrock vs bedrock-runtime</div>
+          <p>boto3 has two Bedrock clients. <code>boto3.client("bedrock")</code> is for management operations (list models, etc.). <code>boto3.client("bedrock-runtime")</code> is for model invocation. Using the wrong one gives a confusing AttributeError.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Missing anthropic_version field</div>
+          <p>Claude models on Bedrock require the <code>"anthropic_version": "bedrock-2023-05-31"</code> field in the request body. Omitting it causes a validation error even if everything else is correct.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Error handling tip</div>
+          <p>Wrap the Bedrock call in a try/except. At minimum catch <code>botocore.exceptions.ClientError</code> and return a 500 with the error message. This prevents the Flask debug page from leaking stack traces to the browser.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11: Practice -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Summarize route drill</div>
+          <ul>
+            <li>Add the <code>/summarize</code> route to <code>app.py</code> and run the Flask server.</li>
+            <li>Test with curl: <code>curl -X POST http://localhost:5000/summarize -H "Content-Type: application/json" -d '&#123;"text":"AWS is a cloud platform..."&#125;'</code></li>
+            <li>Confirm you see a JSON response with a <code>"summary"</code> key.</li>
+            <li>Try sending an empty text body — confirm you get a 400 error, not a crash.</li>
+            <li>Change <code>max_tokens</code> to 128 and observe shorter summaries.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Expected curl output</summary>
+          <div class="code">&#123;<span class="str">"summary"</span>: <span class="str">"AWS is a comprehensive cloud platform offering computing, storage, and AI services. It enables developers to build scalable applications without managing hardware."</span>&#125;</div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 12: Quiz -->
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Which boto3 client do you use to invoke a Bedrock model?</strong>
+              <p><code>boto3.client("bedrock-runtime")</code> — not <code>"bedrock"</code>, which is the management client.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Where is the generated text in the Bedrock response?</strong>
+              <p>In <code>result["content"][0]["text"]</code> after parsing <code>response["body"].read()</code> as JSON.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What mandatory field must all Claude requests on Bedrock include?</strong>
+              <p><code>"anthropic_version": "bedrock-2023-05-31"</code> — this is a Claude-specific requirement for Bedrock invocations.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Use <code>bedrock-runtime</code> client. Build an explicit prompt. Pass the messages array. Parse <code>content[0]["text"]</code>. Wrap in try/except. That's the entire pattern for any Bedrock text feature.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="01-architecture-overview.html">
+        <span style="font-size:20px;">←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Architecture Overview</div>
+        </div>
+      </a>
+      <a class="next" href="03-polly-voice-feature.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Polly Voice Feature</div>
+        </div>
+        <span style="font-size:20px;">→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 11 / Byte 2 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

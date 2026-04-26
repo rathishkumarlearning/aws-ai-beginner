@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PDF Text Extraction — AWS AI Beginner Byte 2 · Module 7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 2 · Module 7 · Document AI: Textract</div>
+          <h1>PDF Text <span class="gradient">Extraction</span></h1>
+          <p>Multi-page PDFs require Textract's async job pattern. You submit a job, wait for it to complete, then paginate through blocks page by page. Each block carries a PAGE number, a block type (PAGE, LINE, WORD), and a confidence score — everything you need to reconstruct the full document text.</p>
+          <div class="formula">PDF → StartDocumentTextDetection() → paginated blocks of text</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the job lifecycle</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero: async job lifecycle from submit to paginated blocks">
+            <defs>
+              <linearGradient id="heroGr" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.28)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.06)"/>
+              </linearGradient>
+              <marker id="heroA2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Job stages vertical -->
+            <rect x="130" y="22" width="120" height="40" rx="12" fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="190" y="47" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="900">Start Job</text>
+            <line x1="190" y1="62" x2="190" y2="90" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroA2)"/>
+
+            <rect x="130" y="92" width="120" height="40" rx="12" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="190" y="117" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Processing</text>
+            <line x1="190" y1="132" x2="190" y2="160" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroA2)"/>
+
+            <rect x="130" y="162" width="120" height="40" rx="12" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="2"/>
+            <text x="190" y="187" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">SUCCEEDED</text>
+            <line x1="190" y1="202" x2="190" y2="230" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroA2)"/>
+
+            <rect x="80" y="232" width="220" height="52" rx="12" fill="url(#heroGr)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="190" y="255" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Get + Paginate Blocks</text>
+            <text x="190" y="273" text-anchor="middle" fill="#a78bfa" font-size="10">NextToken until exhausted</text>
+
+            <!-- Job ID label -->
+            <text x="280" y="76" fill="#64748b" font-size="10">JobId →</text>
+            <text x="280" y="88" fill="#64748b" font-size="10">stored</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why multi-page PDFs need a different approach</div>
+          <p>Textract sync APIs cap at one page. A legal contract, a multi-page form, or a scanned book chapter cannot be processed in a single synchronous call. The async job pattern solves this, but it introduces complexity: you must track job IDs, poll for completion, handle errors, and paginate through large result sets that may span hundreds of API pages.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Challenge</th><th>Cause</th><th>Solution</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Sync API only returns page 1</td><td>10 MB / 1 page limit</td><td>Use <code>StartDocumentTextDetection</code></td></tr>
+            <tr><td>Job takes seconds to minutes</td><td>Backend ML processing</td><td>Poll with backoff or subscribe to SNS</td></tr>
+            <tr><td>Result too large for one response</td><td>Thousands of blocks</td><td>Paginate with <code>NextToken</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>The async pattern is a <strong>submit → poll → paginate</strong> loop. You fire a start call that returns a <code>JobId</code> immediately. A Textract backend worker processes the document asynchronously. You then either poll <code>GetDocumentTextDetection</code> for a <code>SUCCEEDED</code> status, or receive an SNS notification, before fetching all result pages.</p>
+        </div>
+        <div class="chips">
+          <span class="chip">JobId</span>
+          <span class="chip">JobStatus: IN_PROGRESS</span>
+          <span class="chip">JobStatus: SUCCEEDED</span>
+          <span class="chip">NextToken pagination</span>
+          <span class="chip">SNS notification</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3 Block Types -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>Block Types for Text Detection</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Text detection returns three block types that form a strict hierarchy. The <code>Page</code> property on each block tells you which page of the original document it came from — critical for multi-page reconstruction.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Block type hierarchy for text detection: PAGE, LINE, WORD with example values">
+            <defs>
+              <marker id="blkArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <!-- PAGE block -->
+            <rect x="30" y="60" width="160" height="80" rx="16" fill="rgba(34,211,238,0.13)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="110" y="90" text-anchor="middle" fill="#a5f3fc" font-size="13" font-weight="900">PAGE</text>
+            <text x="110" y="110" text-anchor="middle" fill="#67e8f9" font-size="11">Page=1</text>
+            <text x="110" y="128" text-anchor="middle" fill="#64748b" font-size="10">geometry: full page</text>
+            <!-- arrow -->
+            <line x1="190" y1="100" x2="240" y2="100" stroke="#8b5cf6" stroke-width="2" marker-end="url(#blkArr)"/>
+            <!-- LINE block -->
+            <rect x="242" y="60" width="200" height="80" rx="16" fill="rgba(139,92,246,0.13)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="342" y="90" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">LINE</text>
+            <text x="342" y="110" text-anchor="middle" fill="#a78bfa" font-size="11">"Total Due: $1,240.00"</text>
+            <text x="342" y="128" text-anchor="middle" fill="#64748b" font-size="10">Confidence: 98.7</text>
+            <!-- arrow -->
+            <line x1="442" y1="100" x2="492" y2="100" stroke="#8b5cf6" stroke-width="2" marker-end="url(#blkArr)"/>
+            <!-- WORD block -->
+            <rect x="494" y="60" width="236" height="80" rx="16" fill="rgba(16,185,129,0.13)" stroke="#10b981" stroke-width="2"/>
+            <text x="612" y="90" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">WORD</text>
+            <text x="612" y="110" text-anchor="middle" fill="#6ee7b7" font-size="11">"Total" | "Due:" | "$1,240.00"</text>
+            <text x="612" y="128" text-anchor="middle" fill="#64748b" font-size="10">Confidence per token</text>
+          </svg>
+        </div>
+        <table>
+          <thead>
+            <tr><th>BlockType</th><th>Content</th><th>Has Page?</th><th>Has Geometry?</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>PAGE</code></td><td>Represents one full document page</td><td>Yes</td><td>Yes (full page)</td></tr>
+            <tr><td><code>LINE</code></td><td>A line of text as detected on the page</td><td>Yes</td><td>Yes (bounding box)</td></tr>
+            <tr><td><code>WORD</code></td><td>A single word token within a line</td><td>Yes</td><td>Yes (bounding box)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4 Visual -->
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual — Async Job Lifecycle</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img" aria-label="Full async job lifecycle: S3 upload, start job, backend processing, SNS or poll, get pages">
+            <defs>
+              <marker id="lcArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="lcArrP" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <!-- Step 1 -->
+            <rect x="20" y="100" width="120" height="60" rx="14" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="80" y="127" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="900">S3 Bucket</text>
+            <text x="80" y="145" text-anchor="middle" fill="#67e8f9" font-size="10">document.pdf</text>
+            <line x1="140" y1="130" x2="178" y2="130" stroke="#22d3ee" stroke-width="2" marker-end="url(#lcArr)"/>
+
+            <!-- Step 2 -->
+            <rect x="180" y="100" width="130" height="60" rx="14" fill="rgba(248,152,32,0.12)" stroke="#f89820" stroke-width="2"/>
+            <text x="245" y="124" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="900">Start Job</text>
+            <text x="245" y="140" text-anchor="middle" fill="#fed7aa" font-size="10">StartDocument</text>
+            <text x="245" y="154" text-anchor="middle" fill="#fed7aa" font-size="10">TextDetection()</text>
+            <line x1="310" y1="130" x2="348" y2="130" stroke="#22d3ee" stroke-width="2" marker-end="url(#lcArr)"/>
+
+            <!-- Step 3 -->
+            <rect x="350" y="100" width="120" height="60" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="410" y="127" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Processing</text>
+            <text x="410" y="145" text-anchor="middle" fill="#fcd34d" font-size="10">IN_PROGRESS</text>
+
+            <!-- Poll path -->
+            <line x1="410" y1="160" x2="410" y2="200" stroke="#8b5cf6" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#lcArrP)"/>
+            <rect x="360" y="202" width="100" height="36" rx="10" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="410" y="225" text-anchor="middle" fill="#c4b5fd" font-size="10">Poll status</text>
+
+            <!-- SNS path -->
+            <line x1="470" y1="130" x2="508" y2="130" stroke="#22d3ee" stroke-width="2" marker-end="url(#lcArr)"/>
+            <rect x="510" y="100" width="110" height="60" rx="14" fill="rgba(236,72,153,0.12)" stroke="#ec4899" stroke-width="2"/>
+            <text x="565" y="127" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="900">SNS Notify</text>
+            <text x="565" y="143" text-anchor="middle" fill="#f472b6" font-size="10">SUCCEEDED</text>
+            <text x="565" y="157" text-anchor="middle" fill="#f472b6" font-size="10">or FAILED</text>
+            <line x1="620" y1="130" x2="658" y2="130" stroke="#22d3ee" stroke-width="2" marker-end="url(#lcArr)"/>
+
+            <!-- Step 5 Fetch -->
+            <rect x="660" y="100" width="80" height="60" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="2"/>
+            <text x="700" y="124" text-anchor="middle" fill="#86efac" font-size="10" font-weight="900">GetDetection</text>
+            <text x="700" y="140" text-anchor="middle" fill="#6ee7b7" font-size="10">page 1</text>
+            <text x="700" y="156" text-anchor="middle" fill="#6ee7b7" font-size="10">NextToken →</text>
+
+            <!-- Labels -->
+            <text x="80" y="84" text-anchor="middle" fill="#64748b" font-size="10">Step 1</text>
+            <text x="245" y="84" text-anchor="middle" fill="#64748b" font-size="10">Step 2</text>
+            <text x="410" y="84" text-anchor="middle" fill="#64748b" font-size="10">Step 3</text>
+            <text x="565" y="84" text-anchor="middle" fill="#64748b" font-size="10">Step 4</text>
+            <text x="700" y="84" text-anchor="middle" fill="#64748b" font-size="10">Step 5</text>
+
+            <!-- Pagination loop -->
+            <text x="380" y="272" text-anchor="middle" fill="#64748b" font-size="11">Repeat GetDocumentTextDetection with NextToken until no more pages</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">The async lifecycle: upload to S3, start the job, wait for SUCCEEDED status (via poll or SNS), then paginate all result blocks.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5 Confidence Scores -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Confidence Scores</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Every LINE and WORD block carries a <code>Confidence</code> float between 0 and 100. High-quality scans typically produce scores above 99. Poor scan quality, faint ink, or unusual fonts push scores lower. Use confidence thresholds to route uncertain content to a review queue.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Confidence score ranges and recommended actions">
+            <rect x="30" y="40" width="180" height="80" rx="16" fill="rgba(16,185,129,0.13)" stroke="#10b981" stroke-width="2"/>
+            <text x="120" y="70" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">90 – 100</text>
+            <text x="120" y="90" text-anchor="middle" fill="#6ee7b7" font-size="11">High confidence</text>
+            <text x="120" y="108" text-anchor="middle" fill="#64748b" font-size="10">Use directly</text>
+
+            <rect x="238" y="40" width="180" height="80" rx="16" fill="rgba(245,158,11,0.13)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="328" y="70" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">70 – 89</text>
+            <text x="328" y="90" text-anchor="middle" fill="#fcd34d" font-size="11">Medium confidence</text>
+            <text x="328" y="108" text-anchor="middle" fill="#64748b" font-size="10">Flag for review</text>
+
+            <rect x="446" y="40" width="180" height="80" rx="16" fill="rgba(244,63,94,0.13)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="536" y="70" text-anchor="middle" fill="#fecdd3" font-size="13" font-weight="900">0 – 69</text>
+            <text x="536" y="90" text-anchor="middle" fill="#fca5a5" font-size="11">Low confidence</text>
+            <text x="536" y="108" text-anchor="middle" fill="#64748b" font-size="10">Route to A2I human review</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Never trust Textract output blindly. Always check <code>Confidence</code> on each block and define a threshold appropriate to your use case before passing extracted text to downstream systems.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6 Code -->
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>The Code — Async Pattern</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The full pattern: start the job, poll until <code>SUCCEEDED</code>, then paginate through result pages collecting LINE blocks per document page.</p>
+        <div class="code"><span class="kw">import</span> boto3, time
+
+textract = boto3.client(<span class="str">"textract"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+<span class="cm"># Step 1 — Start the async job</span>
+start_resp = textract.<span class="fn">start_document_text_detection</span>(
+    DocumentLocation={
+        <span class="str">"S3Object"</span>: {
+            <span class="str">"Bucket"</span>: <span class="str">"my-docs-bucket"</span>,
+            <span class="str">"Name"</span>: <span class="str">"contract-50-pages.pdf"</span>
+        }
+    }
+)
+job_id = start_resp[<span class="str">"JobId"</span>]
+print(<span class="fn">f</span><span class="str">"Started job: {job_id}"</span>)
+
+<span class="cm"># Step 2 — Poll until SUCCEEDED or FAILED</span>
+<span class="kw">while</span> <span class="num">True</span>:
+    status_resp = textract.<span class="fn">get_document_text_detection</span>(JobId=job_id)
+    status = status_resp[<span class="str">"JobStatus"</span>]
+    print(<span class="fn">f</span><span class="str">"Status: {status}"</span>)
+    <span class="kw">if</span> status <span class="kw">in</span> (<span class="str">"SUCCEEDED"</span>, <span class="str">"FAILED"</span>):
+        <span class="kw">break</span>
+    time.<span class="fn">sleep</span>(<span class="num">5</span>)
+
+<span class="kw">if</span> status == <span class="str">"FAILED"</span>:
+    <span class="kw">raise</span> <span class="type">RuntimeError</span>(<span class="str">"Textract job failed"</span>)
+
+<span class="cm"># Step 3 — Paginate through all result blocks</span>
+all_blocks = []
+next_token = <span class="num">None</span>
+
+<span class="kw">while</span> <span class="num">True</span>:
+    kwargs = {<span class="str">"JobId"</span>: job_id}
+    <span class="kw">if</span> next_token:
+        kwargs[<span class="str">"NextToken"</span>] = next_token
+
+    page_resp = textract.<span class="fn">get_document_text_detection</span>(**kwargs)
+    all_blocks.<span class="fn">extend</span>(page_resp[<span class="str">"Blocks"</span>])
+    next_token = page_resp.<span class="fn">get</span>(<span class="str">"NextToken"</span>)
+
+    <span class="kw">if not</span> next_token:
+        <span class="kw">break</span>
+
+<span class="cm"># Step 4 — Extract lines grouped by document page</span>
+<span class="kw">from</span> collections <span class="kw">import</span> defaultdict
+
+pages = defaultdict(<span class="fn">list</span>)
+<span class="kw">for</span> block <span class="kw">in</span> all_blocks:
+    <span class="kw">if</span> block[<span class="str">"BlockType"</span>] == <span class="str">"LINE"</span>:
+        page_num = block[<span class="str">"Page"</span>]
+        pages[page_num].<span class="fn">append</span>({
+            <span class="str">"text"</span>: block[<span class="str">"Text"</span>],
+            <span class="str">"confidence"</span>: block[<span class="str">"Confidence"</span>]
+        })
+
+<span class="kw">for</span> page_num, lines <span class="kw">in</span> <span class="fn">sorted</span>(pages.<span class="fn">items</span>()):
+    print(<span class="fn">f</span><span class="str">"\\n=== Page {page_num} ==="</span>)
+    <span class="kw">for</span> line <span class="kw">in</span> lines:
+        print(<span class="fn">f</span><span class="str">"{line['confidence']:.1f}%  {line['text']}"</span>)</div>
+      </div>
+    </section>
+
+    <!-- Section 7 Multi-page handling -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Handling Multi-page Documents</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="Multi-page document block grouping by Page property">
+            <defs>
+              <marker id="mpArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- All blocks pool -->
+            <rect x="20" y="60" width="140" height="100" rx="16" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="90" y="90" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">All Blocks</text>
+            <text x="90" y="110" text-anchor="middle" fill="#a78bfa" font-size="10">LINE (Page=1)</text>
+            <text x="90" y="126" text-anchor="middle" fill="#a78bfa" font-size="10">LINE (Page=2)</text>
+            <text x="90" y="142" text-anchor="middle" fill="#a78bfa" font-size="10">LINE (Page=3) …</text>
+            <!-- Arrow -->
+            <line x1="160" y1="110" x2="210" y2="110" stroke="#22d3ee" stroke-width="2" marker-end="url(#mpArr)"/>
+            <text x="185" y="102" text-anchor="middle" fill="#64748b" font-size="10">group by</text>
+            <text x="185" y="118" text-anchor="middle" fill="#64748b" font-size="10">block.Page</text>
+            <!-- Page groups -->
+            <rect x="212" y="30" width="150" height="70" rx="14" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="287" y="56" text-anchor="middle" fill="#a5f3fc" font-size="12" font-weight="900">Page 1</text>
+            <text x="287" y="76" text-anchor="middle" fill="#67e8f9" font-size="10">N lines of text</text>
+            <text x="287" y="90" text-anchor="middle" fill="#64748b" font-size="10">doc_page=1</text>
+
+            <rect x="212" y="115" width="150" height="70" rx="14" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="287" y="141" text-anchor="middle" fill="#a5f3fc" font-size="12" font-weight="900">Page 2</text>
+            <text x="287" y="161" text-anchor="middle" fill="#67e8f9" font-size="10">N lines of text</text>
+            <text x="287" y="175" text-anchor="middle" fill="#64748b" font-size="10">doc_page=2</text>
+
+            <!-- Arrow to output -->
+            <line x1="362" y1="65" x2="412" y2="100" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#mpArr)"/>
+            <line x1="362" y1="150" x2="412" y2="130" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#mpArr)"/>
+
+            <rect x="414" y="78" width="180" height="64" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="2"/>
+            <text x="504" y="104" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Ordered Full Text</text>
+            <text x="504" y="122" text-anchor="middle" fill="#6ee7b7" font-size="11">page 1 → page 2 → …</text>
+
+            <!-- SNS alt -->
+            <rect x="610" y="50" width="130" height="120" rx="14" fill="rgba(236,72,153,0.10)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="675" y="76" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="900">SNS Alternative</text>
+            <text x="675" y="96" text-anchor="middle" fill="#f472b6" font-size="10">NotificationChannel</text>
+            <text x="675" y="112" text-anchor="middle" fill="#f472b6" font-size="10">in StartDetection</text>
+            <text x="675" y="130" text-anchor="middle" fill="#64748b" font-size="10">Lambda triggered</text>
+            <text x="675" y="146" text-anchor="middle" fill="#64748b" font-size="10">on SUCCEEDED</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Use <code>block["Page"]</code> to group blocks by their source page and reconstruct document structure.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8 AWS Lens -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Async Textract jobs integrate naturally with event-driven AWS architectures. The recommended production pattern avoids polling loops entirely by using SNS + Lambda to react to job completion.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Event-driven async Textract with S3, Lambda, SNS, DynamoDB">
+            <defs>
+              <marker id="awsArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="10" y="55" width="100" height="50" rx="12" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="60" y="85" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="900">S3 Upload</text>
+            <line x1="110" y1="80" x2="148" y2="80" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#awsArr)"/>
+
+            <rect x="150" y="55" width="100" height="50" rx="12" fill="rgba(248,152,32,0.12)" stroke="#f89820" stroke-width="1.5"/>
+            <text x="200" y="82" text-anchor="middle" fill="#fdba74" font-size="10" font-weight="900">Lambda</text>
+            <text x="200" y="96" text-anchor="middle" fill="#fed7aa" font-size="10">StartDetection</text>
+            <line x1="250" y1="80" x2="288" y2="80" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#awsArr)"/>
+
+            <rect x="290" y="55" width="100" height="50" rx="12" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="340" y="82" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Textract</text>
+            <text x="340" y="96" text-anchor="middle" fill="#fcd34d" font-size="10">processing</text>
+            <line x1="390" y1="80" x2="428" y2="80" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#awsArr)"/>
+
+            <rect x="430" y="55" width="100" height="50" rx="12" fill="rgba(236,72,153,0.12)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="480" y="82" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="900">SNS Topic</text>
+            <text x="480" y="96" text-anchor="middle" fill="#f472b6" font-size="10">SUCCEEDED</text>
+            <line x1="530" y1="80" x2="568" y2="80" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#awsArr)"/>
+
+            <rect x="570" y="55" width="100" height="50" rx="12" fill="rgba(248,152,32,0.12)" stroke="#f89820" stroke-width="1.5"/>
+            <text x="620" y="82" text-anchor="middle" fill="#fdba74" font-size="10" font-weight="900">Lambda</text>
+            <text x="620" y="96" text-anchor="middle" fill="#fed7aa" font-size="10">GetDetection</text>
+            <line x1="670" y1="80" x2="708" y2="80" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#awsArr)"/>
+
+            <rect x="710" y="55" width="40" height="50" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="730" y="82" text-anchor="middle" fill="#86efac" font-size="10" font-weight="900">DB</text>
+            <text x="730" y="96" text-anchor="middle" fill="#6ee7b7" font-size="10">Store</text>
+          </svg>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Component</th><th>Role</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>S3 Event Notification</td><td>Triggers the first Lambda on new document upload</td></tr>
+            <tr><td>Lambda (Starter)</td><td>Calls <code>StartDocumentTextDetection</code>, stores <code>JobId</code></td></tr>
+            <tr><td>SNS Topic</td><td>Receives Textract job completion event</td></tr>
+            <tr><td>Lambda (Processor)</td><td>Calls <code>GetDocumentTextDetection</code>, paginates, stores results</td></tr>
+            <tr><td>DynamoDB / S3</td><td>Stores extracted text keyed by document ID</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 9 Mental Model -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Async job as a ticket system</h3>
+        <p>Think of the async pattern like submitting a print job at a print shop. You hand over your files and get a ticket number (<code>JobId</code>). You come back later (or they call you via SNS) when the job is ready. You then collect the output one shelf at a time (<code>NextToken</code> pagination). The job, the result storage, and the pickup are all separate steps.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>JobId is your receipt. JobStatus SUCCEEDED is the green light. NextToken is the page-turner. Never assume all blocks come back in a single response call.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10 Pitfalls -->
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Polling without backoff</div>
+          <p>Tight polling loops (sleep 1 second) will exhaust Textract's rate limits on your account. Use exponential backoff starting at 5 seconds, or better yet, use SNS notifications to avoid polling entirely.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Missing NextToken</div>
+          <p>A single <code>GetDocumentTextDetection</code> call returns up to 1,000 blocks. A 100-page document can produce tens of thousands of blocks. If you do not loop on <code>NextToken</code>, you silently lose most of the document.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Not storing the JobId</div>
+          <p>If your Lambda times out or crashes between starting and fetching the job, you lose the <code>JobId</code>. Always persist the <code>JobId</code> to DynamoDB immediately after the start call so you can resume retrieval.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior-engineer note</div>
+          <p>For high-volume pipelines, use S3 output configuration in <code>StartDocumentTextDetection</code> to write results directly to an S3 output bucket. This avoids pagination entirely for the retrieval phase.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11 Practice -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Async pattern drill</div>
+          <p>Trace through the async job pattern and answer these questions.</p>
+          <ul>
+            <li>What does <code>StartDocumentTextDetection</code> return immediately?</li>
+            <li>What two terminal <code>JobStatus</code> values exist?</li>
+            <li>How do you know there are more blocks to fetch?</li>
+            <li>Which block type tells you which page a line belongs to?</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li><code>JobId</code> — a string identifying the background job</li>
+            <li><code>SUCCEEDED</code> and <code>FAILED</code></li>
+            <li>The response contains a <code>NextToken</code> field that is not null</li>
+            <li>The <code>Page</code> property on each block</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 12 Quiz -->
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the maximum number of pages a Textract async job can process?</strong>
+              <p>3,000 pages per job, with a maximum file size of 500 MB stored in Amazon S3.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>How do you retrieve blocks beyond the first 1,000 in an async result?</strong>
+              <p>Use the <code>NextToken</code> value from the response in the next <code>GetDocumentTextDetection</code> call, and repeat until <code>NextToken</code> is absent.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the production-preferred alternative to polling for job completion?</strong>
+              <p>Configure an SNS <code>NotificationChannel</code> in the start call. Textract publishes a message to the topic when the job finishes, triggering a Lambda processor without any polling loop.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Async text detection: start → store JobId → wait (poll or SNS) → paginate blocks with NextToken → group by Page property. Never skip the pagination step and always persist the JobId before waiting.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="01-textract-overview.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Textract Overview</div>
+        </div>
+      </a>
+      <a class="next" href="03-forms-and-tables-extraction.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Forms &amp; Tables Extraction</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 7 / Byte 2 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

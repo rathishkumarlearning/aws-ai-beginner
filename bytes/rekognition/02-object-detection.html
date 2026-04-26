@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Object Detection with Rekognition — AWS AI Beginner Byte 2 · Module 4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 2 · Module 4 · Image &amp; Video AI: Rekognition</div>
+          <h1>Object <span class="gradient">Detection</span> with Rekognition</h1>
+          <p>Rekognition's <code>detect_labels()</code> operation analyzes an image and returns a ranked list of objects, scenes, and concepts it recognizes — each with a confidence score and optional bounding box geometry.</p>
+          <div class="formula">image → detect_labels() → [{Name: "Dog", Confidence: 98.5}]</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See bounding boxes</a>
+            <a class="btn" href="#code">Full code example</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing an image with bounding boxes and confidence scores returned by detect_labels">
+            <defs>
+              <linearGradient id="imgGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(59,130,246,0.22)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.10)"/>
+              </linearGradient>
+              <marker id="heroArrow2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Simulated image canvas -->
+            <rect x="14" y="28" width="160" height="130" rx="14" fill="url(#imgGrad)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+            <text x="94" y="55" text-anchor="middle" fill="#64748b" font-size="10">image</text>
+            <!-- Dog bounding box -->
+            <rect x="30" y="62" width="64" height="64" rx="6" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="5,3"/>
+            <text x="62" y="78" text-anchor="middle" fill="#86efac" font-size="9" font-weight="800">Dog</text>
+            <!-- Car bounding box -->
+            <rect x="110" y="80" width="52" height="40" rx="6" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,3"/>
+            <text x="136" y="96" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="800">Car</text>
+            <!-- Road label (no bbox) -->
+            <text x="94" y="142" text-anchor="middle" fill="#a78bfa" font-size="9">Road (scene label)</text>
+            <!-- Arrow -->
+            <line x1="174" y1="93" x2="198" y2="93" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow2)"/>
+            <!-- Labels output -->
+            <rect x="200" y="38" width="162" height="38" rx="10" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="281" y="55" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">Dog</text>
+            <text x="281" y="70" text-anchor="middle" fill="#64748b" font-size="10">Confidence: 98.5%</text>
+            <rect x="200" y="84" width="162" height="38" rx="10" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="281" y="101" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">Car</text>
+            <text x="281" y="116" text-anchor="middle" fill="#64748b" font-size="10">Confidence: 94.2%</text>
+            <rect x="200" y="130" width="162" height="38" rx="10" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="281" y="147" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">Road</text>
+            <text x="281" y="162" text-anchor="middle" fill="#64748b" font-size="10">Confidence: 88.7%</text>
+            <rect x="200" y="176" width="162" height="38" rx="10" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="281" y="193" text-anchor="middle" fill="#a5f3fc" font-size="10" font-weight="800">Mammal</text>
+            <text x="281" y="208" text-anchor="middle" fill="#64748b" font-size="10">Confidence: 98.5% (parent)</text>
+            <text x="190" y="262" text-anchor="middle" fill="#64748b" font-size="10">Labels with bounding boxes + hierarchy</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why hand-coding object detection is impractical</div>
+          <p>Object detection is a core computer vision problem that took the research community decades to crack. Training a competitive detector from scratch requires thousands of labeled images per class, GPU compute, and model tuning expertise. Before managed services, teams either used crude heuristics (color thresholds, template matching) or accepted a multi-month ML project scope just to answer "is there a dog in this photo?"</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>Effort</th>
+              <th>Limitations</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Hard-coded pixel rules</td>
+              <td>Low to start</td>
+              <td>Breaks on lighting, angle, occlusion changes</td>
+            </tr>
+            <tr>
+              <td>Open-source model (YOLO, DETR)</td>
+              <td>Medium–high</td>
+              <td>Need GPU, ops pipeline, custom classes require retraining</td>
+            </tr>
+            <tr>
+              <td>Rekognition detect_labels()</td>
+              <td>Minimal</td>
+              <td>Limited to Rekognition's label vocabulary; no custom classes without Custom Labels add-on</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">What detect_labels actually does</div>
+          <p>Rekognition runs the image through an ensemble of deep learning models trained on millions of images. Each model produces candidates; the ensemble votes to produce a ranked label list. Labels include both <strong>specific objects</strong> (Dog, Toyota Corolla) and <strong>scene/concept labels</strong> (Outdoors, Nature, Road). Bounding boxes are returned when a label corresponds to a localizable object.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">What you send</div>
+            <p>Raw image bytes or an S3 reference. No annotations, no class list. Just the image.</p>
+            <div class="chips">
+              <span class="chip">JPEG / PNG / BMP / GIF</span>
+              <span class="chip">max 5 MB (bytes)</span>
+              <span class="chip">max 15 MB (S3)</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">What you get back</div>
+            <p>Up to MaxLabels results, each with a name, confidence score, optional bounding box, and a parent label hierarchy.</p>
+            <div class="chips">
+              <span class="chip">sorted by confidence</span>
+              <span class="chip">bounding boxes optional</span>
+              <span class="chip">label taxonomy included</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>Bounding Boxes Explained</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A bounding box is a rectangle that locates an object within the image. Rekognition returns it as fractional coordinates relative to the image dimensions, not pixel values. This makes the coordinates resolution-independent.</p>
+        <div class="code"><span class="cm"># Example bounding box from the API response</span>
+box = {
+    <span class="str">"Width"</span>:  <span class="num">0.42</span>,   <span class="cm"># 42% of image width</span>
+    <span class="str">"Height"</span>: <span class="num">0.55</span>,   <span class="cm"># 55% of image height</span>
+    <span class="str">"Left"</span>:   <span class="num">0.08</span>,   <span class="cm"># starts 8% from left edge</span>
+    <span class="str">"Top"</span>:    <span class="num">0.12</span>    <span class="cm"># starts 12% from top edge</span>
+}
+
+<span class="cm"># To draw on a 1920×1080 image:</span>
+img_w, img_h = <span class="num">1920</span>, <span class="num">1080</span>
+pixel_left   = <span class="fn">int</span>(box[<span class="str">"Left"</span>]   * img_w)   <span class="cm"># 153 px</span>
+pixel_top    = <span class="fn">int</span>(box[<span class="str">"Top"</span>]    * img_h)   <span class="cm"># 129 px</span>
+pixel_width  = <span class="fn">int</span>(box[<span class="str">"Width"</span>]  * img_w)   <span class="cm"># 806 px</span>
+pixel_height = <span class="fn">int</span>(box[<span class="str">"Height"</span>] * img_h)   <span class="cm"># 594 px</span></div>
+      </div>
+    </section>
+
+    <!-- Section 4 — Visual -->
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="Image canvas showing multiple objects with bounding boxes and corresponding confidence scores in a legend">
+            <defs>
+              <marker id="bbArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Image canvas -->
+            <rect x="20" y="30" width="360" height="280" rx="18" fill="rgba(15,23,42,0.7)" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+            <text x="200" y="56" text-anchor="middle" fill="#64748b" font-size="11">1280 × 960 px image</text>
+            <!-- Dog box -->
+            <rect x="46" y="68" width="130" height="140" rx="8" fill="none" stroke="#10b981" stroke-width="2.5" stroke-dasharray="6,3"/>
+            <rect x="46" y="68" width="60" height="22" rx="5" fill="#10b981"/>
+            <text x="76" y="83" text-anchor="middle" fill="white" font-size="10" font-weight="800">Dog 98.5%</text>
+            <!-- Person box -->
+            <rect x="200" y="80" width="90" height="160" rx="8" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-dasharray="6,3"/>
+            <rect x="200" y="80" width="76" height="22" rx="5" fill="#ec4899"/>
+            <text x="238" y="95" text-anchor="middle" fill="white" font-size="10" font-weight="800">Person 96%</text>
+            <!-- Car box -->
+            <rect x="280" y="180" width="82" height="60" rx="8" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6,3"/>
+            <rect x="280" y="180" width="64" height="22" rx="5" fill="#f59e0b"/>
+            <text x="312" y="195" text-anchor="middle" fill="white" font-size="10" font-weight="800">Car 94.2%</text>
+            <!-- Scene text -->
+            <text x="200" y="300" text-anchor="middle" fill="#64748b" font-size="10">Scene labels: Outdoors 99%, Road 88%, Daylight 85% (no bbox)</text>
+            <!-- Arrow -->
+            <line x1="382" y1="170" x2="420" y2="170" stroke="#22d3ee" stroke-width="2" marker-end="url(#bbArrow)"/>
+            <!-- JSON output panel -->
+            <rect x="422" y="30" width="318" height="280" rx="18" fill="#020617" stroke="rgba(148,163,184,0.16)" stroke-width="1.5"/>
+            <text x="581" y="58" text-anchor="middle" fill="#64748b" font-size="10" font-weight="800">API Response (truncated)</text>
+            <text x="440" y="80" fill="#64748b" font-size="10">{</text>
+            <text x="452" y="97" fill="#64748b" font-size="10">"Labels": [</text>
+            <text x="466" y="114" fill="#64748b" font-size="10">{</text>
+            <text x="480" y="131" fill="#86efac" font-size="10">"Name": "Dog",</text>
+            <text x="480" y="148" fill="#fbbf24" font-size="10">"Confidence": 98.5,</text>
+            <text x="480" y="165" fill="#c4b5fd" font-size="10">"Parents": [{"Name":"Animal"}],</text>
+            <text x="480" y="182" fill="#67e8f9" font-size="10">"Instances": [{</text>
+            <text x="494" y="199" fill="#a5f3fc" font-size="10">"BoundingBox": {</text>
+            <text x="508" y="216" fill="#a5f3fc" font-size="10">"Width":0.36,"Height":0.49,</text>
+            <text x="508" y="233" fill="#a5f3fc" font-size="10">"Left":0.02,"Top":0.04</text>
+            <text x="494" y="250" fill="#a5f3fc" font-size="10">}</text>
+            <text x="480" y="267" fill="#67e8f9" font-size="10">}]</text>
+            <text x="466" y="284" fill="#64748b" font-size="10">}, ...</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Objects with spatial presence get bounding box coordinates. Scene and concept labels (Road, Outdoors) don't have a bounding box because they describe the whole image.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5 — Code -->
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A complete Python example that calls <code>detect_labels()</code>, parses the response, and draws bounding boxes using Pillow. The same S3 pattern works for batch processing an entire bucket prefix.</p>
+        <div class="code"><span class="kw">import</span> boto3
+<span class="kw">from</span> PIL <span class="kw">import</span> Image, ImageDraw
+<span class="kw">import</span> io, urllib.request
+
+<span class="fn">rekognition</span> = boto3.client(<span class="str">"rekognition"</span>, region_name=<span class="str">"us-east-1"</span>)
+<span class="fn">s3</span>          = boto3.client(<span class="str">"s3"</span>)
+
+BUCKET = <span class="str">"my-images-bucket"</span>
+KEY    = <span class="str">"photos/street.jpg"</span>
+
+<span class="cm"># 1. Call detect_labels — reference the S3 object directly</span>
+response = rekognition.detect_labels(
+    Image={<span class="str">"S3Object"</span>: {<span class="str">"Bucket"</span>: BUCKET, <span class="str">"Name"</span>: KEY}},
+    MaxLabels=<span class="num">20</span>,
+    MinConfidence=<span class="num">70</span>
+)
+
+<span class="cm"># 2. Print all labels</span>
+<span class="kw">print</span>(<span class="str">"=== Detected Labels ==="</span>)
+<span class="kw">for</span> label <span class="kw">in</span> response[<span class="str">"Labels"</span>]:
+    parents = <span class="str">", "</span>.join(p[<span class="str">"Name"</span>] <span class="kw">for</span> p <span class="kw">in</span> label.get(<span class="str">"Parents"</span>, []))
+    <span class="fn">print</span>(<span class="str">f"  {label['Name']:25s} {label['Confidence']:5.1f}%  parents: {parents}"</span>)
+
+<span class="cm"># 3. Draw bounding boxes on labels that have Instances</span>
+img_bytes = s3.get_object(Bucket=BUCKET, Key=KEY)[<span class="str">"Body"</span>].read()
+img       = Image.open(io.BytesIO(img_bytes)).convert(<span class="str">"RGB"</span>)
+draw      = ImageDraw.Draw(img)
+img_w, img_h = img.size
+
+<span class="kw">for</span> label <span class="kw">in</span> response[<span class="str">"Labels"</span>]:
+    <span class="kw">for</span> instance <span class="kw">in</span> label.get(<span class="str">"Instances"</span>, []):
+        bb   = instance[<span class="str">"BoundingBox"</span>]
+        left = <span class="fn">int</span>(bb[<span class="str">"Left"</span>]   * img_w)
+        top  = <span class="fn">int</span>(bb[<span class="str">"Top"</span>]    * img_h)
+        wid  = <span class="fn">int</span>(bb[<span class="str">"Width"</span>]  * img_w)
+        hgt  = <span class="fn">int</span>(bb[<span class="str">"Height"</span>] * img_h)
+        draw.rectangle([left, top, left + wid, top + hgt], outline=<span class="str">"#10b981"</span>, width=<span class="num">3</span>)
+        draw.text((left + <span class="num">4</span>, top + <span class="num">4</span>),
+                  <span class="str">f"{label['Name']} {label['Confidence']:.0f}%"</span>,
+                  fill=<span class="str">"#10b981"</span>)
+
+img.save(<span class="str">"street_annotated.jpg"</span>)
+<span class="fn">print</span>(<span class="str">"Saved street_annotated.jpg"</span>)</div>
+      </div>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Label Hierarchy</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Taxonomy built in</div>
+          <p>Rekognition returns label parents automatically. Detecting "Golden Retriever" also surfaces "Dog", "Animal", and "Mammal" as parents in the same response. You can filter at whatever level of specificity your application needs without calling the API multiple times.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Label hierarchy tree: Animal at root, Dog child, Golden Retriever leaf">
+            <defs>
+              <marker id="treeArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <!-- Level 1 root -->
+            <rect x="310" y="20" width="140" height="40" rx="12" fill="rgba(34,211,238,0.14)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="380" y="45" text-anchor="middle" fill="#a5f3fc" font-size="12" font-weight="800">Animal</text>
+            <!-- Lines down -->
+            <line x1="350" y1="60" x2="200" y2="100" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#treeArrow)"/>
+            <line x1="380" y1="60" x2="380" y2="100" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#treeArrow)"/>
+            <line x1="410" y1="60" x2="560" y2="100" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#treeArrow)"/>
+            <!-- Level 2 -->
+            <rect x="130" y="100" width="140" height="40" rx="12" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="200" y="125" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="800">Mammal</text>
+            <rect x="310" y="100" width="140" height="40" rx="12" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="380" y="125" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="800">Dog</text>
+            <rect x="490" y="100" width="140" height="40" rx="12" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="560" y="125" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="800">Pet</text>
+            <!-- Line to leaf -->
+            <line x1="380" y1="140" x2="380" y2="160" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#treeArrow)"/>
+            <!-- Level 3 leaf -->
+            <rect x="290" y="160" width="180" height="30" rx="10" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="2"/>
+            <text x="380" y="180" text-anchor="middle" fill="#86efac" font-size="12" font-weight="800">Golden Retriever ← detected</text>
+          </svg>
+        </div>
+        <p>Filter on <code>"Dog"</code> to catch all breeds. Filter on <code>"Golden Retriever"</code> for a specific match. The hierarchy is free — no extra API call required.</p>
+      </div>
+    </section>
+
+    <!-- Section 7 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Confidence Scores</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Every label carries a 0–100 confidence score. Higher means the model is more certain, but it is never a probability in the strict statistical sense. Design your threshold logic around the business cost of false positives versus false negatives.</p>
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Good thresholds by use case</div>
+            <ul>
+              <li>Auto-tag product images: 65–75% — wrong tag is low cost</li>
+              <li>Search index keywords: 70–80% — occasional wrong keyword tolerable</li>
+              <li>Safety alert (child near pool): 90%+ — false negative is dangerous</li>
+              <li>Feed into human review: 50–65% — humans catch borderline cases</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Anti-patterns</div>
+            <ul>
+              <li>Using 50% as the default threshold — half the models agree, half don't</li>
+              <li>Hardcoding a single threshold for all label types across all use cases</li>
+              <li>Displaying the raw confidence percentage to end users — it's not intuitive</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Batch Processing from S3</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Scale pattern</div>
+          <p>For batch workloads — cataloguing millions of product photos, indexing archive images — iterate S3 object keys and call <code>detect_labels()</code> per object. Each call is independent and you can parallelise with <code>concurrent.futures</code> or fan out across Lambda functions triggered by S3 events.</p>
+        </div>
+        <div class="code"><span class="kw">import</span> boto3, concurrent.futures, json
+
+rekognition = boto3.client(<span class="str">"rekognition"</span>, region_name=<span class="str">"us-east-1"</span>)
+s3          = boto3.client(<span class="str">"s3"</span>)
+BUCKET      = <span class="str">"product-images"</span>
+PREFIX      = <span class="str">"catalogue/"</span>
+
+<span class="kw">def</span> <span class="fn">analyze_object</span>(key: str) -> dict:
+    resp = rekognition.detect_labels(
+        Image={<span class="str">"S3Object"</span>: {<span class="str">"Bucket"</span>: BUCKET, <span class="str">"Name"</span>: key}},
+        MaxLabels=<span class="num">15</span>, MinConfidence=<span class="num">75</span>
+    )
+    tags = [l[<span class="str">"Name"</span>] <span class="kw">for</span> l <span class="kw">in</span> resp[<span class="str">"Labels"</span>]]
+    <span class="kw">return</span> {<span class="str">"key"</span>: key, <span class="str">"tags"</span>: tags}
+
+<span class="cm"># List all objects under prefix</span>
+paginator = s3.get_paginator(<span class="str">"list_objects_v2"</span>)
+keys = [
+    obj[<span class="str">"Key"</span>]
+    <span class="kw">for</span> page <span class="kw">in</span> paginator.paginate(Bucket=BUCKET, Prefix=PREFIX)
+    <span class="kw">for</span> obj  <span class="kw">in</span> page.get(<span class="str">"Contents"</span>, [])
+    <span class="kw">if</span>  obj[<span class="str">"Key"</span>].lower().endswith((<span class="str">".jpg"</span>, <span class="str">".png"</span>))
+]
+
+<span class="cm"># Fan out 20 concurrent Rekognition calls</span>
+<span class="kw">with</span> concurrent.futures.ThreadPoolExecutor(max_workers=<span class="num">20</span>) <span class="kw">as</span> pool:
+    results = <span class="fn">list</span>(pool.map(analyze_object, keys))
+
+<span class="fn">print</span>(<span class="str">f"Processed {len(results)} images"</span>)</div>
+      </div>
+    </section>
+
+    <!-- Section 9 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Custom Labels</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">When the built-in vocabulary isn't enough</div>
+          <p>Rekognition's built-in models recognize thousands of everyday objects. For specialized domains — specific product SKUs, proprietary equipment defects, rare species — the built-in labels won't match. <strong>Amazon Rekognition Custom Labels</strong> lets you upload labeled images and fine-tune a model through the console or API without writing training code. Custom Labels is a separate pricing tier from the standard API.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Standard detect_labels()</th>
+              <th>Custom Labels</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Training data needed</td>
+              <td>None — model is pre-trained</td>
+              <td>As few as 10 images per class (more is better)</td>
+            </tr>
+            <tr>
+              <td>Label vocabulary</td>
+              <td>Rekognition's built-in taxonomy</td>
+              <td>Your custom classes</td>
+            </tr>
+            <tr>
+              <td>Inference endpoint</td>
+              <td>Shared, serverless</td>
+              <td>Dedicated provisioned endpoint (billed per hour running)</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Decision flow: use standard detect_labels for general objects, use Custom Labels for domain-specific classes">
+            <defs>
+              <marker id="clArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <!-- Question node -->
+            <rect x="280" y="20" width="200" height="50" rx="14" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="380" y="43" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Is label in built-in</text>
+            <text x="380" y="61" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Rekognition taxonomy?</text>
+            <!-- Yes arrow -->
+            <line x1="280" y1="45" x2="190" y2="100" stroke="#10b981" stroke-width="2" marker-end="url(#clArrow)"/>
+            <text x="210" y="82" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">Yes</text>
+            <!-- No arrow -->
+            <line x1="480" y1="45" x2="570" y2="100" stroke="#f43f5e" stroke-width="2" marker-end="url(#clArrow)"/>
+            <text x="550" y="82" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="800">No</text>
+            <!-- Standard box -->
+            <rect x="60" y="100" width="200" height="60" rx="14" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2"/>
+            <text x="160" y="126" text-anchor="middle" fill="#86efac" font-size="12" font-weight="800">Standard detect_labels()</text>
+            <text x="160" y="146" text-anchor="middle" fill="#64748b" font-size="10">No training, call immediately</text>
+            <!-- Custom box -->
+            <rect x="500" y="100" width="200" height="60" rx="14" fill="rgba(244,63,94,0.14)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="600" y="126" text-anchor="middle" fill="#fecdd3" font-size="12" font-weight="800">Custom Labels</text>
+            <text x="600" y="146" text-anchor="middle" fill="#64748b" font-size="10">Upload examples, train, deploy</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Use the standard API first. Switch to Custom Labels only when your target classes fall outside the built-in vocabulary.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10 — Pitfalls -->
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Expecting bounding boxes on every label</div>
+          <p>Scene and concept labels (Outdoors, Nature, Night) do not produce bounding boxes. Only labels that correspond to distinct localizable objects include <code>Instances</code>. Always check if <code>label.get("Instances")</code> is non-empty before trying to draw a box.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Using raw bytes for large images</div>
+          <p>The synchronous API accepts raw bytes up to 5 MB. Larger images must be in S3. Pass an <code>S3Object</code> reference for anything over 4 MB, and always keep images in the same AWS region as your Rekognition client to avoid cross-region egress fees.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Assuming confidence equals accuracy</div>
+          <p>A 99% confidence label for a rare or unusual object can still be wrong. Confidence reflects the model's internal certainty, not the probability of real-world correctness. For novel image conditions, test empirically with your own data.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior-engineer test</div>
+          <p>Build a feedback loop: log cases where the automated label was wrong, measure precision and recall per label type on your production traffic, and adjust thresholds or route edge cases to human review.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Implementation drill</div>
+          <p>Given a response from <code>detect_labels()</code>, write the logic to answer each question.</p>
+          <ul>
+            <li>Extract all labels that have at least one bounding box instance</li>
+            <li>Find the label with the highest confidence score</li>
+            <li>Filter for only labels that are children of "Vehicle"</li>
+            <li>Count how many distinct top-level parent categories are present</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Labels with boxes: <code>[l for l in response["Labels"] if l.get("Instances")]</code></li>
+            <li>Top confidence: <code>max(response["Labels"], key=lambda l: l["Confidence"])</code></li>
+            <li>Vehicle children: <code>[l for l in response["Labels"] if any(p["Name"]=="Vehicle" for p in l.get("Parents",[]))]</code></li>
+            <li>Parent categories: <code>set(p["Name"] for l in response["Labels"] for p in l.get("Parents",[]))</code></li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 12 — Quiz -->
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What coordinate system does Rekognition use for bounding boxes?</strong>
+              <p>Fractional values (0.0–1.0) relative to image width and height, not pixel offsets. Multiply by image dimensions to get pixel coordinates.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why might a scene label like "Outdoors" not have a bounding box?</strong>
+              <p>Scene and concept labels describe the whole image or a diffuse quality — there is no single rectangle that localizes "Outdoors." Only discrete, locatable objects produce <code>Instances</code> with bounding boxes.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>When should you use Rekognition Custom Labels instead of the standard API?</strong>
+              <p>When your target objects are not in Rekognition's built-in taxonomy (specific product SKUs, specialized equipment, proprietary classes). Custom Labels lets you fine-tune with your own labeled images.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>detect_labels() returns ranked labels with confidence scores, optional bounding boxes (fractional), and a parent hierarchy — all in one call. Set MinConfidence per use case, check for Instances before drawing boxes, and use Custom Labels when built-in vocabulary doesn't cover your domain.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom nav -->
+    <nav class="nav-bottom">
+      <a class="prev" href="01-rekognition-overview.html">
+        <div>
+          <div class="dir">← Previous</div>
+          <div class="title">Amazon Rekognition Overview</div>
+        </div>
+      </a>
+      <a class="next" href="03-face-and-emotion-detection.html">
+        <div>
+          <div class="dir">Next →</div>
+          <div class="title">Face and Emotion Detection</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 4 / Byte 2 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

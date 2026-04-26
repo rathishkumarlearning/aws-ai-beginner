@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Demo — Bedrock Generates Email — AWS AI Beginner Byte 1 · Module 10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#setup">Setup</a>
+        <a href="#code">The Code</a>
+        <a href="#output">Output</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 1 · Module 10 · Hands-on Demos</div>
+          <h1>Demo — Bedrock <span class="gradient">Generates Email</span></h1>
+          <p>You provide a subject line and three bullet points. Claude on Bedrock turns them into a polished professional email — subject header, greeting, full body paragraphs, and sign-off. Here is the exact code you can run right now.</p>
+          <div class="formula">subject + bullet points &nbsp;→&nbsp; Claude (Bedrock) &nbsp;→&nbsp; polished professional email</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#code">Jump to the code</a>
+            <a class="btn" href="#setup">Setup first</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Demo flow: subject and bullets go into Bedrock Claude and a polished email comes out">
+            <defs>
+              <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.28)"/>
+                <stop offset="100%" stop-color="rgba(34,211,238,0.14)"/>
+              </linearGradient>
+              <marker id="heroArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Input box -->
+            <rect x="14" y="40" width="130" height="110" rx="16" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="79" y="64" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">YOUR INPUT</text>
+            <rect x="26" y="76" width="106" height="20" rx="7" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="79" y="91" text-anchor="middle" fill="#dbeafe" font-size="9" class="mono">Subject line</text>
+            <rect x="26" y="102" width="106" height="14" rx="5" fill="rgba(255,255,255,0.04)"/>
+            <text x="79" y="113" text-anchor="middle" fill="#64748b" font-size="8" class="mono">• Bullet 1</text>
+            <rect x="26" y="120" width="106" height="14" rx="5" fill="rgba(255,255,255,0.04)"/>
+            <text x="79" y="131" text-anchor="middle" fill="#64748b" font-size="8" class="mono">• Bullet 2</text>
+            <rect x="26" y="138" width="106" height="10" rx="4" fill="rgba(255,255,255,0.04)"/>
+            <text x="79" y="147" text-anchor="middle" fill="#64748b" font-size="8" class="mono">• Bullet 3</text>
+            <!-- Arrow 1 -->
+            <line x1="144" y1="95" x2="176" y2="95" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow)"/>
+            <!-- Bedrock box -->
+            <rect x="178" y="52" width="92" height="78" rx="16" fill="url(#heroGrad)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="224" y="82" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Bedrock</text>
+            <text x="224" y="100" text-anchor="middle" fill="#f5d0fe" font-size="9">Claude</text>
+            <text x="224" y="116" text-anchor="middle" fill="#64748b" font-size="8">Sonnet 3.5</text>
+            <!-- Arrow 2 -->
+            <line x1="270" y1="91" x2="300" y2="91" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow)"/>
+            <!-- Output box -->
+            <rect x="302" y="40" width="66" height="110" rx="14" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="335" y="64" text-anchor="middle" fill="#86efac" font-size="9" font-weight="900">EMAIL</text>
+            <text x="335" y="82" text-anchor="middle" fill="#64748b" font-size="7">Subject:</text>
+            <rect x="312" y="88" width="46" height="4" rx="2" fill="rgba(134,239,172,0.3)"/>
+            <rect x="312" y="98" width="46" height="3" rx="2" fill="rgba(255,255,255,0.08)"/>
+            <rect x="312" y="106" width="40" height="3" rx="2" fill="rgba(255,255,255,0.08)"/>
+            <rect x="312" y="114" width="44" height="3" rx="2" fill="rgba(255,255,255,0.08)"/>
+            <rect x="312" y="122" width="36" height="3" rx="2" fill="rgba(255,255,255,0.08)"/>
+            <rect x="312" y="130" width="42" height="3" rx="2" fill="rgba(255,255,255,0.08)"/>
+            <!-- Bottom label -->
+            <text x="190" y="200" text-anchor="middle" fill="#64748b" font-size="10">boto3 → invoke_model → parse response</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Demo Overview -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>Demo Overview</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">What this demo does</div>
+          <p>One Python script. You hard-code a subject and three bullet points at the top. The script builds a structured prompt, calls Claude 3.5 Sonnet via Amazon Bedrock's <code>invoke_model</code> API, extracts the text response, and prints a complete professional email — greeting, paragraphs, sign-off, the works.</p>
+        </div>
+        <div class="decision-grid" style="margin-top:16px;">
+          <div class="decision-card do-use">
+            <div class="label">You will learn</div>
+            <ul>
+              <li>How to structure a prompt for email generation</li>
+              <li>How to call Bedrock's <code>invoke_model</code> with boto3</li>
+              <li>How to parse the JSON response body</li>
+              <li>How to extend the demo to handle any email type</li>
+            </ul>
+          </div>
+          <div class="decision-card" style="border-color:rgba(34,211,238,.25);">
+            <div class="label" style="color:var(--cyan);">Prerequisites</div>
+            <ul>
+              <li>Python 3.8+ installed</li>
+              <li>AWS account with Bedrock access</li>
+              <li>Claude model enabled in Bedrock console</li>
+              <li><code>boto3</code> installed (<code>pip install boto3</code>)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Setup -->
+    <section class="section" id="setup">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>Setup</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Three steps before you run the script. Do them once.</p>
+        <div class="drill">
+          <div class="label">Step 1 — Install boto3</div>
+          <div class="code"><span class="cm"># In your terminal</span>
+pip install boto3</div>
+        </div>
+        <div class="drill" style="margin-top:12px;">
+          <div class="label">Step 2 — Configure AWS credentials</div>
+          <div class="code"><span class="cm"># Option A: AWS CLI (recommended)</span>
+aws configure
+<span class="cm"># Prompts for: Access Key ID, Secret Access Key, Region (use-east-1), output format</span>
+
+<span class="cm"># Option B: Environment variables</span>
+<span class="kw">export</span> AWS_ACCESS_KEY_ID=<span class="str">"YOUR_KEY"</span>
+<span class="kw">export</span> AWS_SECRET_ACCESS_KEY=<span class="str">"YOUR_SECRET"</span>
+<span class="kw">export</span> AWS_DEFAULT_REGION=<span class="str">"us-east-1"</span></div>
+        </div>
+        <div class="drill" style="margin-top:12px;">
+          <div class="label">Step 3 — Enable Claude in Bedrock console</div>
+          <p style="margin:8px 0 0; color:var(--muted);">Open the <strong>AWS Console → Amazon Bedrock → Model access</strong>. Find <strong>Anthropic Claude 3.5 Sonnet</strong> and click <strong>Request access</strong>. Approval is usually instant for most regions.</p>
+        </div>
+        <div class="visual" style="margin-top:16px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 160" role="img" aria-label="Setup flow: install boto3, configure credentials, enable model access">
+            <defs>
+              <marker id="setupArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="20" y="40" width="160" height="72" rx="16" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="100" y="68" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">1. Install boto3</text>
+            <text x="100" y="88" text-anchor="middle" fill="#64748b" font-size="10" class="mono">pip install boto3</text>
+            <text x="100" y="104" text-anchor="middle" fill="#64748b" font-size="9">Python AWS SDK</text>
+            <line x1="180" y1="76" x2="220" y2="76" stroke="#22d3ee" stroke-width="2" marker-end="url(#setupArrow)"/>
+            <rect x="222" y="40" width="166" height="72" rx="16" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="305" y="68" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">2. AWS Credentials</text>
+            <text x="305" y="88" text-anchor="middle" fill="#64748b" font-size="10" class="mono">aws configure</text>
+            <text x="305" y="104" text-anchor="middle" fill="#64748b" font-size="9">Key + Secret + Region</text>
+            <line x1="388" y1="76" x2="428" y2="76" stroke="#22d3ee" stroke-width="2" marker-end="url(#setupArrow)"/>
+            <rect x="430" y="40" width="180" height="72" rx="16" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="520" y="68" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">3. Enable Model</text>
+            <text x="520" y="88" text-anchor="middle" fill="#64748b" font-size="10">Bedrock Console</text>
+            <text x="520" y="104" text-anchor="middle" fill="#64748b" font-size="9">Model Access → Claude 3.5</text>
+            <line x1="610" y1="76" x2="650" y2="76" stroke="#22d3ee" stroke-width="2" marker-end="url(#setupArrow)"/>
+            <rect x="652" y="56" width="52" height="40" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="678" y="82" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">Run!</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: The Code -->
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Save this as <code>bedrock_email.py</code> and run it with <code>python bedrock_email.py</code>. Change the <code>SUBJECT</code> and <code>BULLETS</code> variables at the top to generate any email you want.</p>
+        <div class="code"><span class="kw">import</span> boto3
+<span class="kw">import</span> json
+
+<span class="cm"># ── Configure your inputs here ─────────────────────────────────────────────</span>
+SUBJECT = <span class="str">"Q3 Product Roadmap Review — Action Items"</span>
+BULLETS = [
+    <span class="str">"Launch mobile push notifications by September 15"</span>,
+    <span class="str">"Migrate legacy authentication to OAuth 2.0 before end of quarter"</span>,
+    <span class="str">"Schedule weekly sync with design team starting next Monday"</span>,
+]
+RECIPIENT_NAME = <span class="str">"Sarah"</span>
+SENDER_NAME   = <span class="str">"Alex"</span>
+TONE          = <span class="str">"professional but friendly"</span>
+<span class="cm"># ───────────────────────────────────────────────────────────────────────────</span>
+
+<span class="kw">def</span> <span class="fn">build_prompt</span>(subject, bullets, recipient, sender, tone):
+    bullet_text = <span class="str">"\n"</span>.join(f<span class="str">"- {b}"</span> <span class="kw">for</span> b <span class="kw">in</span> bullets)
+    <span class="kw">return</span> f<span class="str">"""You are an expert business writer. Write a complete professional email with the following details.
+
+Subject: {subject}
+Recipient first name: {recipient}
+Sender name: {sender}
+Tone: {tone}
+Key points to cover:
+{bullet_text}
+
+Requirements:
+- Include a subject line at the top formatted as: Subject: ...
+- Open with a professional greeting using the recipient's name
+- Write 2-3 concise paragraphs that naturally incorporate all the bullet points
+- End with a clear call to action or next step
+- Close professionally with the sender's name
+- Do NOT add any commentary outside the email itself
+- Output only the email text"""</span>
+
+<span class="kw">def</span> <span class="fn">generate_email</span>(subject, bullets, recipient=<span class="str">"Team"</span>, sender=<span class="str">"Alex"</span>, tone=<span class="str">"professional"</span>):
+    <span class="cm"># Create a Bedrock Runtime client (us-east-1 is required for Claude)</span>
+    client = boto3.<span class="fn">client</span>(
+        service_name=<span class="str">"bedrock-runtime"</span>,
+        region_name=<span class="str">"us-east-1"</span>
+    )
+
+    prompt = <span class="fn">build_prompt</span>(subject, bullets, recipient, sender, tone)
+
+    <span class="cm"># Bedrock request body — Claude Messages API format</span>
+    request_body = {
+        <span class="str">"anthropic_version"</span>: <span class="str">"bedrock-2023-05-31"</span>,
+        <span class="str">"max_tokens"</span>: <span class="num">1024</span>,
+        <span class="str">"messages"</span>: [
+            {
+                <span class="str">"role"</span>: <span class="str">"user"</span>,
+                <span class="str">"content"</span>: prompt
+            }
+        ]
+    }
+
+    <span class="cm"># Call invoke_model — model ID must match what you enabled in console</span>
+    response = client.<span class="fn">invoke_model</span>(
+        modelId=<span class="str">"anthropic.claude-3-5-sonnet-20241022-v2:0"</span>,
+        body=json.<span class="fn">dumps</span>(request_body),
+        contentType=<span class="str">"application/json"</span>,
+        accept=<span class="str">"application/json"</span>
+    )
+
+    <span class="cm"># Parse the streaming response body</span>
+    response_body = json.<span class="fn">loads</span>(response[<span class="str">"body"</span>].<span class="fn">read</span>())
+
+    <span class="cm"># Claude's response text is in content[0].text</span>
+    email_text = response_body[<span class="str">"content"</span>][<span class="num">0</span>][<span class="str">"text"</span>]
+    <span class="kw">return</span> email_text
+
+
+<span class="kw">if</span> __name__ == <span class="str">"__main__"</span>:
+    <span class="fn">print</span>(<span class="str">"Calling Amazon Bedrock — Claude 3.5 Sonnet..."</span>)
+    <span class="fn">print</span>(<span class="str">"-"</span> * <span class="num">60</span>)
+
+    email = <span class="fn">generate_email</span>(
+        subject=SUBJECT,
+        bullets=BULLETS,
+        recipient=RECIPIENT_NAME,
+        sender=SENDER_NAME,
+        tone=TONE
+    )
+
+    <span class="fn">print</span>(email)
+    <span class="fn">print</span>(<span class="str">"-"</span> * <span class="num">60</span>)
+    <span class="fn">print</span>(<span class="str">"Done. Email generated successfully."</span>)</div>
+      </div>
+    </section>
+
+    <!-- Section 4: Expected Output -->
+    <section class="section" id="output">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>Expected Output</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Run the script. You will see this in your terminal within 2–3 seconds:</p>
+        <div class="code"><span class="cm">Calling Amazon Bedrock — Claude 3.5 Sonnet...
+------------------------------------------------------------</span>
+Subject: Q3 Product Roadmap Review — Action Items
+
+Hi Sarah,
+
+I hope this message finds you well. Following our Q3 product roadmap review,
+I wanted to summarize the key action items we aligned on so we can move
+forward with clarity and momentum.
+
+First, the mobile push notifications feature is confirmed for launch by
+September 15. The team has the scope finalized, and I am confident we can hit
+that milestone. Alongside this, we have committed to migrating our legacy
+authentication system to OAuth 2.0 before the end of the quarter — this will
+unblock several downstream integrations and significantly improve our security
+posture.
+
+To keep things coordinated across our functions, let's establish a weekly sync
+with the design team. I suggest we start next Monday. Could you please send a
+calendar invite for a 30-minute recurring slot that works for everyone?
+
+Looking forward to a strong close to Q3.
+
+Best regards,
+Alex
+<span class="cm">------------------------------------------------------------
+Done. Email generated successfully.</span></div>
+        <div class="memory-box">
+          <div class="label">What you just saw</div>
+          <p>Three bullet points became six structured paragraphs with a greeting, clear narrative flow, a call to action, and a proper sign-off. Claude inferred the professional context from your prompt structure alone.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: What's Happening Under the Hood -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>What's Happening Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">The request journey</div>
+          <p>Your Python process calls <code>boto3.client("bedrock-runtime")</code>, which signs the HTTP request with your AWS credentials (SigV4 signing). The payload travels over HTTPS to the Bedrock endpoint in us-east-1, which routes it to the Claude model. The model generates tokens autoregressively until it decides to stop. The full response is buffered and returned as a single JSON body — that is what <code>response["body"].read()</code> gives you.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" role="img" aria-label="Request journey from Python script to Bedrock runtime to Claude model and back">
+            <defs>
+              <marker id="hoodArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <rect x="20" y="64" width="120" height="64" rx="14" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="80" y="90" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Your Script</text>
+            <text x="80" y="108" text-anchor="middle" fill="#64748b" font-size="9">boto3.client()</text>
+            <text x="80" y="120" text-anchor="middle" fill="#64748b" font-size="9">invoke_model()</text>
+            <line x1="140" y1="96" x2="180" y2="96" stroke="#ec4899" stroke-width="2" marker-end="url(#hoodArrow)"/>
+            <rect x="182" y="64" width="140" height="64" rx="14" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="252" y="88" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">AWS SigV4</text>
+            <text x="252" y="106" text-anchor="middle" fill="#64748b" font-size="9">Signs request with</text>
+            <text x="252" y="118" text-anchor="middle" fill="#64748b" font-size="9">your credentials</text>
+            <line x1="322" y1="96" x2="362" y2="96" stroke="#ec4899" stroke-width="2" marker-end="url(#hoodArrow)"/>
+            <rect x="364" y="64" width="150" height="64" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="439" y="88" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Bedrock Runtime</text>
+            <text x="439" y="106" text-anchor="middle" fill="#64748b" font-size="9">Routes to Claude</text>
+            <text x="439" y="118" text-anchor="middle" fill="#64748b" font-size="9">managed endpoint</text>
+            <line x1="514" y1="96" x2="554" y2="96" stroke="#ec4899" stroke-width="2" marker-end="url(#hoodArrow)"/>
+            <rect x="556" y="64" width="140" height="64" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="626" y="88" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">Claude 3.5 Sonnet</text>
+            <text x="626" y="106" text-anchor="middle" fill="#64748b" font-size="9">Generates tokens</text>
+            <text x="626" y="118" text-anchor="middle" fill="#64748b" font-size="9">returns JSON body</text>
+          </svg>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Field in request_body</th><th>What it controls</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>anthropic_version</code></td><td>API contract version — always use <code>bedrock-2023-05-31</code></td></tr>
+            <tr><td><code>max_tokens</code></td><td>Upper limit on output length (tokens ≈ words × 0.75)</td></tr>
+            <tr><td><code>messages[0].content</code></td><td>Your full prompt string passed as the first user turn</td></tr>
+            <tr><td><code>modelId</code></td><td>Identifies the exact Claude version — must match what you enabled</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 6: Extend It -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Extend It</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The script is designed to be a starting point. Here are four variations worth building next.</p>
+        <div class="compare">
+          <div class="compare-card good">
+            <div class="tag badge-green">Variation 1 — stdin input</div>
+            <div class="code"><span class="cm"># Replace the hard-coded variables with:</span>
+subject = <span class="fn">input</span>(<span class="str">"Email subject: "</span>)
+n = <span class="fn">int</span>(<span class="fn">input</span>(<span class="str">"How many bullet points? "</span>))
+bullets = [<span class="fn">input</span>(f<span class="str">"Bullet {i+1}: "</span>) <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(n)]</div>
+          </div>
+          <div class="compare-card" style="border-color:rgba(245,158,11,.25);">
+            <div class="tag badge-amber">Variation 2 — temperature</div>
+            <div class="code"><span class="cm"># Add to request_body for creativity control</span>
+request_body[<span class="str">"temperature"</span>] = <span class="num">0.3</span>  <span class="cm"># 0=focused, 1=creative</span>
+request_body[<span class="str">"top_p"</span>]       = <span class="num">0.9</span></div>
+          </div>
+        </div>
+        <div class="compare" style="margin-top:12px;">
+          <div class="compare-card" style="border-color:rgba(59,130,246,.25);">
+            <div class="tag badge-blue">Variation 3 — streaming</div>
+            <div class="code"><span class="cm"># Stream tokens as they arrive (feels faster)</span>
+response = client.<span class="fn">invoke_model_with_response_stream</span>(
+    modelId=<span class="str">"anthropic.claude-3-5-sonnet-20241022-v2:0"</span>,
+    body=json.<span class="fn">dumps</span>(request_body)
+)
+<span class="kw">for</span> event <span class="kw">in</span> response[<span class="str">"body"</span>]:
+    chunk = json.<span class="fn">loads</span>(event[<span class="str">"chunk"</span>][<span class="str">"bytes"</span>])
+    <span class="kw">if</span> chunk[<span class="str">"type"</span>] == <span class="str">"content_block_delta"</span>:
+        <span class="fn">print</span>(chunk[<span class="str">"delta"</span>][<span class="str">"text"</span>], end=<span class="str">""</span>, flush=<span class="num">True</span>)</div>
+          </div>
+          <div class="compare-card" style="border-color:rgba(139,92,246,.25);">
+            <div class="tag badge-amber" style="background:rgba(139,92,246,.14); color:#e9d5ff;">Variation 4 — save to file</div>
+            <div class="code"><span class="cm"># Save every generated email to disk</span>
+<span class="kw">import</span> datetime
+timestamp = datetime.datetime.<span class="fn">now</span>().<span class="fn">strftime</span>(<span class="str">"%Y%m%d_%H%M%S"</span>)
+filename = f<span class="str">"email_{timestamp}.txt"</span>
+<span class="kw">with</span> <span class="fn">open</span>(filename, <span class="str">"w"</span>) <span class="kw">as</span> f:
+    f.<span class="fn">write</span>(email)
+<span class="fn">print</span>(f<span class="str">"Saved to {filename}"</span>)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Common Errors -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Common Errors</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">AccessDeniedException</div>
+          <p>Your IAM user or role does not have <code>bedrock:InvokeModel</code> permission, or the model is not enabled. Fix: attach the <code>AmazonBedrockFullAccess</code> policy to your IAM user (for testing), and check Model access in the Bedrock console.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">ValidationException: model not supported in region</div>
+          <p>Claude 3.5 Sonnet is available in <code>us-east-1</code> and <code>us-west-2</code> as of mid-2024. Make sure your boto3 client region matches where you enabled the model. Change <code>region_name="us-east-1"</code> to match.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">NoCredentialsError</div>
+          <p>boto3 cannot find your AWS credentials. Run <code>aws configure</code>, or export the environment variables <code>AWS_ACCESS_KEY_ID</code>, <code>AWS_SECRET_ACCESS_KEY</code>, and <code>AWS_DEFAULT_REGION</code>.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">KeyError: 'content'</div>
+          <p>The model returned an error object instead of a generation. Print the full <code>response_body</code> to inspect: <code>print(response_body)</code>. Common cause is a malformed <code>request_body</code> or wrong <code>anthropic_version</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: AWS Lens -->
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>This demo uses a small slice of what Bedrock offers. Understanding where it sits in the bigger picture helps you know when to reach for other tools.</p>
+        <table>
+          <thead>
+            <tr><th>What you used</th><th>What it is</th><th>When to use it instead</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>invoke_model</code></td>
+              <td>Synchronous single call — waits for the full response</td>
+              <td>Short to medium outputs (&lt; 4 000 tokens). Simple scripts and APIs.</td>
+            </tr>
+            <tr>
+              <td><code>invoke_model_with_response_stream</code></td>
+              <td>Streams tokens as they are generated</td>
+              <td>Long outputs, chat UIs, latency-sensitive user-facing apps</td>
+            </tr>
+            <tr>
+              <td>Claude 3.5 Sonnet</td>
+              <td>Best balance of quality and speed in the Claude family</td>
+              <td>Use Haiku for high-volume/cheap tasks; Opus for complex reasoning</td>
+            </tr>
+            <tr>
+              <td>Bedrock vs. OpenAI direct API</td>
+              <td>Bedrock keeps data inside AWS VPC; IAM controls access</td>
+              <td>Prefer Bedrock when data residency and audit trails matter</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="visual" style="margin-top:16px;">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 160" role="img" aria-label="Bedrock service family showing invoke model, streaming, agents, and knowledge bases">
+            <rect x="20" y="30" width="670" height="100" rx="18" fill="rgba(139,92,246,0.06)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="355" y="58" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Amazon Bedrock</text>
+            <rect x="46" y="70" width="130" height="44" rx="12" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="111" y="90" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">invoke_model</text>
+            <text x="111" y="106" text-anchor="middle" fill="#64748b" font-size="9">← you are here</text>
+            <rect x="192" y="70" width="130" height="44" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text x="257" y="90" text-anchor="middle" fill="#dbeafe" font-size="10">Streaming</text>
+            <text x="257" y="106" text-anchor="middle" fill="#64748b" font-size="9">invoke_model_stream</text>
+            <rect x="338" y="70" width="130" height="44" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text x="403" y="90" text-anchor="middle" fill="#dbeafe" font-size="10">Agents</text>
+            <text x="403" y="106" text-anchor="middle" fill="#64748b" font-size="9">multi-step reasoning</text>
+            <rect x="484" y="70" width="190" height="44" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text x="579" y="90" text-anchor="middle" fill="#dbeafe" font-size="10">Knowledge Bases (RAG)</text>
+            <text x="579" y="106" text-anchor="middle" fill="#64748b" font-size="9">grounded on your documents</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9: Prompt Anatomy -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Prompt Anatomy</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The quality of the email depends entirely on how you structure the prompt. Here is what each part of <code>build_prompt()</code> does.</p>
+        <div class="compare">
+          <div class="compare-card" style="border-color:rgba(34,211,238,.25);">
+            <div class="tag" style="background:rgba(34,211,238,.12); color:#a5f3fc;">Role assignment</div>
+            <p>"You are an expert business writer." Sets the persona. Claude follows this strongly — it changes word choice, formality, and structure across the whole output.</p>
+          </div>
+          <div class="compare-card" style="border-color:rgba(139,92,246,.25);">
+            <div class="tag" style="background:rgba(139,92,246,.12); color:#e9d5ff;">Structured inputs</div>
+            <p>Labeling each field (<code>Subject:</code>, <code>Tone:</code>, <code>Key points:</code>) removes ambiguity. Claude does not have to guess what each line means.</p>
+          </div>
+        </div>
+        <div class="compare" style="margin-top:12px;">
+          <div class="compare-card" style="border-color:rgba(16,185,129,.25);">
+            <div class="tag badge-green">Requirements list</div>
+            <p>"Include a subject line at the top... end with a call to action... output ONLY the email text." Prevents Claude from adding meta-commentary or preambles like "Here is the email you requested:"</p>
+          </div>
+          <div class="compare-card" style="border-color:rgba(245,158,11,.25);">
+            <div class="tag badge-amber">Negative constraint</div>
+            <p>"Do NOT add any commentary outside the email itself." One explicit negative instruction is usually cleaner than trying to enumerate everything you want to avoid.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10: Pricing Note -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Cost and Quotas</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">How much does this demo cost?</div>
+          <p>Claude 3.5 Sonnet on Bedrock is priced per token. A typical email generation call uses roughly 300 input tokens and 350 output tokens. At current pricing (~$3 per 1M input tokens, ~$15 per 1M output tokens), one call costs about <strong>$0.006</strong> — less than a cent. Running the demo 1 000 times a day would cost around $6/day.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Limit type</th><th>Default</th><th>How to raise it</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Requests per minute (RPM)</td><td>50–200 depending on region</td><td>Submit a quota increase in Service Quotas console</td></tr>
+            <tr><td>Tokens per minute (TPM)</td><td>50 000 – 200 000</td><td>Same quota increase path</td></tr>
+            <tr><td>Max tokens per request</td><td>200 000 context window</td><td>Model hard limit — cannot be raised</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 11: Practice -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Hands-on drill</div>
+          <p>Run the script as-is first. Then attempt each of these modifications to build your muscle memory.</p>
+          <ul>
+            <li>Change <code>TONE</code> to <code>"urgent and direct"</code> and compare the output.</li>
+            <li>Add a fourth bullet point about a budget constraint. Does the email expand logically?</li>
+            <li>Change <code>max_tokens</code> to <code>200</code>. What gets cut off? Why does that matter?</li>
+            <li>Wrap the call in a <code>try/except ClientError as e: print(e.response["Error"])</code> block and trigger it by removing your credentials temporarily.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Observations to expect</summary>
+          <ul>
+            <li>Tone changes the opening sentence and action verb strength most noticeably.</li>
+            <li>A fourth bullet gets woven in naturally — Claude rarely just appends it.</li>
+            <li><code>max_tokens=200</code> cuts off mid-sentence. Always set this above your expected output length.</li>
+            <li>ClientError gives you an actionable error code like <code>AccessDeniedException</code> or <code>ThrottlingException</code>.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 12: Quiz -->
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Which boto3 method sends a prompt to a Bedrock model and waits for the full response?</strong>
+              <p><code>invoke_model()</code> on the <code>bedrock-runtime</code> client. Use <code>invoke_model_with_response_stream()</code> if you need tokens as they arrive.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why is <code>anthropic_version: "bedrock-2023-05-31"</code> required in the request body?</strong>
+              <p>It pins the request to a specific version of the Claude Messages API contract so Bedrock knows how to parse the payload — omitting it causes a validation error.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What causes an AccessDeniedException when calling invoke_model?</strong>
+              <p>Either the IAM principal lacks the <code>bedrock:InvokeModel</code> permission, or the model has not been enabled in the Bedrock console Model Access page for that region.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>boto3 + bedrock-runtime + a structured prompt is all you need to generate polished text with Claude. The code is short; the leverage is enormous. Prompt structure is the primary quality lever — label your inputs, set a role, and include negative constraints.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="../generative-ai-bedrock/03-text-generation-with-bedrock.html">
+        <span>&#8592;</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Text Generation with Bedrock</div>
+        </div>
+      </a>
+      <a class="next" href="02-demo-rekognition-detects-objects.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Demo — Rekognition Detects Objects</div>
+        </div>
+        <span>&#8594;</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 10 / Byte 1 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

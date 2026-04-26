@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Assistant App — Polly Voice Feature · AWS AI Beginner Byte 3 · Module 11</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Flow</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 3 · Module 11 · Mini Project: AI Assistant App</div>
+          <h1>Polly <span class="gradient">Voice Feature</span></h1>
+          <p>The second AI feature: a Flask route that receives summary text, sends it to Amazon Polly, and streams the MP3 audio directly back to the browser. The browser plays it through a native HTML5 audio element. No file system writes required.</p>
+          <div class="formula">POST /speak → summary text → Polly → MP3 bytes → return audio</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the flow</a>
+            <a class="btn" href="#code">Go to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing text flowing into Polly and returning an audio wave to the browser">
+            <defs>
+              <linearGradient id="heroGrad3" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.22)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.05)"/>
+              </linearGradient>
+              <marker id="h3Arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#10b981"/>
+              </marker>
+            </defs>
+
+            <!-- Text in -->
+            <rect x="20" y="34" width="140" height="48" rx="14" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.16)"/>
+            <text x="90" y="58" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">Summary text</text>
+            <text x="90" y="74" text-anchor="middle" fill="#64748b" font-size="8">"The article..."</text>
+
+            <line x1="160" y1="58" x2="199" y2="58" stroke="#10b981" stroke-width="2" marker-end="url(#h3Arrow)"/>
+            <text x="180" y="50" text-anchor="middle" fill="#10b981" font-size="7">POST /speak</text>
+
+            <!-- Flask -->
+            <rect x="200" y="34" width="160" height="48" rx="14" fill="url(#heroGrad3)" stroke="#10b981" stroke-width="1.8"/>
+            <text x="280" y="55" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Flask Route</text>
+            <text x="280" y="70" text-anchor="middle" fill="#94a3b8" font-size="8">synthesize_speech()</text>
+
+            <line x1="280" y1="82" x2="280" y2="122" stroke="#10b981" stroke-width="2" marker-end="url(#h3Arrow)"/>
+            <text x="292" y="108" fill="#94a3b8" font-size="8">boto3 Polly</text>
+
+            <!-- Polly -->
+            <rect x="160" y="122" width="240" height="58" rx="16" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="2"/>
+            <text x="280" y="148" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Amazon Polly</text>
+            <text x="280" y="164" text-anchor="middle" fill="#94a3b8" font-size="9">Joanna · mp3 · us-east-1</text>
+            <text x="280" y="174" text-anchor="middle" fill="#64748b" font-size="8">neural TTS engine</text>
+
+            <line x1="280" y1="180" x2="280" y2="218" stroke="#10b981" stroke-width="2" marker-end="url(#h3Arrow)"/>
+            <text x="294" y="204" fill="#86efac" font-size="8">AudioStream bytes</text>
+
+            <!-- Audio waveform -->
+            <rect x="100" y="218" width="360" height="58" rx="14" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="280" y="240" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Response: audio/mpeg</text>
+            <!-- Simple waveform drawing -->
+            <polyline points="120,262 130,255 140,268 150,250 160,268 170,256 180,264 190,252 200,268 210,256 220,264 230,252 240,268 250,256 260,264 270,252 280,268 290,256 300,264 310,252 320,268 330,256 340,264 350,252 360,268 370,258 380,264 390,258 400,262 410,260 420,262 430,260 440,263 450,261" stroke="#10b981" stroke-width="1.5" fill="none" opacity="0.7"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: The Pain -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why audio streaming is tricky</div>
+          <p>Audio data is binary. If you return it without the correct <code>Content-Type</code> header, the browser treats it as text and garbles it. If you try to save it to disk before returning it, you add latency and state management. The correct approach is streaming the bytes directly from the Polly response into the Flask response body with the right MIME type.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Mistake</th>
+              <th>Symptom</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Return raw bytes without Content-Type header</td>
+              <td>Browser displays garbage text, audio element fails silently</td>
+            </tr>
+            <tr>
+              <td>Save to disk then serve file</td>
+              <td>Works but leaks temp files; adds latency; breaks concurrency</td>
+            </tr>
+            <tr>
+              <td>Return base64 JSON instead of raw audio</td>
+              <td>Works but requires client-side decode; unnecessary complexity</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2: The Intuition -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Audio is just bytes with a label</div>
+          <p>An MP3 file is a sequence of bytes. The browser's audio element can consume those bytes over HTTP as long as the response says <code>Content-Type: audio/mpeg</code>. Amazon Polly's <code>AudioStream</code> is a readable stream of those exact bytes. Flask's <code>Response</code> object can wrap them directly. The browser never needs to know where the bytes came from.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Wrong approach</div>
+            <div class="code">audio_data = polly_response[<span class="str">"AudioStream"</span>].read()
+<span class="cm"># save to disk ...</span>
+<span class="kw">return</span> send_file(<span class="str">"output.mp3"</span>)</div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Correct approach</div>
+            <div class="code">audio_data = polly_response[<span class="str">"AudioStream"</span>].read()
+<span class="kw">return</span> Response(
+    audio_data,
+    mimetype=<span class="str">"audio/mpeg"</span>
+)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Formal Definition -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Amazon Polly SynthesizeSpeech</strong> is a synchronous API that converts a string of text (up to 3,000 characters per call) into audio bytes. The response includes an <code>AudioStream</code> object — a seekable byte stream you can read directly. The format is determined by the <code>OutputFormat</code> parameter.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Value used</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Text</code></td>
+              <td>The summary string from <code>/summarize</code></td>
+              <td>Max 3,000 chars; use SSML for longer texts with StartSpeechSynthesisTask</td>
+            </tr>
+            <tr>
+              <td><code>VoiceId</code></td>
+              <td><code>Joanna</code></td>
+              <td>Standard US English female. Try <code>Matthew</code> or <code>Amy</code> for variety.</td>
+            </tr>
+            <tr>
+              <td><code>OutputFormat</code></td>
+              <td><code>mp3</code></td>
+              <td>Use <code>ogg_vorbis</code> for Android or <code>pcm</code> for raw audio pipelines.</td>
+            </tr>
+            <tr>
+              <td><code>Engine</code></td>
+              <td><code>neural</code></td>
+              <td>Neural TTS sounds significantly more natural than <code>standard</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4: The Visual -->
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>Request Flow &amp; Browser Audio Wiring</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="Full request flow for the speak feature including browser audio player wiring">
+            <defs>
+              <marker id="flowArrow3" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#10b981"/>
+              </marker>
+              <marker id="flowArrow3b" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <!-- Row 1: Forward path -->
+            <text x="380" y="22" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Forward path: browser → Flask → Polly</text>
+
+            <rect x="20" y="40" width="130" height="52" rx="14" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="85" y="62" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">fetch("/speak")</text>
+            <text x="85" y="78" text-anchor="middle" fill="#64748b" font-size="8">body: &#123;text:summary&#125;</text>
+
+            <line x1="150" y1="66" x2="188" y2="66" stroke="#10b981" stroke-width="2" marker-end="url(#flowArrow3)"/>
+
+            <rect x="189" y="40" width="130" height="52" rx="14" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="254" y="62" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Flask /speak</text>
+            <text x="254" y="78" text-anchor="middle" fill="#64748b" font-size="8">extract text from body</text>
+
+            <line x1="319" y1="66" x2="357" y2="66" stroke="#10b981" stroke-width="2" marker-end="url(#flowArrow3)"/>
+
+            <rect x="358" y="40" width="130" height="52" rx="14" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="423" y="62" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">synthesize_speech</text>
+            <text x="423" y="78" text-anchor="middle" fill="#64748b" font-size="8">Joanna, mp3, neural</text>
+
+            <line x1="488" y1="66" x2="526" y2="66" stroke="#10b981" stroke-width="2" marker-end="url(#flowArrow3)"/>
+
+            <rect x="527" y="40" width="130" height="52" rx="14" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2"/>
+            <text x="592" y="62" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Polly API</text>
+            <text x="592" y="78" text-anchor="middle" fill="#64748b" font-size="8">AudioStream bytes</text>
+
+            <!-- Divider -->
+            <line x1="20" y1="120" x2="740" y2="120" stroke="rgba(255,255,255,0.07)" stroke-width="1" stroke-dasharray="4,4"/>
+            <text x="380" y="140" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Return path: Polly → Flask → Browser audio element</text>
+
+            <rect x="527" y="158" width="130" height="52" rx="14" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="592" y="177" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">AudioStream</text>
+            <text x="592" y="192" text-anchor="middle" fill="#64748b" font-size="8">.read() → bytes</text>
+
+            <line x1="527" y1="184" x2="489" y2="184" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow3b)"/>
+
+            <rect x="358" y="158" width="130" height="52" rx="14" fill="rgba(34,211,238,0.06)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="423" y="177" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">Flask Response</text>
+            <text x="423" y="192" text-anchor="middle" fill="#64748b" font-size="8">mimetype=audio/mpeg</text>
+
+            <line x1="358" y1="184" x2="320" y2="184" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow3b)"/>
+
+            <rect x="189" y="158" width="130" height="52" rx="14" fill="rgba(34,211,238,0.06)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="254" y="177" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">HTTP response</text>
+            <text x="254" y="192" text-anchor="middle" fill="#64748b" font-size="8">Content-Type: audio/mpeg</text>
+
+            <line x1="189" y1="184" x2="151" y2="184" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowArrow3b)"/>
+
+            <rect x="20" y="158" width="130" height="52" rx="14" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="85" y="177" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">Browser fetch()</text>
+            <text x="85" y="192" text-anchor="middle" fill="#64748b" font-size="8">response.blob()</text>
+
+            <!-- Browser audio player wiring -->
+            <text x="380" y="240" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Browser-side: Blob URL → audio element</text>
+
+            <rect x="20" y="258" width="720" height="82" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+            <text x="85" y="284" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">blob = await response.blob();</text>
+            <text x="85" y="300" text-anchor="middle" fill="#94a3b8" font-size="9" class="mono">url = URL.createObjectURL(blob);</text>
+            <line x1="230" y1="289" x2="268" y2="289" stroke="#22d3ee" stroke-width="1.5"/>
+            <polygon points="268,285 278,289 268,293" fill="#22d3ee"/>
+            <rect x="278" y="272" width="200" height="40" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="378" y="291" text-anchor="middle" fill="#86efac" font-size="9" class="mono">audio.src = url;</text>
+            <text x="378" y="305" text-anchor="middle" fill="#64748b" font-size="8">set src on &lt;audio&gt; element</text>
+            <line x1="478" y1="292" x2="516" y2="292" stroke="#10b981" stroke-width="1.5"/>
+            <polygon points="516,288 526,292 516,296" fill="#10b981"/>
+            <rect x="526" y="272" width="190" height="40" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="621" y="291" text-anchor="middle" fill="#fde68a" font-size="9" class="mono">audio.play();</text>
+            <text x="621" y="305" text-anchor="middle" fill="#64748b" font-size="8">plays immediately</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">The browser creates a temporary Blob URL from the raw audio bytes, assigns it to the <code>&lt;audio&gt;</code> element's <code>src</code>, and calls <code>play()</code>. No server-side file storage needed.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: The Code -->
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The complete <code>/speak</code> route plus the JavaScript needed in the browser to play the returned audio.</p>
+        <div class="compare">
+          <div class="compare-card good">
+            <div class="tag badge-green">Flask route — app.py</div>
+            <div class="code"><span class="kw">from</span> flask <span class="kw">import</span> Response
+
+polly = boto3.client(<span class="str">"polly"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+<span class="ann">@app.route</span>(<span class="str">"/speak"</span>, methods=[<span class="str">"POST"</span>])
+<span class="kw">def</span> <span class="fn">speak</span>():
+    data = request.get_json(force=<span class="num">True</span>)
+    text = data.get(<span class="str">"text"</span>, <span class="str">""</span>).strip()
+
+    <span class="kw">if not</span> text:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: <span class="str">"No text provided"</span>}), <span class="num">400</span>
+
+    <span class="kw">try</span>:
+        response = polly.synthesize_speech(
+            Text=text,
+            VoiceId=<span class="str">"Joanna"</span>,
+            OutputFormat=<span class="str">"mp3"</span>,
+            Engine=<span class="str">"neural"</span>,
+        )
+        audio_bytes = response[<span class="str">"AudioStream"</span>].read()
+        <span class="kw">return</span> Response(
+            audio_bytes,
+            mimetype=<span class="str">"audio/mpeg"</span>,
+        )
+    <span class="kw">except</span> Exception <span class="kw">as</span> e:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: str(e)}), <span class="num">500</span></div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-blue">Browser JS — templates/index.html</div>
+            <div class="code"><span class="cm">// Call from your Speak button handler</span>
+<span class="kw">async function</span> <span class="fn">speakSummary</span>(summaryText) {
+  <span class="kw">const</span> res = <span class="kw">await</span> fetch(<span class="str">"/speak"</span>, {
+    method: <span class="str">"POST"</span>,
+    headers: {<span class="str">"Content-Type"</span>: <span class="str">"application/json"</span>},
+    body: JSON.stringify({text: summaryText}),
+  });
+
+  <span class="kw">if</span> (!res.ok) {
+    console.error(<span class="str">"Polly error"</span>, <span class="kw">await</span> res.text());
+    <span class="kw">return</span>;
+  }
+
+  <span class="kw">const</span> blob = <span class="kw">await</span> res.blob();
+  <span class="kw">const</span> url = URL.createObjectURL(blob);
+  <span class="kw">const</span> audio = document.getElementById(<span class="str">"audioPlayer"</span>);
+  audio.src = url;
+  audio.play();
+}
+
+<span class="cm">// HTML: &lt;audio id="audioPlayer" controls&gt;&lt;/audio&gt;</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Under the Hood -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Neural vs Standard TTS engine</div>
+          <p>Polly has two TTS engines. The <code>standard</code> engine uses concatenative synthesis — it stitches pre-recorded phoneme fragments together. The <code>neural</code> engine uses a deep learning model trained end-to-end. Neural sounds significantly more natural with appropriate prosody, emotion, and intonation. It costs slightly more per character but the quality difference is substantial.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Engine</th>
+              <th>Quality</th>
+              <th>Voices available</th>
+              <th>When to use</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>standard</code></td>
+              <td>Good, slightly robotic</td>
+              <td>All voices</td>
+              <td>High volume, cost-sensitive</td>
+            </tr>
+            <tr>
+              <td><code>neural</code></td>
+              <td>Very natural, expressive</td>
+              <td>Subset of voices (Joanna, Matthew, Amy, etc.)</td>
+              <td>User-facing audio — use this for the mini-project</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 7: Mental Model -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Polly as a pipe: text in, sound out</h3>
+        <p>Think of Polly as a high-quality pipe: text goes in one end, audio bytes come out the other. Your Flask route is the plumbing that connects the browser's text data to that pipe and routes the audio bytes back to the browser. The browser's audio element is just a speaker attached to the end of the pipe.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Pipeline mental model: text input through Polly pipe to audio output">
+            <rect x="20" y="50" width="120" height="60" rx="16" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="80" y="78" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="700">Text string</text>
+            <text x="80" y="96" text-anchor="middle" fill="#64748b" font-size="9">"The article..."</text>
+
+            <rect x="170" y="68" width="380" height="28" rx="14" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="2"/>
+            <text x="360" y="86" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">Polly Neural TTS Engine</text>
+
+            <!-- pipe joints -->
+            <line x1="140" y1="80" x2="170" y2="82" stroke="#10b981" stroke-width="3"/>
+            <line x1="550" y1="82" x2="580" y2="80" stroke="#10b981" stroke-width="3"/>
+
+            <rect x="580" y="50" width="160" height="60" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="660" y="74" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">MP3 bytes</text>
+            <text x="660" y="90" text-anchor="middle" fill="#64748b" font-size="8">audio/mpeg</text>
+            <!-- simple waveform -->
+            <polyline points="594,103 600,97 606,108 612,94 618,108 624,98 630,106 636,94 642,108 648,98 654,106 660,94 666,108 672,98 678,106 684,94 690,108 696,100 700,104 706,101 712,104 718,101 722,103" stroke="#10b981" stroke-width="1.2" fill="none" opacity="0.8"/>
+
+            <text x="360" y="140" text-anchor="middle" fill="#64748b" font-size="10">Input: up to 3,000 characters per call · Output: audio/mpeg stream</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Read the <code>AudioStream</code> exactly once with <code>.read()</code>, wrap the bytes in a Flask <code>Response</code> with <code>mimetype="audio/mpeg"</code>, and the browser does the rest.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: AWS Lens -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Amazon Polly is in the <strong>Machine Learning</strong> service family. It is entirely managed — no model hosting, no GPU provisioning. Billing is per character synthesized. Polly integrates naturally with other services: S3 for async output, CloudFront for audio CDN delivery, and Lambda for serverless TTS pipelines.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Polly concept</th>
+              <th>What it means</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>VoiceId</td>
+              <td>Named voice persona (Joanna, Matthew, Amy, etc.). Different voices support different engines.</td>
+            </tr>
+            <tr>
+              <td>OutputFormat</td>
+              <td>Audio codec: <code>mp3</code>, <code>ogg_vorbis</code>, <code>pcm</code>, or <code>json</code> (speech marks only).</td>
+            </tr>
+            <tr>
+              <td>SpeechMarkTypes</td>
+              <td>Optional metadata stream (word timestamps, sentence boundaries) useful for karaoke-style highlighting.</td>
+            </tr>
+            <tr>
+              <td>SSML</td>
+              <td>Speech Synthesis Markup Language for controlling rate, pitch, pauses, and pronunciation.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 9: Decision Notes -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Notes</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use SynthesizeSpeech (sync) when</div>
+            <ul>
+              <li>Text is under 3,000 characters</li>
+              <li>You need the audio immediately in the HTTP response</li>
+              <li>No long-term storage of the audio file is needed</li>
+              <li>Low latency matters (neural synthesis is typically under 2 seconds)</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use StartSpeechSynthesisTask (async) when</div>
+            <ul>
+              <li>Text exceeds 3,000 characters</li>
+              <li>Output needs to be stored in S3 for reuse</li>
+              <li>You are processing many documents in a batch pipeline</li>
+              <li>You want speech marks (timestamps) alongside audio</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10: Pitfalls -->
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Neural engine not available for all voices</div>
+          <p>Not every Polly voice supports the <code>neural</code> engine. If you use a non-neural voice with <code>Engine="neural"</code> you get an <code>InvalidParameterValue</code> error. Stick to <code>Joanna</code>, <code>Matthew</code>, or <code>Amy</code> for neural, or drop to <code>Engine="standard"</code>.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — 3,000 character limit</div>
+          <p>SynthesizeSpeech silently fails or raises an error if text exceeds 3,000 characters. Truncate or split long summaries before sending to Polly if you can't guarantee length.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — CORS on the audio response</div>
+          <p>If your frontend and Flask server are on different origins (different ports during development), the browser blocks the audio response. Either run both on the same origin or add <code>flask-cors</code> with <code>CORS(app)</code>.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Testing tip</div>
+          <p>Test the <code>/speak</code> endpoint with curl and redirect the output to a file: <code>curl -s -X POST http://localhost:5000/speak -H "Content-Type: application/json" -d '&#123;"text":"Hello world"&#125;' &gt; test.mp3</code> then open <code>test.mp3</code> in any audio player to confirm it sounds correct.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11: Practice -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Voice feature drill</div>
+          <ul>
+            <li>Add the <code>/speak</code> route to <code>app.py</code> alongside the existing <code>/summarize</code> route.</li>
+            <li>Test with curl to a file: <code>curl -X POST http://localhost:5000/speak -H "Content-Type: application/json" -d '&#123;"text":"AWS Polly converts text to speech."&#125;' &gt; test.mp3</code></li>
+            <li>Play <code>test.mp3</code> — you should hear Joanna's voice.</li>
+            <li>Change <code>VoiceId</code> to <code>"Matthew"</code> and compare.</li>
+            <li>Change <code>Engine</code> to <code>"standard"</code> and notice the quality difference.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Voice IDs that support neural engine</summary>
+          <p>US English: Joanna, Matthew, Ivy, Kendra, Kimberly, Salli, Joey, Justin, Kevin, Ruth, Stephen.<br>
+          UK English: Amy, Emma, Brian, Arthur.<br>
+          Check the Polly docs for the full list — it grows with each service update.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 12: Quiz -->
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What MIME type must the Flask response use for Polly audio?</strong>
+              <p><code>audio/mpeg</code> — this tells the browser to treat the bytes as MP3 audio, enabling the HTML5 audio element to play it directly.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>How does the browser turn raw bytes into playable audio without saving to disk?</strong>
+              <p>Call <code>response.blob()</code>, then <code>URL.createObjectURL(blob)</code> to create a temporary in-memory URL, assign it to <code>audio.src</code>, and call <code>audio.play()</code>.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the per-call text length limit for SynthesizeSpeech?</strong>
+              <p>3,000 characters. For longer text, use <code>StartSpeechSynthesisTask</code> which outputs asynchronously to S3.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Polly returns raw audio bytes. Return them directly with <code>mimetype="audio/mpeg"</code>. In the browser, turn the response into a Blob URL and play it. Neural engine, Joanna voice, mp3 format — three parameters, one line of boto3.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="02-bedrock-summary-feature.html">
+        <span style="font-size:20px;">←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Bedrock Summary Feature</div>
+        </div>
+      </a>
+      <a class="next" href="04-textract-data-extraction.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Textract Data Extraction</div>
+        </div>
+        <span style="font-size:20px;">→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 11 / Byte 3 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,34 +1,23 @@
 # AWS AI Beginner
 
-Standalone course content workspace — 11-module survey course, 46 bytes, v2 standard.
-
-Open any `.html` file directly in a browser — no build step required.
+Standalone course content — 11 modules, 46 bytes, v2 standard. Open any `.html` file directly in a browser, no build step required.
 
 ## Modules
 
-```text
-aws-ai-beginner/
-├── README.md
-└── bytes/
-    ├── ai-basics/               ← Module 1: AI Basics (5 bytes)
-    │   ├── 01-what-is-ai-ml-genai.html
-    │   ├── 02-real-world-ai.html
-    │   ├── 03-ai-in-your-daily-life.html
-    │   ├── 04-what-is-a-model.html
-    │   ├── 05-ai-vs-traditional-software.html
-    │   └── byte-template.css
-    ├── intro-to-aws-ai/         ← Module 2: Intro to AWS AI (3 bytes)
-    │   ├── 01-what-is-aws.html
-    │   ├── 02-aws-ai-service-map.html
-    │   ├── 03-managed-ai-vs-build-your-own.html
-    │   └── byte-template.css
-    └── generative-ai-bedrock/   ← Module 3: Generative AI — Bedrock (3/6 bytes)
-        ├── 01-bedrock-overview.html
-        ├── 02-bedrock-model-catalog.html
-        ├── 03-text-generation-with-bedrock.html
-        └── byte-template.css
-```
+| # | Module | Dir | Bytes |
+|---|--------|-----|-------|
+| 1 | AI Basics | `bytes/ai-basics/` | 5 |
+| 2 | Intro to AWS AI | `bytes/intro-to-aws-ai/` | 3 |
+| 3 | Generative AI — Bedrock | `bytes/generative-ai-bedrock/` | 6 |
+| 4 | Image & Video AI — Rekognition | `bytes/rekognition/` | 4 |
+| 5 | Speech AI — Polly + Transcribe | `bytes/polly-transcribe/` | 6 |
+| 6 | Language AI — Comprehend | `bytes/comprehend/` | 4 |
+| 7 | Document AI — Textract | `bytes/textract/` | 4 |
+| 8 | Chatbots — Lex | `bytes/lex/` | 3 |
+| 9 | Prediction AI — SageMaker | `bytes/sagemaker/` | 3 |
+| 10 | Hands-on Demos | `bytes/demos/` | 3 |
+| 11 | Mini Project — AI Assistant App | `bytes/ai-assistant-app/` | 5 |
 
 ## v2 Byte Standard
 
-Each byte: ≥4 SVG visuals, hero diagram mandatory, 12-section zero-to-genius flow, quiz at end.
+Each byte: ≥4 SVG visuals, hero diagram mandatory, 12-section zero-to-genius flow (Pain → Intuition → Definition → Visual → Code → Under the Hood → Mental Model → AWS Lens → Decision Framework → Pitfalls → Practice → Quiz), reviewer-gated DoD.

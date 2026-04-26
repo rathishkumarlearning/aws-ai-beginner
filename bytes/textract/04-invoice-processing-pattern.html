@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Invoice Processing Pattern — AWS AI Beginner Byte 4 · Module 7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 4 · Module 7 · Document AI: Textract</div>
+          <h1>Invoice Processing <span class="gradient">Pattern</span></h1>
+          <p>Amazon Textract's <code>AnalyzeExpense</code> API is purpose-built for financial documents. It extracts structured fields like vendor name, invoice date, and total amounts — plus individual line items — without any custom parsing. Combine it with Lambda and DynamoDB to build a fully automated accounts-payable pipeline.</p>
+          <div class="formula">invoice → analyze_expense() → {VendorName, InvoiceDate, Total, LineItems[]}</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the pipeline</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram: invoice document going into AnalyzeExpense and producing structured vendor and line-item fields">
+            <defs>
+              <linearGradient id="inv1" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(248,152,32,0.28)"/>
+                <stop offset="100%" stop-color="rgba(248,152,32,0.06)"/>
+              </linearGradient>
+              <marker id="h4Arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Invoice doc -->
+            <rect x="14" y="20" width="110" height="260" rx="14" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+            <text x="69" y="46" text-anchor="middle" fill="#fed7aa" font-size="10" font-weight="900">INVOICE</text>
+            <text x="69" y="64" text-anchor="middle" fill="#64748b" font-size="9">Acme Corp</text>
+            <text x="69" y="80" text-anchor="middle" fill="#64748b" font-size="9">Date: 2024-03-15</text>
+            <line x1="24" y1="90" x2="114" y2="90" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <!-- line items table sketch -->
+            <text x="69" y="108" text-anchor="middle" fill="#64748b" font-size="9">Widget A   $200</text>
+            <text x="69" y="122" text-anchor="middle" fill="#64748b" font-size="9">Service B  $640</text>
+            <text x="69" y="136" text-anchor="middle" fill="#64748b" font-size="9">Hardware C $400</text>
+            <line x1="24" y1="144" x2="114" y2="144" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text x="69" y="162" text-anchor="middle" fill="#fed7aa" font-size="9" font-weight="700">Total: $1,240.00</text>
+            <!-- Arrow to AnalyzeExpense -->
+            <line x1="124" y1="150" x2="168" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#h4Arr)"/>
+            <!-- AnalyzeExpense box -->
+            <rect x="170" y="118" width="90" height="64" rx="12" fill="url(#inv1)" stroke="#f89820" stroke-width="2"/>
+            <text x="215" y="147" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="900">Analyze</text>
+            <text x="215" y="163" text-anchor="middle" fill="#fed7aa" font-size="11">Expense</text>
+            <!-- Arrow to fields -->
+            <line x1="260" y1="138" x2="292" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#h4Arr)"/>
+            <line x1="260" y1="150" x2="292" y2="150" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#h4Arr)"/>
+            <line x1="260" y1="162" x2="292" y2="220" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#h4Arr)"/>
+            <!-- Output blocks -->
+            <rect x="294" y="56" width="76" height="48" rx="10" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="332" y="76" text-anchor="middle" fill="#86efac" font-size="10" font-weight="900">Summary</text>
+            <text x="332" y="92" text-anchor="middle" fill="#6ee7b7" font-size="9">Fields</text>
+
+            <rect x="294" y="126" width="76" height="48" rx="10" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="332" y="146" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="900">Line Item</text>
+            <text x="332" y="162" text-anchor="middle" fill="#fcd34d" font-size="9">Groups</text>
+
+            <rect x="294" y="196" width="76" height="48" rx="10" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="332" y="216" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="900">Confidence</text>
+            <text x="332" y="232" text-anchor="middle" fill="#a78bfa" font-size="9">per field</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Manual invoice processing is expensive and error-prone</div>
+          <p>Accounts-payable teams in mid-size companies spend hours each day manually keying invoice data — vendor names, dates, amounts, line items — into ERP systems. The work is repetitive, error-prone, and does not scale. Template-based OCR approaches break when vendors change invoice layouts. <code>AnalyzeExpense</code> solves this with a model trained specifically on financial documents across thousands of vendor formats.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Approach</th><th>Accuracy</th><th>Scalability</th><th>Vendor format changes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Manual data entry</td><td>~98% (human error)</td><td>Poor — linear cost</td><td>No impact (human adapts)</td></tr>
+            <tr><td>Template OCR</td><td>High if template matches</td><td>Good</td><td>Template re-mapping required</td></tr>
+            <tr><td>AnalyzeExpense</td><td>High — model-based</td><td>Excellent — API call</td><td>Robust — no template needed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p><code>AnalyzeExpense</code> understands the semantic meaning of financial document fields. It does not just find text near the word "Total" — it has a learned model for what constitutes a vendor name, an invoice date, a subtotal, and a line item description in the context of real-world invoices and receipts. The output is pre-structured into <strong>SummaryFields</strong> (header-level data) and <strong>LineItemGroups</strong> (repeating row data).</p>
+        </div>
+        <div class="chips">
+          <span class="chip">SummaryFields</span>
+          <span class="chip">LineItemGroups</span>
+          <span class="chip">LineItems</span>
+          <span class="chip">LineItemExpenseFields</span>
+          <span class="chip">Type.Text</span>
+          <span class="chip">ValueDetection.Text</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3 API Structure -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><code>AnalyzeExpense</code> returns an <code>ExpenseDocuments</code> list (one per detected document in the input). Each <code>ExpenseDocument</code> has two top-level structures:</p>
+        <table>
+          <thead>
+            <tr><th>Structure</th><th>What it contains</th><th>Examples</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>SummaryFields[]</code></td><td>Header-level fields with Type and Value</td><td>VENDOR_NAME, INVOICE_RECEIPT_DATE, TOTAL, SUBTOTAL, TAX, DUE_DATE</td></tr>
+            <tr><td><code>LineItemGroups[]</code></td><td>Groups of line items, each a list of fields</td><td>ITEM, DESCRIPTION, UNIT_PRICE, QUANTITY, EXPENSE_ROW</td></tr>
+          </tbody>
+        </table>
+        <p>Each field has <code>Type.Text</code> (the field name), <code>ValueDetection.Text</code> (the extracted value), and <code>ValueDetection.Confidence</code>.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="ExpenseDocument structure: SummaryFields on the left and LineItemGroups on the right">
+            <defs>
+              <marker id="expArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Root -->
+            <rect x="300" y="20" width="160" height="46" rx="14" fill="rgba(248,152,32,0.16)" stroke="#f89820" stroke-width="2"/>
+            <text x="380" y="48" text-anchor="middle" fill="#fdba74" font-size="13" font-weight="900">ExpenseDocument</text>
+            <!-- Lines -->
+            <line x1="330" y1="66" x2="230" y2="110" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#expArr)"/>
+            <line x1="430" y1="66" x2="530" y2="110" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#expArr)"/>
+            <!-- SummaryFields -->
+            <rect x="80" y="112" width="300" height="72" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="2"/>
+            <text x="230" y="136" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">SummaryFields[ ]</text>
+            <text x="230" y="154" text-anchor="middle" fill="#6ee7b7" font-size="11">VENDOR_NAME · INVOICE_RECEIPT_DATE</text>
+            <text x="230" y="170" text-anchor="middle" fill="#6ee7b7" font-size="11">TOTAL · SUBTOTAL · TAX · DUE_DATE</text>
+            <!-- LineItemGroups -->
+            <rect x="400" y="112" width="300" height="72" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="550" y="136" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">LineItemGroups[ ]</text>
+            <text x="550" y="154" text-anchor="middle" fill="#fcd34d" font-size="11">→ LineItems[ ]</text>
+            <text x="550" y="170" text-anchor="middle" fill="#fcd34d" font-size="11">ITEM · QUANTITY · UNIT_PRICE · EXPENSE_ROW</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4 Visual Pipeline -->
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual — End-to-End Invoice Pipeline</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 240" role="img" aria-label="Full invoice automation pipeline: S3 upload, Lambda trigger, Textract AnalyzeExpense, validation, DynamoDB storage, optional A2I review">
+            <defs>
+              <marker id="pipeArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="pipeArrR" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#f43f5e"/>
+              </marker>
+            </defs>
+            <!-- Step boxes -->
+            <rect x="10" y="90" width="100" height="60" rx="14" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="60" y="116" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="900">S3 Bucket</text>
+            <text x="60" y="132" text-anchor="middle" fill="#67e8f9" font-size="10">invoice.pdf</text>
+            <text x="60" y="148" text-anchor="middle" fill="#64748b" font-size="9">PUT event</text>
+            <line x1="110" y1="120" x2="148" y2="120" stroke="#22d3ee" stroke-width="2" marker-end="url(#pipeArr)"/>
+
+            <rect x="150" y="90" width="100" height="60" rx="14" fill="rgba(248,152,32,0.12)" stroke="#f89820" stroke-width="2"/>
+            <text x="200" y="116" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="900">Lambda</text>
+            <text x="200" y="132" text-anchor="middle" fill="#fed7aa" font-size="10">Trigger</text>
+            <text x="200" y="148" text-anchor="middle" fill="#64748b" font-size="9">starts extraction</text>
+            <line x1="250" y1="120" x2="288" y2="120" stroke="#22d3ee" stroke-width="2" marker-end="url(#pipeArr)"/>
+
+            <rect x="290" y="90" width="120" height="60" rx="14" fill="rgba(248,152,32,0.18)" stroke="#f89820" stroke-width="2.5"/>
+            <text x="350" y="114" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="900">Textract</text>
+            <text x="350" y="130" text-anchor="middle" fill="#fed7aa" font-size="11">AnalyzeExpense</text>
+            <text x="350" y="146" text-anchor="middle" fill="#64748b" font-size="9">SummaryFields</text>
+            <line x1="410" y1="120" x2="448" y2="120" stroke="#22d3ee" stroke-width="2" marker-end="url(#pipeArr)"/>
+
+            <rect x="450" y="90" width="100" height="60" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="500" y="116" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Validate</text>
+            <text x="500" y="132" text-anchor="middle" fill="#fcd34d" font-size="10">confidence</text>
+            <text x="500" y="148" text-anchor="middle" fill="#64748b" font-size="9">business rules</text>
+
+            <!-- High confidence path -->
+            <line x1="550" y1="108" x2="596" y2="90" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#pipeArr)"/>
+            <text x="568" y="102" fill="#64748b" font-size="9">pass</text>
+            <rect x="598" y="70" width="90" height="40" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="643" y="96" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">DynamoDB</text>
+
+            <!-- Low confidence path -->
+            <line x1="550" y1="138" x2="596" y2="158" stroke="#f43f5e" stroke-width="1.8" marker-end="url(#pipeArrR)"/>
+            <text x="568" y="158" fill="#f43f5e" font-size="9">low conf</text>
+            <rect x="598" y="148" width="90" height="40" rx="12" fill="rgba(244,63,94,0.14)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="643" y="174" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="900">A2I Review</text>
+
+            <!-- Labels -->
+            <text x="60" y="78" text-anchor="middle" fill="#64748b" font-size="10">1</text>
+            <text x="200" y="78" text-anchor="middle" fill="#64748b" font-size="10">2</text>
+            <text x="350" y="78" text-anchor="middle" fill="#64748b" font-size="10">3</text>
+            <text x="500" y="78" text-anchor="middle" fill="#64748b" font-size="10">4</text>
+            <text x="643" y="60" text-anchor="middle" fill="#64748b" font-size="10">5a — store</text>
+            <text x="643" y="148" text-anchor="middle" fill="#64748b" font-size="10">5b — review</text>
+
+            <text x="380" y="218" text-anchor="middle" fill="#64748b" font-size="11">High-confidence invoices flow directly to DynamoDB; uncertain ones route to human review via Amazon A2I.</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5 Code -->
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code — AnalyzeExpense</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The <code>analyze_expense</code> call extracts SummaryFields (vendor, date, total) and LineItemGroups (per-row line items) in one API call. Parse them independently — SummaryFields is a flat list; LineItemGroups is nested.</p>
+        <div class="code"><span class="kw">import</span> boto3
+
+textract = boto3.client(<span class="str">"textract"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+response = textract.<span class="fn">analyze_expense</span>(
+    Document={
+        <span class="str">"S3Object"</span>: {
+            <span class="str">"Bucket"</span>: <span class="str">"ap-invoices"</span>,
+            <span class="str">"Name"</span>: <span class="str">"acme-invoice-2024-03.pdf"</span>
+        }
+    }
+)
+
+<span class="cm"># Each detected document (usually 1 per invoice file)</span>
+<span class="kw">for</span> expense_doc <span class="kw">in</span> response[<span class="str">"ExpenseDocuments"</span>]:
+
+    <span class="cm"># ---- SummaryFields (header data) ----</span>
+    summary = {}
+    <span class="kw">for</span> field <span class="kw">in</span> expense_doc[<span class="str">"SummaryFields"</span>]:
+        field_type  = field[<span class="str">"Type"</span>][<span class="str">"Text"</span>]
+        field_value = field[<span class="str">"ValueDetection"</span>][<span class="str">"Text"</span>]
+        confidence  = field[<span class="str">"ValueDetection"</span>][<span class="str">"Confidence"</span>]
+        summary[field_type] = {<span class="str">"value"</span>: field_value, <span class="str">"conf"</span>: confidence}
+
+    vendor = summary.<span class="fn">get</span>(<span class="str">"VENDOR_NAME"</span>, {}).<span class="fn">get</span>(<span class="str">"value"</span>, <span class="str">"UNKNOWN"</span>)
+    date   = summary.<span class="fn">get</span>(<span class="str">"INVOICE_RECEIPT_DATE"</span>, {}).<span class="fn">get</span>(<span class="str">"value"</span>, <span class="str">""</span>)
+    total  = summary.<span class="fn">get</span>(<span class="str">"TOTAL"</span>, {}).<span class="fn">get</span>(<span class="str">"value"</span>, <span class="str">"0"</span>)
+
+    print(<span class="fn">f</span><span class="str">"Vendor : {vendor}"</span>)
+    print(<span class="fn">f</span><span class="str">"Date   : {date}"</span>)
+    print(<span class="fn">f</span><span class="str">"Total  : {total}"</span>)
+
+    <span class="cm"># ---- LineItemGroups (repeating rows) ----</span>
+    print(<span class="str">"\nLine Items:"</span>)
+    <span class="kw">for</span> group <span class="kw">in</span> expense_doc[<span class="str">"LineItemGroups"</span>]:
+        <span class="kw">for</span> line_item <span class="kw">in</span> group[<span class="str">"LineItems"</span>]:
+            row_fields = {}
+            <span class="kw">for</span> field <span class="kw">in</span> line_item[<span class="str">"LineItemExpenseFields"</span>]:
+                ftype  = field[<span class="str">"Type"</span>][<span class="str">"Text"</span>]
+                fvalue = field[<span class="str">"ValueDetection"</span>][<span class="str">"Text"</span>]
+                row_fields[ftype] = fvalue
+            desc  = row_fields.<span class="fn">get</span>(<span class="str">"ITEM"</span>, row_fields.<span class="fn">get</span>(<span class="str">"EXPENSE_ROW"</span>, <span class="str">""</span>))
+            qty   = row_fields.<span class="fn">get</span>(<span class="str">"QUANTITY"</span>, <span class="str">"1"</span>)
+            price = row_fields.<span class="fn">get</span>(<span class="str">"UNIT_PRICE"</span>, <span class="str">""</span>)
+            print(<span class="fn">f</span><span class="str">"  {desc:<30} qty={qty}  price={price}"</span>)
+
+<span class="cm"># Output example:
+# Vendor : Acme Corporation
+# Date   : 2024-03-15
+# Total  : $1,240.00
+#
+# Line Items:
+#   Widget A                       qty=2    price=$100.00
+#   Service B                      qty=1    price=$640.00
+#   Hardware C                     qty=1    price=$400.00</span></div>
+      </div>
+    </section>
+
+    <!-- Section 6 SummaryFields Reference -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>SummaryField Type Reference</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Textract normalizes many field names across different invoice formats to a standard set of <code>Type.Text</code> values. Knowing these lets you write vendor-agnostic extraction code.</p>
+        <table>
+          <thead>
+            <tr><th>Type.Text</th><th>Meaning</th><th>Example value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>VENDOR_NAME</code></td><td>Supplier company name</td><td>"Acme Corporation"</td></tr>
+            <tr><td><code>VENDOR_ADDRESS</code></td><td>Supplier address</td><td>"123 Main St, NY 10001"</td></tr>
+            <tr><td><code>INVOICE_RECEIPT_ID</code></td><td>Invoice or receipt number</td><td>"INV-2024-00342"</td></tr>
+            <tr><td><code>INVOICE_RECEIPT_DATE</code></td><td>Document issue date</td><td>"2024-03-15"</td></tr>
+            <tr><td><code>DUE_DATE</code></td><td>Payment due date</td><td>"2024-04-15"</td></tr>
+            <tr><td><code>SUBTOTAL</code></td><td>Pre-tax total</td><td>"$1,100.00"</td></tr>
+            <tr><td><code>TAX</code></td><td>Tax amount</td><td>"$140.00"</td></tr>
+            <tr><td><code>TOTAL</code></td><td>Grand total (inc. tax)</td><td>"$1,240.00"</td></tr>
+            <tr><td><code>PAYMENT_TERMS</code></td><td>Payment terms string</td><td>"Net 30"</td></tr>
+            <tr><td><code>RECEIVER_NAME</code></td><td>Bill-to party name</td><td>"XYZ Ltd"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 7 Building the Pipeline -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Building the Pipeline</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A production-grade invoice pipeline has four stages: upload, extract, validate, and store. Low-confidence documents branch to human review before storage.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img" aria-label="Four-stage pipeline detail: upload to S3, Lambda calls AnalyzeExpense, confidence validation, DynamoDB storage and A2I branch">
+            <defs>
+              <marker id="plArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="plArrR" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#f43f5e"/>
+              </marker>
+            </defs>
+            <!-- Stage 1 -->
+            <rect x="10" y="110" width="130" height="60" rx="14" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="75" y="132" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="900">1. Upload</text>
+            <text x="75" y="150" text-anchor="middle" fill="#67e8f9" font-size="10">S3 PutObject</text>
+            <text x="75" y="164" text-anchor="middle" fill="#64748b" font-size="10">triggers Lambda</text>
+            <line x1="140" y1="140" x2="178" y2="140" stroke="#22d3ee" stroke-width="2" marker-end="url(#plArr)"/>
+
+            <!-- Stage 2 -->
+            <rect x="180" y="110" width="130" height="60" rx="14" fill="rgba(248,152,32,0.12)" stroke="#f89820" stroke-width="2"/>
+            <text x="245" y="132" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="900">2. Extract</text>
+            <text x="245" y="150" text-anchor="middle" fill="#fed7aa" font-size="10">analyze_expense()</text>
+            <text x="245" y="164" text-anchor="middle" fill="#64748b" font-size="10">parse SummaryFields</text>
+            <line x1="310" y1="140" x2="348" y2="140" stroke="#22d3ee" stroke-width="2" marker-end="url(#plArr)"/>
+
+            <!-- Stage 3 -->
+            <rect x="350" y="110" width="140" height="60" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="420" y="132" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">3. Validate</text>
+            <text x="420" y="150" text-anchor="middle" fill="#fcd34d" font-size="10">conf &gt; 80?</text>
+            <text x="420" y="164" text-anchor="middle" fill="#64748b" font-size="10">total matches sum?</text>
+
+            <!-- Pass branch -->
+            <line x1="490" y1="128" x2="538" y2="100" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#plArr)"/>
+            <text x="510" y="113" fill="#64748b" font-size="9">pass</text>
+            <!-- Fail branch -->
+            <line x1="490" y1="162" x2="538" y2="190" stroke="#f43f5e" stroke-width="1.8" marker-end="url(#plArrR)"/>
+            <text x="510" y="183" fill="#f43f5e" font-size="9">fail</text>
+
+            <!-- Stage 4a -->
+            <rect x="540" y="70" width="140" height="60" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="2"/>
+            <text x="610" y="92" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">4a. Store</text>
+            <text x="610" y="110" text-anchor="middle" fill="#6ee7b7" font-size="10">DynamoDB PutItem</text>
+            <text x="610" y="124" text-anchor="middle" fill="#64748b" font-size="10">keyed by InvoiceId</text>
+
+            <!-- Stage 4b -->
+            <rect x="540" y="170" width="140" height="60" rx="14" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="610" y="192" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="900">4b. A2I Review</text>
+            <text x="610" y="210" text-anchor="middle" fill="#fca5a5" font-size="10">Human verifies fields</text>
+            <text x="610" y="224" text-anchor="middle" fill="#64748b" font-size="10">then stores</text>
+
+            <text x="380" y="258" text-anchor="middle" fill="#64748b" font-size="11">A2I = Amazon Augmented AI — routes uncertain documents to a human review workforce</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8 A2I -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>A2I for Low-Confidence Documents</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Amazon Augmented AI (A2I) integrates directly with Textract to route documents where confidence scores fall below a threshold to a human review workforce. Reviewers correct the extracted fields; corrected data flows back to your pipeline automatically.</p>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Without A2I</div>
+            <p>Low-confidence fields silently pass through. Incorrect vendor names, wrong totals, or missed line items contaminate your ERP data and create downstream reconciliation problems.</p>
+            <div class="chips">
+              <span class="chip">silent errors</span>
+              <span class="chip">ERP contamination</span>
+              <span class="chip">manual rework later</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With A2I</div>
+            <p>Low-confidence documents go to a review task. A human worker verifies or corrects extracted fields in a managed UI. Corrected results are stored. The human review creates a feedback loop for auditing.</p>
+            <div class="chips">
+              <span class="chip">threshold-triggered</span>
+              <span class="chip">audit trail</span>
+              <span class="chip">continuous quality</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9 Mental Model -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Purpose-built model vs generic extraction</h3>
+        <p>Using <code>AnalyzeExpense</code> on an invoice is like handing the document to an accountant who has processed thousands of invoices — they know what "Net 30" means, where the vendor name typically appears, and that the "Total" field is at the bottom. Using <code>DetectDocumentText</code> + regex instead is like handing it to someone who just learned to read: they can copy the characters but have no semantic understanding of which number is the total vs a line-item price.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Comparison of generic text extraction versus purpose-built AnalyzeExpense on an invoice">
+            <defs>
+              <marker id="mmArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <rect x="30" y="30" width="310" height="120" rx="18" fill="rgba(244,63,94,0.08)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="185" y="60" text-anchor="middle" fill="#fecdd3" font-size="13" font-weight="900">Generic Text Extraction</text>
+            <text x="185" y="82" text-anchor="middle" fill="#fca5a5" font-size="11">DetectDocumentText + regex patterns</text>
+            <text x="185" y="100" text-anchor="middle" fill="#64748b" font-size="11">You parse layout and field semantics</text>
+            <text x="185" y="118" text-anchor="middle" fill="#64748b" font-size="11">Breaks when invoice layout changes</text>
+            <text x="185" y="136" text-anchor="middle" fill="#64748b" font-size="11">No standard field names</text>
+
+            <line x1="340" y1="90" x2="400" y2="90" stroke="#8b5cf6" stroke-width="2" marker-end="url(#mmArr)"/>
+
+            <rect x="402" y="30" width="328" height="120" rx="18" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="566" y="60" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">AnalyzeExpense</text>
+            <text x="566" y="82" text-anchor="middle" fill="#6ee7b7" font-size="11">Model trained on financial documents</text>
+            <text x="566" y="100" text-anchor="middle" fill="#6ee7b7" font-size="11">Standard field names (VENDOR_NAME, etc)</text>
+            <text x="566" y="118" text-anchor="middle" fill="#6ee7b7" font-size="11">Robust to format variation</text>
+            <text x="566" y="136" text-anchor="middle" fill="#6ee7b7" font-size="11">Confidence per field for quality gating</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>For invoices, receipts, and financial documents: always use <code>AnalyzeExpense</code>, not <code>AnalyzeDocument</code>. The purpose-built model understands financial semantics; the generic forms model does not.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10 Pitfalls -->
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Using AnalyzeDocument for invoices</div>
+          <p><code>AnalyzeDocument(FeatureTypes=["FORMS"])</code> returns raw KEY_VALUE_SET blocks for an invoice, but you get generic labels ("Total Due:", "Date:") as text — not normalized field type names. <code>AnalyzeExpense</code> returns standardized <code>Type.Text</code> values like <code>TOTAL</code> and <code>INVOICE_RECEIPT_DATE</code> that work across vendor formats.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Assuming a field always exists</div>
+          <p>Not all invoices include every standard field. A receipt may have no <code>DUE_DATE</code>. Always use <code>.get()</code> with a default or check for key existence before reading a SummaryField value, or you will get a <code>KeyError</code> on real-world documents.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Skipping total validation</div>
+          <p>Even with high confidence, Textract can misread a digit. A basic sanity check — summing line-item prices and comparing to the extracted TOTAL — catches most misreads before they reach your ERP. Add this as a validation step before the DynamoDB write.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior-engineer note</div>
+          <p>For high-volume AP pipelines, store the raw Textract response JSON alongside the parsed fields in S3. This creates an immutable audit log for disputes and allows re-parsing when the extraction logic changes, without re-calling the Textract API.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11 Practice -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Pipeline design drill</div>
+          <p>Design each component of an invoice processing pipeline for a company receiving 500 PDF invoices per day.</p>
+          <ul>
+            <li>How should invoices arrive in the system? (storage and trigger)</li>
+            <li>Which Textract API and which response structure contains the vendor name?</li>
+            <li>What validation would you run before writing to DynamoDB?</li>
+            <li>How would you handle an invoice where the TOTAL field confidence is 62?</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Invoices upload to an S3 bucket; an S3 Event Notification triggers a Lambda function on each PutObject</li>
+            <li><code>analyze_expense()</code> → <code>ExpenseDocuments[0].SummaryFields</code> → field with <code>Type.Text == "VENDOR_NAME"</code></li>
+            <li>Check all critical field confidences above threshold (e.g., 85); sum line items and compare to TOTAL; reject if IDs are missing</li>
+            <li>Route the document to an Amazon A2I human review task with the extracted fields pre-populated for correction</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 12 Quiz -->
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What are the two top-level structures in an ExpenseDocument?</strong>
+              <p><code>SummaryFields</code> (header-level fields like vendor name, date, total) and <code>LineItemGroups</code> (repeating row data for each line item on the invoice).</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the standard Textract field type name for the invoice grand total?</strong>
+              <p><code>TOTAL</code>. Access it via <code>field["Type"]["Text"] == "TOTAL"</code> in the SummaryFields list. The extracted dollar amount is in <code>field["ValueDetection"]["Text"]</code>.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What AWS service routes low-confidence Textract results to human reviewers?</strong>
+              <p>Amazon Augmented AI (A2I). Configure a <code>HumanLoopConfig</code> with a confidence threshold; A2I automatically creates human review tasks when fields fall below the threshold.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>For invoices and receipts use AnalyzeExpense, not AnalyzeDocument. Read SummaryFields for header data and LineItemGroups for row data. Always validate confidence and add A2I for low-confidence documents. Store raw Textract JSON for audit trails.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="03-forms-and-tables-extraction.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Forms &amp; Tables Extraction</div>
+        </div>
+      </a>
+      <a class="next" href="../comprehend/01-comprehend-overview.html">
+        <div>
+          <div class="dir">Next Module</div>
+          <div class="title">Comprehend Overview</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 7 / Byte 4 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

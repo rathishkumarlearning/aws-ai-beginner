@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Amazon Rekognition Overview — AWS AI Beginner Byte 1 · Module 4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 1 · Module 4 · Image &amp; Video AI: Rekognition</div>
+          <h1>Amazon <span class="gradient">Rekognition</span> Overview</h1>
+          <p>Amazon Rekognition is a fully managed computer vision service. You send it an image or video and it returns structured metadata — object labels, face attributes, text, and moderation signals — without you training or hosting a single model.</p>
+          <div class="formula">image/video → Rekognition API → labels + faces + text + moderation</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the pipeline</a>
+            <a class="btn" href="#aws-lens">Map it to AWS</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing an image flowing into Rekognition and returning multiple output types">
+            <defs>
+              <linearGradient id="rekGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.28)"/>
+                <stop offset="100%" stop-color="rgba(34,211,238,0.14)"/>
+              </linearGradient>
+              <marker id="heroArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Input image box -->
+            <rect x="14" y="116" width="88" height="68" rx="16" fill="rgba(59,130,246,0.18)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="58" y="147" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Image /</text>
+            <text x="58" y="163" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Video</text>
+            <!-- Arrow in -->
+            <line x1="102" y1="150" x2="134" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow)"/>
+            <!-- Rekognition API box -->
+            <rect x="136" y="106" width="108" height="88" rx="20" fill="url(#rekGrad)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="190" y="143" text-anchor="middle" fill="#e9d5ff" font-size="12" font-weight="900">Rekognition</text>
+            <text x="190" y="160" text-anchor="middle" fill="#e9d5ff" font-size="12" font-weight="900">API</text>
+            <text x="190" y="180" text-anchor="middle" fill="#a78bfa" font-size="10">managed CV</text>
+            <!-- Arrow out -->
+            <line x1="244" y1="150" x2="276" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow)"/>
+            <!-- Output labels stack -->
+            <rect x="278" y="38" width="90" height="28" rx="10" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="323" y="57" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">Labels</text>
+            <rect x="278" y="76" width="90" height="28" rx="10" fill="rgba(236,72,153,0.18)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="323" y="95" text-anchor="middle" fill="#f9a8d4" font-size="10" font-weight="800">Faces</text>
+            <rect x="278" y="114" width="90" height="28" rx="10" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="323" y="133" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">Text</text>
+            <rect x="278" y="152" width="90" height="28" rx="10" fill="rgba(244,63,94,0.18)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="323" y="171" text-anchor="middle" fill="#fecdd3" font-size="10" font-weight="800">Moderation</text>
+            <rect x="278" y="190" width="90" height="28" rx="10" fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="323" y="209" text-anchor="middle" fill="#a5f3fc" font-size="10" font-weight="800">Activity</text>
+            <!-- fan lines from arrow tip to each output -->
+            <line x1="278" y1="52" x2="276" y2="150" stroke="rgba(139,92,246,0.35)" stroke-width="1"/>
+            <line x1="278" y1="90" x2="276" y2="150" stroke="rgba(139,92,246,0.35)" stroke-width="1"/>
+            <line x1="278" y1="128" x2="276" y2="150" stroke="rgba(139,92,246,0.35)" stroke-width="1"/>
+            <line x1="278" y1="166" x2="276" y2="150" stroke="rgba(139,92,246,0.35)" stroke-width="1"/>
+            <line x1="278" y1="204" x2="276" y2="150" stroke="rgba(139,92,246,0.35)" stroke-width="1"/>
+            <text x="190" y="270" text-anchor="middle" fill="#64748b" font-size="10">No model training required</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why building your own CV pipeline is hard</div>
+          <p>Computer vision used to require deep learning expertise, GPU infrastructure, massive labeled datasets, and months of model iteration. Teams building content moderation, employee ID verification, or product catalogues had to build and maintain all of that. Rekognition trades that complexity for a single API call and per-image billing.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Challenge</th>
+              <th>DIY approach</th>
+              <th>Rekognition approach</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Object detection</td>
+              <td>Train YOLO / Detectron2 on labeled images</td>
+              <td>Call <code>detect_labels()</code>, get results in &lt;1 s</td>
+            </tr>
+            <tr>
+              <td>Face recognition</td>
+              <td>OpenFace, custom indexing pipeline</td>
+              <td>Collections API + <code>search_faces_by_image()</code></td>
+            </tr>
+            <tr>
+              <td>Content moderation</td>
+              <td>Hire reviewers + build classifier</td>
+              <td><code>detect_moderation_labels()</code> + optional A2I loop</td>
+            </tr>
+            <tr>
+              <td>Infrastructure</td>
+              <td>GPU fleet, autoscaling, patching</td>
+              <td>Serverless — AWS manages everything</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>Rekognition exposes a family of pre-trained computer vision models as REST-style API operations. You do not own or see the underlying model. You pass bytes (or an S3 reference) and receive structured JSON. Your application logic runs on top of that JSON, not on raw pixels.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Without Rekognition</div>
+            <p>Build, train, deploy, scale, and monitor your own CNN. Budget 3–6 months and significant ML expertise for even a basic object detector.</p>
+            <div class="chips">
+              <span class="chip">GPU cluster</span>
+              <span class="chip">labeled data</span>
+              <span class="chip">model ops</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With Rekognition</div>
+            <p>One <code>boto3</code> call. Results in milliseconds. Scale to millions of images per day with no infrastructure changes.</p>
+            <div class="chips">
+              <span class="chip">pay-per-image</span>
+              <span class="chip">serverless</span>
+              <span class="chip">no ML expertise</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>Core Capabilities</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Rekognition bundles five major computer vision capabilities under one service. Each is a separate API operation you can mix and match.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Capability</th>
+              <th>API operation</th>
+              <th>Typical output</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Object &amp; scene detection</td>
+              <td><code>detect_labels</code></td>
+              <td>List of labels with confidence and bounding boxes</td>
+            </tr>
+            <tr>
+              <td>Facial analysis</td>
+              <td><code>detect_faces</code></td>
+              <td>Emotions, age range, landmarks, attributes</td>
+            </tr>
+            <tr>
+              <td>Text in images</td>
+              <td><code>detect_text</code></td>
+              <td>Detected words and lines with geometry</td>
+            </tr>
+            <tr>
+              <td>Content moderation</td>
+              <td><code>detect_moderation_labels</code></td>
+              <td>Explicit/suggestive/violence taxonomy with confidence</td>
+            </tr>
+            <tr>
+              <td>Activity in video</td>
+              <td><code>start_label_detection</code> (async)</td>
+              <td>Time-stamped labels across video segments</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4 — Visual -->
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="Rekognition API pipeline from image source through five capability branches to application logic">
+            <defs>
+              <marker id="pipeArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Source -->
+            <rect x="20" y="148" width="110" height="64" rx="16" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="75" y="174" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">S3 Bucket</text>
+            <text x="75" y="192" text-anchor="middle" fill="#64748b" font-size="10">or raw bytes</text>
+            <!-- Arrow -->
+            <line x1="130" y1="180" x2="168" y2="180" stroke="#22d3ee" stroke-width="2" marker-end="url(#pipeArrow)"/>
+            <!-- Rekognition box -->
+            <rect x="170" y="130" width="120" height="100" rx="20" fill="rgba(139,92,246,0.16)" stroke="#8b5cf6" stroke-width="2.5"/>
+            <text x="230" y="172" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Amazon</text>
+            <text x="230" y="190" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Rekognition</text>
+            <text x="230" y="215" text-anchor="middle" fill="#7c3aed" font-size="10">pre-trained CV models</text>
+            <!-- Fan arrows out -->
+            <line x1="290" y1="155" x2="360" y2="68" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+            <line x1="290" y1="168" x2="360" y2="118" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+            <line x1="290" y1="180" x2="360" y2="168" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+            <line x1="290" y1="192" x2="360" y2="218" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+            <line x1="290" y1="205" x2="360" y2="268" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#pipeArrow)"/>
+            <!-- Output nodes -->
+            <rect x="362" y="46" width="130" height="44" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="427" y="64" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">Object Labels</text>
+            <text x="427" y="81" text-anchor="middle" fill="#64748b" font-size="10">detect_labels()</text>
+            <rect x="362" y="96" width="130" height="44" rx="12" fill="rgba(236,72,153,0.14)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="427" y="114" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="800">Faces &amp; Emotions</text>
+            <text x="427" y="131" text-anchor="middle" fill="#64748b" font-size="10">detect_faces()</text>
+            <rect x="362" y="146" width="130" height="44" rx="12" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="427" y="164" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">Text in Images</text>
+            <text x="427" y="181" text-anchor="middle" fill="#64748b" font-size="10">detect_text()</text>
+            <rect x="362" y="196" width="130" height="44" rx="12" fill="rgba(244,63,94,0.14)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="427" y="214" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="800">Moderation</text>
+            <text x="427" y="231" text-anchor="middle" fill="#64748b" font-size="10">detect_moderation_labels()</text>
+            <rect x="362" y="246" width="130" height="44" rx="12" fill="rgba(34,211,238,0.14)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="427" y="264" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="800">Video Activity</text>
+            <text x="427" y="281" text-anchor="middle" fill="#64748b" font-size="10">start_label_detection()</text>
+            <!-- Arrow to app -->
+            <line x1="492" y1="168" x2="540" y2="168" stroke="#22d3ee" stroke-width="2" marker-end="url(#pipeArrow)"/>
+            <rect x="542" y="138" width="120" height="60" rx="16" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+            <text x="602" y="165" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="800">Application</text>
+            <text x="602" y="182" text-anchor="middle" fill="#64748b" font-size="10">JSON → business logic</text>
+            <text x="380" y="338" text-anchor="middle" fill="#64748b" font-size="11">All five capabilities share the same auth, billing, and S3 integration pattern.</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Send an image or S3 reference. Rekognition routes it through pre-trained models and returns JSON. Your code acts on labels, not pixels.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The minimal Rekognition call is three lines of Python. All capabilities follow the same pattern: create a client, call an operation, parse the JSON response.</p>
+        <div class="code"><span class="kw">import</span> boto3
+
+client = boto3.client(<span class="str">"rekognition"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+<span class="cm"># Pass an S3 object reference — no need to download the image first</span>
+response = client.detect_labels(
+    Image={
+        <span class="str">"S3Object"</span>: {
+            <span class="str">"Bucket"</span>: <span class="str">"my-images-bucket"</span>,
+            <span class="str">"Name"</span>: <span class="str">"photos/dog.jpg"</span>
+        }
+    },
+    MaxLabels=<span class="num">10</span>,
+    MinConfidence=<span class="num">75</span>
+)
+
+<span class="kw">for</span> label <span class="kw">in</span> response[<span class="str">"Labels"</span>]:
+    <span class="fn">print</span>(<span class="str">f"{label['Name']}: {label['Confidence']:.1f}%"</span>)
+<span class="cm"># Dog: 98.4%</span>
+<span class="cm"># Animal: 98.4%</span>
+<span class="cm"># Mammal: 97.1%</span></div>
+      </div>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Use Cases</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Great fits</div>
+            <ul>
+              <li>UGC platform content moderation at scale</li>
+              <li>Employee/visitor ID badge verification</li>
+              <li>Product image catalogue auto-tagging</li>
+              <li>Vehicle/license plate detection in security feeds</li>
+              <li>Reading meter or gauge values from images</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">When to look elsewhere</div>
+            <ul>
+              <li>Highly specialized domain (medical imaging, satellite) where pre-trained labels don't map well</li>
+              <li>On-device / offline inference with no internet access</li>
+              <li>When you need to own and audit the model weights</li>
+              <li>Sub-millisecond latency requirements at the edge</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Rekognition as a vision microservice</h3>
+        <p>Think of Rekognition as an external microservice that understands images. Your application sends a request and receives semantically rich JSON. That is exactly the same pattern you use when calling a geocoding API or a payment gateway — you do not build those internally either.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Rekognition as a microservice analogy">
+            <defs>
+              <marker id="svcArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <rect x="30" y="50" width="140" height="80" rx="18" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="100" y="87" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="800">Your App</text>
+            <text x="100" y="107" text-anchor="middle" fill="#64748b" font-size="10">boto3 client call</text>
+            <line x1="170" y1="90" x2="214" y2="90" stroke="#8b5cf6" stroke-width="2" marker-end="url(#svcArrow)"/>
+            <text x="192" y="84" text-anchor="middle" fill="#a78bfa" font-size="10">image bytes</text>
+            <rect x="216" y="50" width="160" height="80" rx="18" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="2.5"/>
+            <text x="296" y="87" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="800">Rekognition</text>
+            <text x="296" y="107" text-anchor="middle" fill="#64748b" font-size="10">managed CV inference</text>
+            <line x1="376" y1="90" x2="420" y2="90" stroke="#8b5cf6" stroke-width="2" marker-end="url(#svcArrow)"/>
+            <text x="398" y="84" text-anchor="middle" fill="#a78bfa" font-size="10">JSON labels</text>
+            <rect x="422" y="50" width="160" height="80" rx="18" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="2"/>
+            <text x="502" y="87" text-anchor="middle" fill="#86efac" font-size="12" font-weight="800">Business Logic</text>
+            <text x="502" y="107" text-anchor="middle" fill="#64748b" font-size="10">act on structured results</text>
+            <line x1="582" y1="90" x2="626" y2="90" stroke="#8b5cf6" stroke-width="2" marker-end="url(#svcArrow)"/>
+            <rect x="628" y="50" width="110" height="80" rx="18" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="683" y="87" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">User</text>
+            <text x="683" y="107" text-anchor="middle" fill="#64748b" font-size="10">sees result</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>You integrate Rekognition the same way you integrate any managed API. The only AI-specific concern is confidence scores: you must decide what threshold triggers which action.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8 — AWS Lens -->
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Rekognition fits into the AWS AI services tier alongside Comprehend (text), Polly (speech synthesis), Transcribe (speech-to-text), and Textract (document extraction). All of them share the same design: managed model, pay-per-use, IAM auth, S3 integration.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>AWS AI service</th>
+              <th>Input modality</th>
+              <th>What it returns</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Rekognition</td>
+              <td>Image, video</td>
+              <td>Labels, faces, text, moderation, activity</td>
+            </tr>
+            <tr>
+              <td>Textract</td>
+              <td>Document image / PDF</td>
+              <td>Structured key-value pairs, tables, raw text</td>
+            </tr>
+            <tr>
+              <td>Comprehend</td>
+              <td>Plain text</td>
+              <td>Sentiment, entities, key phrases, topics</td>
+            </tr>
+            <tr>
+              <td>Transcribe</td>
+              <td>Audio</td>
+              <td>Transcript with timestamps and speaker labels</td>
+            </tr>
+            <tr>
+              <td>Bedrock</td>
+              <td>Text / multimodal prompt</td>
+              <td>Generated text, embeddings, structured output</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="AWS AI services landscape showing Rekognition alongside peers">
+            <rect x="10" y="30" width="130" height="100" rx="18" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="2.5"/>
+            <text x="75" y="73" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Rekognition</text>
+            <text x="75" y="93" text-anchor="middle" fill="#64748b" font-size="10">image + video</text>
+            <rect x="160" y="30" width="130" height="100" rx="18" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="225" y="73" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Textract</text>
+            <text x="225" y="93" text-anchor="middle" fill="#64748b" font-size="10">documents</text>
+            <rect x="310" y="30" width="130" height="100" rx="18" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="375" y="73" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Comprehend</text>
+            <text x="375" y="93" text-anchor="middle" fill="#64748b" font-size="10">text NLP</text>
+            <rect x="460" y="30" width="130" height="100" rx="18" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="525" y="73" text-anchor="middle" fill="#a5f3fc" font-size="12" font-weight="900">Transcribe</text>
+            <text x="525" y="93" text-anchor="middle" fill="#64748b" font-size="10">audio → text</text>
+            <rect x="610" y="30" width="130" height="100" rx="18" fill="rgba(236,72,153,0.12)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="675" y="73" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="900">Bedrock</text>
+            <text x="675" y="93" text-anchor="middle" fill="#64748b" font-size="10">LLMs + gen AI</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Pricing Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Pay-per-unit — no upfront cost</div>
+          <p>Rekognition charges per image analyzed or per minute of video processed. There is no minimum. The free tier provides 5,000 image operations and 1,000 face analysis operations per month for the first 12 months.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Operation type</th>
+              <th>Pricing unit</th>
+              <th>Approximate cost (us-east-1)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Image analysis (labels, faces, text, moderation)</td>
+              <td>Per image</td>
+              <td>$0.001 – $0.0015 per image</td>
+            </tr>
+            <tr>
+              <td>Face search / Collections</td>
+              <td>Per image searched</td>
+              <td>$0.001 per image</td>
+            </tr>
+            <tr>
+              <td>Video analysis (stored)</td>
+              <td>Per minute of video</td>
+              <td>$0.10 per minute</td>
+            </tr>
+            <tr>
+              <td>Video streaming analysis</td>
+              <td>Per minute consumed</td>
+              <td>$0.13 per minute</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="memory-box">
+          <div class="label">Cost tip</div>
+          <p>Run every image through only the operations you need. Calling detect_labels + detect_faces + detect_text on every upload triples cost. Pick the right capability per use case.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10 — Pitfalls -->
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Ignoring confidence thresholds</div>
+          <p>Rekognition always returns a confidence score. If you treat every result as equally valid, you will act on low-confidence guesses. Set a MinConfidence parameter or filter results in your application code before triggering any downstream action.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Calling synchronous APIs on large videos</div>
+          <p>The synchronous image operations do not work on video files. Video analysis uses asynchronous operations: <code>start_*</code> to kick off a job, then poll <code>get_*</code> with the JobId. Treating these as sync calls is a common beginner mistake.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Storing full API responses without filtering</div>
+          <p>Rekognition responses for busy images can be several kilobytes of JSON. If you store every raw response in a database, costs and storage grow fast. Extract only the fields your feature needs before persisting.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior-engineer test</div>
+          <p>Always design a human-in-the-loop fallback for low-confidence results, especially in moderation, identity verification, or any decision with legal or safety implications. Augmented AI (A2I) integrates directly with Rekognition for exactly this pattern.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Architecture drill</div>
+          <p>For each scenario, identify the correct Rekognition operation and the minimum confidence threshold you would accept before taking automated action.</p>
+          <ul>
+            <li>Auto-tag product photos in an e-commerce catalogue</li>
+            <li>Verify that an uploaded headshot matches a stored employee ID photo</li>
+            <li>Block explicit images before they appear on a public feed</li>
+            <li>Detect whether a vehicle is present in a parking-lot camera frame</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Product tags: <code>detect_labels()</code>, MinConfidence 70–80%, low-stakes so lower threshold is fine</li>
+            <li>Employee verification: <code>search_faces_by_image()</code> against a Collection, Similarity ≥ 98% — high stakes, high threshold</li>
+            <li>Explicit image block: <code>detect_moderation_labels()</code>, autoblock above 90%, human review between 50–90%</li>
+            <li>Vehicle detection: <code>detect_labels()</code> filtered for "Car"/"Truck" labels, MinConfidence 85%</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 12 — Quiz -->
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What does Amazon Rekognition require you to train before making your first API call?</strong>
+              <p>Nothing. Rekognition exposes pre-trained models. You supply an image or S3 reference and receive structured JSON immediately.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Which Rekognition operation is asynchronous and why?</strong>
+              <p>Video operations such as <code>start_label_detection()</code> are asynchronous because processing minutes of video takes longer than a synchronous HTTP timeout allows. You poll with a JobId.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the recommended pattern for handling low-confidence Rekognition results in a production moderation pipeline?</strong>
+              <p>Route low-confidence results to a human-review loop (e.g., via Amazon Augmented AI). Only automate actions on results above a well-tested confidence threshold.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Rekognition = managed CV API. No training, no infrastructure. Send bytes, get JSON. Always gate automated actions on a confidence threshold and always route ambiguous results to human review.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom nav -->
+    <nav class="nav-bottom">
+      <a class="prev" href="../comprehend/04-entity-recognition.html">
+        <div>
+          <div class="dir">← Previous</div>
+          <div class="title">Module 3 · Entity Recognition</div>
+        </div>
+      </a>
+      <a class="next" href="02-object-detection.html">
+        <div>
+          <div class="dir">Next →</div>
+          <div class="title">Object Detection with Rekognition</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 4 / Byte 1 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

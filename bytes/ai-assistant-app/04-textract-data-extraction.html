@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Assistant App — Textract Data Extraction · AWS AI Beginner Byte 4 · Module 11</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Flow</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 4 · Module 11 · Mini Project: AI Assistant App</div>
+          <h1>Textract <span class="gradient">Data Extraction</span></h1>
+          <p>The third AI feature: a Flask route that accepts a PDF or image file upload, reads it as bytes, calls Amazon Textract synchronously, and returns the extracted text blocks as structured JSON. No S3 bucket required for small files.</p>
+          <div class="formula">POST /extract → uploaded PDF/image → Textract → extracted text → return JSON</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the flow</a>
+            <a class="btn" href="#code">Go to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero showing a document upload flowing into Textract and returning extracted text">
+            <defs>
+              <linearGradient id="heroGrad4" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(245,158,11,0.22)"/>
+                <stop offset="100%" stop-color="rgba(245,158,11,0.05)"/>
+              </linearGradient>
+              <marker id="h4Arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#f59e0b"/>
+              </marker>
+            </defs>
+
+            <!-- Document icon -->
+            <rect x="20" y="40" width="108" height="136" rx="14" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.18)"/>
+            <rect x="32" y="60" width="84" height="8" rx="4" fill="rgba(255,255,255,0.15)"/>
+            <rect x="32" y="74" width="72" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
+            <rect x="32" y="86" width="80" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
+            <rect x="32" y="98" width="60" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
+            <rect x="32" y="110" width="78" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
+            <rect x="32" y="122" width="65" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
+            <rect x="32" y="134" width="82" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
+            <rect x="32" y="146" width="50" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
+            <text x="74" y="168" text-anchor="middle" fill="#64748b" font-size="8">PDF or image</text>
+
+            <line x1="128" y1="108" x2="167" y2="108" stroke="#f59e0b" stroke-width="2" marker-end="url(#h4Arrow)"/>
+            <text x="148" y="100" text-anchor="middle" fill="#f59e0b" font-size="7">POST /extract</text>
+
+            <!-- Flask route -->
+            <rect x="168" y="80" width="108" height="56" rx="14" fill="url(#heroGrad4)" stroke="#f59e0b" stroke-width="1.8"/>
+            <text x="222" y="104" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Flask /extract</text>
+            <text x="222" y="120" text-anchor="middle" fill="#94a3b8" font-size="8">read bytes</text>
+
+            <line x1="222" y1="136" x2="222" y2="170" stroke="#f59e0b" stroke-width="2" marker-end="url(#h4Arrow)"/>
+            <text x="236" y="158" fill="#94a3b8" font-size="7">analyze_document</text>
+
+            <!-- Textract -->
+            <rect x="120" y="170" width="210" height="58" rx="16" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="225" y="197" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Amazon Textract</text>
+            <text x="225" y="215" text-anchor="middle" fill="#94a3b8" font-size="9">DetectDocumentText</text>
+
+            <line x1="225" y1="228" x2="225" y2="262" stroke="#f59e0b" stroke-width="2" marker-end="url(#h4Arrow)"/>
+            <text x="239" y="250" fill="#fde68a" font-size="7">Blocks[]</text>
+
+            <!-- Output JSON -->
+            <rect x="120" y="262" width="210" height="30" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="225" y="281" text-anchor="middle" fill="#86efac" font-size="9" font-weight="700">&#123; "text": "extracted content" &#125;</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: The Pain -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why OCR was hard before Textract</div>
+          <p>Traditional OCR tools work well on cleanly typed documents in standard layouts. Real-world PDFs have varied fonts, mixed orientations, handwriting, tables, multi-column layouts, and noise. Handling these variations with rule-based OCR requires custom preprocessing pipelines for every document type. Textract uses a deep learning model trained on millions of diverse documents, making it layout-agnostic out of the box.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Challenge</th>
+              <th>Traditional OCR</th>
+              <th>Textract</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Multi-column PDF</td>
+              <td>Reading order often scrambled</td>
+              <td>Detects columns; respects reading order</td>
+            </tr>
+            <tr>
+              <td>Scanned handwriting</td>
+              <td>Usually fails or needs custom model</td>
+              <td>Handles mixed print/handwriting in many cases</td>
+            </tr>
+            <tr>
+              <td>Tables in PDFs</td>
+              <td>Requires table-detection preprocessing</td>
+              <td>AnalyzeDocument TABLES feature returns cell-level data</td>
+            </tr>
+            <tr>
+              <td>Low-resolution scan</td>
+              <td>Needs manual pre-processing</td>
+              <td>Model is robust to moderate image quality</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2: The Intuition -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Bytes in, blocks out</div>
+          <p>Textract thinks in terms of <em>Blocks</em>. A Block is a detected unit of content: a word, a line, a cell, a table, a form key-value pair, or the entire page. For this mini-project we only care about <code>LINE</code> blocks — joining them with newlines reconstructs the readable text of the document.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-amber">What Textract returns</div>
+            <p>A list of Block objects. Each has a <code>BlockType</code> (<code>PAGE</code>, <code>LINE</code>, <code>WORD</code>, <code>TABLE</code>, etc.), a <code>Text</code> string, and spatial coordinates.</p>
+            <div class="chips">
+              <span class="chip">BlockType</span>
+              <span class="chip">Text</span>
+              <span class="chip">Confidence</span>
+              <span class="chip">Geometry</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">What we extract</div>
+            <p>We filter for <code>BlockType == "LINE"</code> and join the <code>Text</code> fields with newlines. This gives clean, readable document text suitable for display or further processing.</p>
+            <div class="chips">
+              <span class="chip">LINE blocks only</span>
+              <span class="chip">"\n".join()</span>
+              <span class="chip">readable string</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Formal Definition -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Amazon Textract AnalyzeDocument</strong> is a synchronous API that accepts a document as raw bytes (or an S3 reference) and returns a list of detected content blocks with spatial metadata. It supports PDFs and image formats (JPEG, PNG, TIFF). For sync calls, PDFs are limited to 5 pages.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Value used</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>Document</code></td>
+              <td><code>&#123;"Bytes": file_bytes&#125;</code></td>
+              <td>Pass raw bytes for local files; use <code>S3Object</code> for large files.</td>
+            </tr>
+            <tr>
+              <td><code>FeatureTypes</code></td>
+              <td><code>["TABLES", "FORMS"]</code></td>
+              <td>Optional; add these to detect table cells and form key-value pairs.</td>
+            </tr>
+            <tr>
+              <td>Block filtering</td>
+              <td><code>BlockType == "LINE"</code></td>
+              <td>LINE gives clean full-line text. WORD gives individual word tokens.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4: The Visual -->
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>Extraction Flow Diagram</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="Full flow from file upload through Textract to structured text response">
+            <defs>
+              <marker id="flowArrow4" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#f59e0b"/>
+              </marker>
+              <marker id="flowArrow4b" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#86efac"/>
+              </marker>
+            </defs>
+
+            <!-- File upload step -->
+            <rect x="20" y="30" width="160" height="60" rx="16" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="100" y="56" text-anchor="middle" fill="#e0f2fe" font-size="11" font-weight="700">Browser file input</text>
+            <text x="100" y="73" text-anchor="middle" fill="#64748b" font-size="9">FormData + multipart POST</text>
+
+            <line x1="180" y1="60" x2="218" y2="60" stroke="#f59e0b" stroke-width="2" marker-end="url(#flowArrow4)"/>
+            <text x="199" y="52" text-anchor="middle" fill="#f59e0b" font-size="8">POST /extract</text>
+
+            <!-- Flask reads file -->
+            <rect x="219" y="30" width="160" height="60" rx="16" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="299" y="54" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Flask /extract</text>
+            <text x="299" y="70" text-anchor="middle" fill="#64748b" font-size="9">request.files["file"].read()</text>
+
+            <line x1="379" y1="60" x2="417" y2="60" stroke="#f59e0b" stroke-width="2" marker-end="url(#flowArrow4)"/>
+            <text x="398" y="52" text-anchor="middle" fill="#f59e0b" font-size="8">bytes</text>
+
+            <!-- Validate -->
+            <rect x="418" y="30" width="140" height="60" rx="16" fill="rgba(245,158,11,0.06)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="488" y="54" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Validate</text>
+            <text x="488" y="70" text-anchor="middle" fill="#64748b" font-size="9">size, type check</text>
+
+            <line x1="558" y1="60" x2="596" y2="60" stroke="#f59e0b" stroke-width="2" marker-end="url(#flowArrow4)"/>
+
+            <!-- Textract call -->
+            <rect x="597" y="30" width="143" height="60" rx="16" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="668" y="52" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">analyze_document()</text>
+            <text x="668" y="68" text-anchor="middle" fill="#94a3b8" font-size="9">boto3 Textract</text>
+
+            <!-- Divider -->
+            <line x1="20" y1="120" x2="740" y2="120" stroke="rgba(255,255,255,0.07)" stroke-width="1" stroke-dasharray="4,4"/>
+            <text x="380" y="140" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Processing: Textract returns Blocks[], we filter LINE type</text>
+
+            <!-- Blocks output -->
+            <rect x="20" y="158" width="720" height="100" rx="18" fill="rgba(245,158,11,0.04)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="380" y="182" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Textract Response: Blocks[]</text>
+
+            <!-- Block type examples -->
+            <rect x="36" y="196" width="100" height="48" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="86" y="216" text-anchor="middle" fill="#94a3b8" font-size="9">BlockType: PAGE</text>
+            <text x="86" y="232" text-anchor="middle" fill="#64748b" font-size="8">(container)</text>
+
+            <rect x="148" y="196" width="100" height="48" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="198" y="216" text-anchor="middle" fill="#fde68a" font-size="9">BlockType: LINE</text>
+            <text x="198" y="232" text-anchor="middle" fill="#64748b" font-size="8">← we use this</text>
+
+            <rect x="260" y="196" width="100" height="48" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="310" y="216" text-anchor="middle" fill="#94a3b8" font-size="9">BlockType: WORD</text>
+            <text x="310" y="232" text-anchor="middle" fill="#64748b" font-size="8">(child of LINE)</text>
+
+            <rect x="372" y="196" width="100" height="48" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="422" y="216" text-anchor="middle" fill="#94a3b8" font-size="9">BlockType: TABLE</text>
+            <text x="422" y="232" text-anchor="middle" fill="#64748b" font-size="8">(optional feature)</text>
+
+            <rect x="484" y="196" width="100" height="48" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="534" y="216" text-anchor="middle" fill="#94a3b8" font-size="9">BlockType: CELL</text>
+            <text x="534" y="232" text-anchor="middle" fill="#64748b" font-size="8">(child of TABLE)</text>
+
+            <rect x="596" y="196" width="124" height="48" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="658" y="216" text-anchor="middle" fill="#94a3b8" font-size="9">BlockType: KEY_VALUE</text>
+            <text x="658" y="232" text-anchor="middle" fill="#64748b" font-size="8">(form fields)</text>
+
+            <!-- Filter and return -->
+            <text x="380" y="292" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Filter LINE blocks → join with \n → return JSON</text>
+
+            <rect x="140" y="308" width="480" height="52" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="380" y="331" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">JSON response: &#123; "text": "First line\nSecond line\n..." &#125;</text>
+            <text x="380" y="350" text-anchor="middle" fill="#64748b" font-size="9">ready to display in the browser or pass to /summarize</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">The extracted text from Textract can be piped directly into the <code>/summarize</code> route to create a document-to-summary pipeline.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: The Code -->
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The complete <code>/extract</code> route. It uses <code>request.files</code> to receive the uploaded file, reads it into bytes, calls Textract synchronously, filters LINE blocks, and returns the joined text as JSON.</p>
+        <div class="code"><span class="kw">import</span> boto3
+<span class="kw">from</span> flask <span class="kw">import</span> jsonify, request
+
+textract = boto3.client(<span class="str">"textract"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+<span class="ann">@app.route</span>(<span class="str">"/extract"</span>, methods=[<span class="str">"POST"</span>])
+<span class="kw">def</span> <span class="fn">extract</span>():
+    <span class="kw">if</span> <span class="str">"file"</span> <span class="kw">not in</span> request.files:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: <span class="str">"No file uploaded"</span>}), <span class="num">400</span>
+
+    uploaded_file = request.files[<span class="str">"file"</span>]
+    file_bytes = uploaded_file.read()
+
+    <span class="kw">if not</span> file_bytes:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: <span class="str">"Empty file"</span>}), <span class="num">400</span>
+
+    <span class="kw">try</span>:
+        response = textract.analyze_document(
+            Document={<span class="str">"Bytes"</span>: file_bytes},
+            FeatureTypes=[<span class="str">"TABLES"</span>, <span class="str">"FORMS"</span>],
+        )
+    <span class="kw">except</span> Exception <span class="kw">as</span> e:
+        <span class="kw">return</span> jsonify({<span class="str">"error"</span>: str(e)}), <span class="num">500</span>
+
+    <span class="cm"># Collect only LINE blocks for readable text</span>
+    lines = [
+        block[<span class="str">"Text"</span>]
+        <span class="kw">for</span> block <span class="kw">in</span> response.get(<span class="str">"Blocks"</span>, [])
+        <span class="kw">if</span> block.get(<span class="str">"BlockType"</span>) == <span class="str">"LINE"</span>
+    ]
+
+    extracted_text = <span class="str">"\n"</span>.join(lines)
+    <span class="kw">return</span> jsonify({
+        <span class="str">"text"</span>: extracted_text,
+        <span class="str">"line_count"</span>: len(lines),
+    })</div>
+        <div class="insight" style="margin-top:16px;">
+          <div class="label">Piping extraction into summarization</div>
+          <p>Once you have the extracted text, you can pass it directly to the <code>/summarize</code> endpoint from the browser — no extra backend work needed. The user uploads a document, sees the extracted text, and can click Summarize to get a concise version via Bedrock.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Under the Hood -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Sync vs Async Textract API</div>
+          <p>The synchronous <code>analyze_document</code> blocks until extraction is complete — ideal for small files where you want an immediate response. The async <code>start_document_analysis</code> returns a job ID immediately; you poll <code>get_document_analysis</code> until the job finishes. For multi-page PDFs over 5 pages, async is required.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Sync vs async Textract API comparison">
+            <rect x="20" y="20" width="340" height="160" rx="18" fill="rgba(245,158,11,0.06)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="190" y="48" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">Sync: analyze_document</text>
+            <text x="190" y="70" text-anchor="middle" fill="#94a3b8" font-size="10">max 5 pages · immediate response</text>
+            <text x="190" y="90" text-anchor="middle" fill="#64748b" font-size="9">upload bytes → wait → get Blocks[]</text>
+            <text x="190" y="110" text-anchor="middle" fill="#64748b" font-size="9">works for: JPEG, PNG, PDF (&lt;= 5 pages)</text>
+            <text x="190" y="132" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Used in this mini-project</text>
+            <text x="190" y="152" text-anchor="middle" fill="#64748b" font-size="9">typical latency: 1–4 seconds</text>
+
+            <rect x="400" y="20" width="340" height="160" rx="18" fill="rgba(139,92,246,0.06)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="570" y="48" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Async: start_document_analysis</text>
+            <text x="570" y="70" text-anchor="middle" fill="#94a3b8" font-size="10">unlimited pages · returns job ID</text>
+            <text x="570" y="90" text-anchor="middle" fill="#64748b" font-size="9">start job → poll get_document_analysis</text>
+            <text x="570" y="110" text-anchor="middle" fill="#64748b" font-size="9">requires S3 input; output also to S3</text>
+            <text x="570" y="132" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="700">Use for large production pipelines</text>
+            <text x="570" y="152" text-anchor="middle" fill="#64748b" font-size="9">latency: 10s – several minutes</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7: Mental Model -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Textract as a reading machine</h3>
+        <p>Imagine handing a document to someone who reads every word, marks the location of each word on a grid, and hands you back a structured list. That is Textract: it returns a spatial index of all detected text. You decide which level of granularity you need — page, line, word, table cell, form field — and filter accordingly.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Block hierarchy from PAGE down to WORD in Textract output">
+            <text x="380" y="24" text-anchor="middle" fill="#64748b" font-size="11" font-weight="700">Textract Block Hierarchy</text>
+
+            <rect x="330" y="36" width="100" height="36" rx="12" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="380" y="58" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">PAGE</text>
+
+            <line x1="380" y1="72" x2="190" y2="100" stroke="#f59e0b" stroke-width="1.5"/>
+            <line x1="380" y1="72" x2="380" y2="100" stroke="#f59e0b" stroke-width="1.5"/>
+            <line x1="380" y1="72" x2="570" y2="100" stroke="#f59e0b" stroke-width="1.5"/>
+
+            <rect x="110" y="100" width="160" height="36" rx="12" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="190" y="122" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">LINE ← we use this</text>
+
+            <rect x="300" y="100" width="160" height="36" rx="12" fill="rgba(245,158,11,0.07)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="380" y="118" text-anchor="middle" fill="#94a3b8" font-size="10">TABLE</text>
+            <text x="380" y="130" text-anchor="middle" fill="#64748b" font-size="8">(if TABLES feature)</text>
+
+            <rect x="490" y="100" width="160" height="36" rx="12" fill="rgba(245,158,11,0.07)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="570" y="118" text-anchor="middle" fill="#94a3b8" font-size="10">KEY_VALUE_SET</text>
+            <text x="570" y="130" text-anchor="middle" fill="#64748b" font-size="8">(if FORMS feature)</text>
+
+            <line x1="190" y1="136" x2="190" y2="160" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <text x="190" y="168" text-anchor="middle" fill="#64748b" font-size="8">WORD children</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Filter for <code>BlockType == "LINE"</code> to get clean text. Each LINE Block has a <code>Text</code> field ready to use. Join with <code>"\n"</code> and you have readable document content.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8: AWS Lens -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Amazon Textract is in the <strong>Machine Learning</strong> service family alongside Rekognition, Comprehend, and Polly. It is fully managed — no model training, no GPU hosting. Billing is per page processed. It integrates naturally with S3, Lambda, and Step Functions for document processing pipelines.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Textract concept</th>
+              <th>What it means</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>DetectDocumentText</td>
+              <td>Simpler API: only detects text (no tables/forms). Slightly cheaper.</td>
+            </tr>
+            <tr>
+              <td>AnalyzeDocument</td>
+              <td>Full analysis: text + tables + forms. Specify FeatureTypes to add table/form detection.</td>
+            </tr>
+            <tr>
+              <td>AnalyzeExpense</td>
+              <td>Specialized for invoices and receipts — extracts line items, totals, vendors.</td>
+            </tr>
+            <tr>
+              <td>AnalyzeID</td>
+              <td>Specialized for passports and driving licenses — extracts structured identity fields.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 9: Decision Notes -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Notes</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use AnalyzeDocument when</div>
+            <ul>
+              <li>You need text plus table structure or form fields</li>
+              <li>Documents are 5 pages or under</li>
+              <li>Inline byte upload is acceptable (no S3 needed)</li>
+              <li>You want immediate synchronous response</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Switch to DetectDocumentText when</div>
+            <ul>
+              <li>You only need plain text, no table structure</li>
+              <li>You want lower cost per page</li>
+              <li>Documents contain no meaningful tables or forms</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10: Pitfalls -->
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — PDF page limit on sync API</div>
+          <p>The synchronous <code>analyze_document</code> API supports PDFs up to 5 pages. Uploading a longer PDF raises an <code>InvalidParameterException</code>. Always validate file type and add a page count check or truncate to 5 pages before sending.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Large file memory pressure</div>
+          <p>Reading the entire file into memory with <code>.read()</code> works fine for typical PDFs under a few MB. For production systems accepting user uploads you should enforce a file size limit and consider streaming uploads to S3 instead of in-memory bytes.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — FeatureTypes must be a list</div>
+          <p><code>FeatureTypes</code> must be a list (e.g., <code>["TABLES", "FORMS"]</code>), not a string. Passing a string instead of a list gives a confusing validation error. If you don't need table or form extraction, you can either pass an empty list or use <code>DetectDocumentText</code> instead.</p>
+        </div>
+        <div class="interview">
+          <div class="label">File type validation tip</div>
+          <p>Textract accepts JPEG, PNG, PDF, and TIFF. Validate the uploaded file extension or MIME type before calling the API. Reject unsupported types early with a 400 error to avoid a confusing downstream API error.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11: Practice -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Extraction route drill</div>
+          <ul>
+            <li>Add the <code>/extract</code> route to <code>app.py</code> alongside <code>/summarize</code> and <code>/speak</code>.</li>
+            <li>Test with a small PNG image of printed text: <code>curl -X POST http://localhost:5000/extract -F "file=@test.png"</code></li>
+            <li>Confirm the JSON response contains a <code>"text"</code> field with the extracted content.</li>
+            <li>Try a small PDF (1–2 pages) and compare the extraction quality.</li>
+            <li>Pass the extracted <code>"text"</code> value to the <code>/summarize</code> endpoint and observe end-to-end: document → text → summary.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Expected /extract response shape</summary>
+          <div class="code">&#123;
+  <span class="str">"text"</span>: <span class="str">"First detected line\nSecond detected line\n..."</span>,
+  <span class="str">"line_count"</span>: <span class="num">42</span>
+&#125;</div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 12: Quiz -->
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What BlockType do you filter for to get clean line-level text?</strong>
+              <p><code>BlockType == "LINE"</code> — each LINE block contains a full line of detected text in its <code>Text</code> field. Joining LINE blocks with newlines reconstructs the readable document.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the page limit for the synchronous AnalyzeDocument API?</strong>
+              <p>5 pages. For documents longer than 5 pages, you must use the asynchronous <code>start_document_analysis</code> API with S3 input.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>How do you pass file bytes to Textract without using S3?</strong>
+              <p>Pass <code>Document=&#123;"Bytes": file_bytes&#125;</code> in the API call. The bytes come from <code>request.files["file"].read()</code> in the Flask route.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Read upload bytes with <code>request.files["file"].read()</code>. Pass to <code>analyze_document(Document=&#123;"Bytes": ...&#125;)</code>. Filter <code>BlockType == "LINE"</code>. Join with <code>"\n"</code>. That is the complete extraction pipeline.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="03-polly-voice-feature.html">
+        <span style="font-size:20px;">←</span>
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Polly Voice Feature</div>
+        </div>
+      </a>
+      <a class="next" href="05-gluing-it-together.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Full Walkthrough</div>
+        </div>
+        <span style="font-size:20px;">→</span>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 11 / Byte 4 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

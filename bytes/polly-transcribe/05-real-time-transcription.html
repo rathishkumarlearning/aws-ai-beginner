@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Real-Time Transcription — AWS AI Beginner Byte 5 · Module 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 5 · Module 5 · Speech AI: Polly + Transcribe</div>
+          <h1>Real-Time <span class="gradient">Transcription</span></h1>
+          <p>Amazon Transcribe Streaming converts a live audio stream into text as it is being spoken. Instead of uploading a file and waiting, you open a WebSocket connection, send audio chunks, and receive partial and final transcript segments in near-real time — enabling live captions, voice commands, and call center assist.</p>
+          <div class="formula">microphone stream → WebSocket → Transcribe Streaming → live text</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the architecture</a>
+            <a class="btn" href="#aws-lens">AWS Lens</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing microphone streaming audio over WebSocket to Transcribe, returning live partial and final text">
+            <defs>
+              <marker id="rta" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Mic -->
+            <rect x="20" y="90" width="72" height="80" rx="14" fill="rgba(236,72,153,0.16)" stroke="#ec4899" stroke-width="1.8"/>
+            <text x="56" y="122" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="900">Mic</text>
+            <text x="56" y="140" text-anchor="middle" fill="#64748b" font-size="9">live PCM</text>
+            <text x="56" y="156" text-anchor="middle" fill="#64748b" font-size="9">16kHz</text>
+            <!-- Audio chunks arrow -->
+            <line x1="92" y1="130" x2="122" y2="130" stroke="#22d3ee" stroke-width="2" marker-end="url(#rta)"/>
+            <!-- WebSocket cloud -->
+            <rect x="124" y="100" width="96" height="60" rx="14" fill="rgba(245,158,11,0.16)" stroke="#f89820" stroke-width="1.8"/>
+            <text x="172" y="127" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="900">WebSocket</text>
+            <text x="172" y="144" text-anchor="middle" fill="#64748b" font-size="9">bidirectional</text>
+            <line x1="220" y1="130" x2="248" y2="130" stroke="#22d3ee" stroke-width="2" marker-end="url(#rta)"/>
+            <!-- Transcribe Streaming -->
+            <rect x="250" y="88" width="108" height="84" rx="14" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="1.8"/>
+            <text x="304" y="116" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Transcribe</text>
+            <text x="304" y="132" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Streaming</text>
+            <text x="304" y="150" text-anchor="middle" fill="#64748b" font-size="9">ASR engine</text>
+            <text x="304" y="163" text-anchor="middle" fill="#64748b" font-size="9">&lt;300ms latency</text>
+            <!-- Down arrow to text outputs -->
+            <line x1="230" y1="172" x2="230" y2="200" stroke="#22d3ee" stroke-width="2" marker-end="url(#rta)"/>
+            <!-- Partial results -->
+            <rect x="120" y="202" width="110" height="36" rx="10" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.3)"/>
+            <text x="175" y="218" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Partial Results</text>
+            <text x="175" y="232" text-anchor="middle" fill="#64748b" font-size="9">updated as you speak</text>
+            <!-- Final results -->
+            <rect x="244" y="202" width="110" height="36" rx="10" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.3)"/>
+            <text x="299" y="218" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Final Results</text>
+            <text x="299" y="232" text-anchor="middle" fill="#64748b" font-size="9">end of utterance</text>
+            <!-- Use case pills -->
+            <rect x="30" y="258" width="90" height="24" rx="10" fill="rgba(34,211,238,0.1)" stroke="rgba(34,211,238,0.3)"/>
+            <text x="75" y="274" text-anchor="middle" fill="#a5f3fc" font-size="9" font-weight="700">Live Captions</text>
+            <rect x="136" y="258" width="80" height="24" rx="10" fill="rgba(139,92,246,0.1)" stroke="rgba(139,92,246,0.3)"/>
+            <text x="176" y="274" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="700">Voice Commands</text>
+            <rect x="232" y="258" width="100" height="24" rx="10" fill="rgba(236,72,153,0.1)" stroke="rgba(236,72,153,0.3)"/>
+            <text x="282" y="274" text-anchor="middle" fill="#f9a8d4" font-size="9" font-weight="700">Call Center Assist</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why batch transcription isn't enough for real-time</div>
+          <p>Batch transcription requires a complete audio file. You can't transcribe a live meeting, phone call, or voice command in batch mode — users need to see text appear as they speak. Transcribe Streaming uses a bidirectional WebSocket connection so audio bytes flow in continuously and text fragments flow back with under 300ms latency.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Attribute</th><th>Batch Transcription</th><th>Streaming Transcription</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Input</td><td>Completed audio file in S3</td><td>Live audio byte chunks via WebSocket</td></tr>
+            <tr><td>Latency</td><td>Seconds to minutes</td><td>&lt;300ms per partial result</td></tr>
+            <tr><td>Results</td><td>Single JSON output at end</td><td>Continuous partial + final events</td></tr>
+            <tr><td>Use case</td><td>Recorded calls, meetings, lectures</td><td>Live captions, voice commands, real-time assist</td></tr>
+            <tr><td>API pattern</td><td>start job → poll → download</td><td>WebSocket stream → event handler</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea: partial vs final results</div>
+          <p>As you stream audio, Transcribe returns <strong>partial results</strong> continuously — these are best-guess transcripts that may change as more audio arrives. When Transcribe detects an utterance boundary (silence), it emits a <strong>final result</strong> — the stable, committed text for that segment. Your app should display partials as "in-progress" text and commit finals to the transcript.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-amber">Partial result (in-progress)</div>
+            <p>Emitted every ~100–300ms as ASR processes incoming audio. May change retroactively as context improves. Display as dim or italicized text — not final.</p>
+            <div class="chips">
+              <span class="chip">unstable</span>
+              <span class="chip">low latency</span>
+              <span class="chip">may change</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Final result (committed)</div>
+            <p>Emitted when an utterance boundary is detected. This segment will not change. Append to the stable transcript. Confidence scores are highest here.</p>
+            <div class="chips">
+              <span class="chip">stable</span>
+              <span class="chip">utterance complete</span>
+              <span class="chip">high confidence</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Amazon Transcribe Streaming</strong> uses the HTTP/2 event stream protocol (or WebSocket) to establish a bidirectional connection between your application and the Transcribe service. You send audio event frames containing raw PCM audio chunks. Transcribe responds with transcript event frames containing partial and final transcript results in near-real time.</p>
+        <table>
+          <thead>
+            <tr><th>Concept</th><th>Details</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Protocol</td><td>HTTP/2 with event stream encoding (or WebSocket)</td></tr>
+            <tr><td>Audio format</td><td>PCM (16-bit, 16kHz or 8kHz recommended)</td></tr>
+            <tr><td>Result type: partial</td><td><code>IsPartial: true</code> — may be revised</td></tr>
+            <tr><td>Result type: final</td><td><code>IsPartial: false</code> — stable, append to transcript</td></tr>
+            <tr><td>Supported languages</td><td>Subset of batch languages — verify per region</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="Real-time streaming architecture: microphone, audio chunks, WebSocket, Transcribe engine, partial and final results to UI">
+            <defs>
+              <marker id="sArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="sArrR" markerWidth="8" markerHeight="6" refX="0" refY="3" orient="auto">
+                <polygon points="8,0 0,3 8,6" fill="#86efac"/>
+              </marker>
+            </defs>
+            <!-- Client side -->
+            <rect x="20" y="20" width="220" height="300" rx="18" fill="rgba(59,130,246,0.06)" stroke="#3b82f6" stroke-width="1.8"/>
+            <text x="130" y="46" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">Client Application</text>
+            <rect x="40" y="62" width="180" height="50" rx="12" fill="rgba(236,72,153,0.1)" stroke="rgba(236,72,153,0.3)"/>
+            <text x="130" y="85" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="700">Microphone / Audio Source</text>
+            <text x="130" y="102" text-anchor="middle" fill="#64748b" font-size="9">PCM 16-bit 16kHz</text>
+            <line x1="130" y1="112" x2="130" y2="136" stroke="#22d3ee" stroke-width="2" marker-end="url(#sArr)"/>
+            <rect x="40" y="138" width="180" height="50" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="130" y="161" text-anchor="middle" fill="#e2e8f0" font-size="11">Chunk audio (e.g. 8KB)</text>
+            <text x="130" y="176" text-anchor="middle" fill="#64748b" font-size="9">send every 100–200ms</text>
+            <line x1="130" y1="188" x2="130" y2="212" stroke="#22d3ee" stroke-width="2" marker-end="url(#sArr)"/>
+            <rect x="40" y="214" width="180" height="50" rx="12" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.3)"/>
+            <text x="130" y="237" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">WebSocket / HTTP2</text>
+            <text x="130" y="253" text-anchor="middle" fill="#64748b" font-size="9">bidirectional channel</text>
+            <!-- Middle arrow to Transcribe -->
+            <line x1="240" y1="170" x2="288" y2="170" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#sArr)"/>
+            <text x="264" y="162" text-anchor="middle" fill="#22d3ee" font-size="10">audio events</text>
+            <line x1="288" y1="195" x2="240" y2="195" stroke="#86efac" stroke-width="2.5" marker-end="url(#sArrR)"/>
+            <text x="264" y="215" text-anchor="middle" fill="#86efac" font-size="10">transcript events</text>
+            <!-- Transcribe service -->
+            <rect x="290" y="60" width="200" height="240" rx="18" fill="rgba(139,92,246,0.07)" stroke="#8b5cf6" stroke-width="1.8"/>
+            <text x="390" y="88" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Transcribe Streaming</text>
+            <rect x="314" y="104" width="152" height="44" rx="12" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="390" y="124" text-anchor="middle" fill="#e2e8f0" font-size="11">Acoustic + Language</text>
+            <text x="390" y="140" text-anchor="middle" fill="#64748b" font-size="9">Models (continuous)</text>
+            <line x1="390" y1="148" x2="390" y2="170" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#sArr)"/>
+            <rect x="314" y="172" width="152" height="38" rx="12" fill="rgba(245,158,11,0.08)" stroke="rgba(245,158,11,0.3)"/>
+            <text x="390" y="196" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Partial Results</text>
+            <line x1="390" y1="210" x2="390" y2="228" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#sArr)"/>
+            <rect x="314" y="230" width="152" height="38" rx="12" fill="rgba(16,185,129,0.08)" stroke="rgba(16,185,129,0.3)"/>
+            <text x="390" y="254" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Final Results</text>
+            <!-- UI output -->
+            <rect x="540" y="80" width="190" height="240" rx="18" fill="rgba(16,185,129,0.06)" stroke="#10b981" stroke-width="1.8"/>
+            <text x="635" y="106" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Live UI</text>
+            <rect x="558" y="120" width="154" height="40" rx="12" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.3)"/>
+            <text x="635" y="141" text-anchor="middle" fill="#fde68a" font-size="10">In-progress: "Hello wor..."</text>
+            <rect x="558" y="172" width="154" height="40" rx="12" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.3)"/>
+            <text x="635" y="193" text-anchor="middle" fill="#86efac" font-size="10">Final: "Hello world, how"</text>
+            <rect x="558" y="224" width="154" height="40" rx="12" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.3)"/>
+            <text x="635" y="245" text-anchor="middle" fill="#86efac" font-size="10">Final: "are you today?"</text>
+            <line x1="490" y1="183" x2="538" y2="183" stroke="#86efac" stroke-width="2" marker-end="url(#sArr)"/>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Audio chunks flow over WebSocket to Transcribe. Partial results update the UI live. Final results are committed to the stable transcript when an utterance boundary is detected.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The boto3 streaming client uses an async event-stream pattern. The example below shows the conceptual structure — full implementations require async libraries like <code>asyncio</code> or the AWS SDK for Python event streaming.</p>
+        <div class="code"><span class="kw">import</span> asyncio
+<span class="kw">import</span> boto3
+
+<span class="cm"># Transcribe Streaming uses a specialized event-stream client</span>
+transcribe_streaming = boto3.<span class="fn">client</span>(
+    <span class="str">"transcribe-streaming"</span>,
+    region_name=<span class="str">"us-east-1"</span>
+)
+
+<span class="kw">async def</span> <span class="fn">audio_generator</span>():
+    <span class="cm">"""Yield PCM audio chunks from microphone or file."""</span>
+    <span class="kw">with</span> <span class="fn">open</span>(<span class="str">"audio.pcm"</span>, <span class="str">"rb"</span>) <span class="kw">as</span> f:
+        <span class="kw">while True</span>:
+            chunk = f.<span class="fn">read</span>(<span class="num">8192</span>)      <span class="cm"># 8KB chunks</span>
+            <span class="kw">if not</span> chunk:
+                <span class="kw">break</span>
+            <span class="kw">yield</span> {<span class="str">"AudioEvent"</span>: {<span class="str">"AudioChunk"</span>: chunk}}
+            <span class="kw">await</span> asyncio.<span class="fn">sleep</span>(<span class="num">0.05</span>)   <span class="cm"># simulate 50ms chunks</span>
+
+<span class="cm"># Start streaming session</span>
+response = transcribe_streaming.<span class="fn">start_stream_transcription</span>(
+    LanguageCode=<span class="str">"en-US"</span>,
+    MediaSampleRateHertz=<span class="num">16000</span>,
+    MediaEncoding=<span class="str">"pcm"</span>,
+    AudioStream=<span class="fn">audio_generator</span>()
+)
+
+<span class="cm"># Handle transcript events from the response stream</span>
+<span class="kw">async for</span> event <span class="kw">in</span> response[<span class="str">"TranscriptResultStream"</span>]:
+    <span class="kw">if</span> <span class="str">"TranscriptEvent"</span> <span class="kw">in</span> event:
+        results = event[<span class="str">"TranscriptEvent"</span>][<span class="str">"Transcript"</span>][<span class="str">"Results"</span>]
+        <span class="kw">for</span> result <span class="kw">in</span> results:
+            is_partial = result[<span class="str">"IsPartial"</span>]
+            text = result[<span class="str">"Alternatives"</span>][<span class="num">0</span>][<span class="str">"Transcript"</span>]
+            label = <span class="str">"PARTIAL"</span> <span class="kw">if</span> is_partial <span class="kw">else</span> <span class="str">"FINAL"</span>
+            <span class="fn">print</span>(<span class="str">f"[{label}] {text}"</span>)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How streaming ASR differs from batch</div>
+          <p>Batch ASR processes the full audio before decoding, giving the language model full context to resolve ambiguous phonemes. Streaming ASR uses a sliding window approach: the decoder maintains a partial hypothesis that it updates as each new audio frame arrives. To keep latency below 300ms, streaming models use smaller beam search widths and shallower language models — a deliberate accuracy vs latency trade-off.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="Sliding window streaming ASR: audio frames feed decoder incrementally, partial hypothesis updated, final emitted on silence">
+            <defs>
+              <marker id="swArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Audio timeline -->
+            <text x="30" y="40" fill="#a8b3cf" font-size="11" font-weight="700">Audio frames over time →</text>
+            <rect x="30" y="54" width="56" height="30" rx="8" fill="rgba(59,130,246,0.18)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="58" y="73" text-anchor="middle" fill="#93c5fd" font-size="9">frame 1</text>
+            <rect x="96" y="54" width="56" height="30" rx="8" fill="rgba(59,130,246,0.18)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="124" y="73" text-anchor="middle" fill="#93c5fd" font-size="9">frame 2</text>
+            <rect x="162" y="54" width="56" height="30" rx="8" fill="rgba(59,130,246,0.18)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="190" y="73" text-anchor="middle" fill="#93c5fd" font-size="9">frame 3</text>
+            <rect x="228" y="54" width="56" height="30" rx="8" fill="rgba(59,130,246,0.18)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="256" y="73" text-anchor="middle" fill="#93c5fd" font-size="9">frame 4</text>
+            <rect x="294" y="54" width="56" height="30" rx="8" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="322" y="73" text-anchor="middle" fill="#fde68a" font-size="9">silence</text>
+            <!-- Partial results timeline -->
+            <text x="30" y="120" fill="#a8b3cf" font-size="11" font-weight="700">Transcript output →</text>
+            <rect x="30" y="133" width="80" height="28" rx="8" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.3)"/>
+            <text x="70" y="151" text-anchor="middle" fill="#fde68a" font-size="9">"He..."</text>
+            <rect x="118" y="133" width="80" height="28" rx="8" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.3)"/>
+            <text x="158" y="151" text-anchor="middle" fill="#fde68a" font-size="9">"Hello"</text>
+            <rect x="206" y="133" width="90" height="28" rx="8" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.3)"/>
+            <text x="251" y="151" text-anchor="middle" fill="#fde68a" font-size="9">"Hello world"</text>
+            <rect x="304" y="133" width="100" height="28" rx="8" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="354" y="151" text-anchor="middle" fill="#86efac" font-size="9" font-weight="700">FINAL: "Hello world"</text>
+            <!-- Legend -->
+            <rect x="30" y="186" width="16" height="12" rx="3" fill="rgba(245,158,11,0.3)"/>
+            <text x="52" y="197" fill="#64748b" font-size="10">Partial (may change)</text>
+            <rect x="220" y="186" width="16" height="12" rx="3" fill="rgba(16,185,129,0.3)"/>
+            <text x="242" y="197" fill="#64748b" font-size="10">Final (committed, stable)</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Live sports commentator vs match review</h3>
+        <p>Streaming transcription is like a live sports commentator — they narrate in real time, sometimes revising their last sentence as they get more context ("And it's a goal — wait, the flag is up, it's offside"). Batch transcription is like a match review written after the game with full context, more accurate but only available after the fact.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Streaming = real-time, &lt;300ms latency, partial + final events, WebSocket/HTTP2. Batch = asynchronous, higher accuracy, complete files in S3. Use streaming for live captions, voice commands, real-time call assist. Use batch for recordings.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Transcribe Streaming works well with AWS services designed for real-time data flows. Amazon Connect (contact center) uses it natively for call transcription. API Gateway WebSocket APIs can relay audio from browsers to a backend Lambda that manages the Transcribe Streaming session.</p>
+        <table>
+          <thead>
+            <tr><th>Use Case</th><th>AWS Architecture</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Live meeting captions</td><td>Browser mic → API Gateway WebSocket → Lambda → Transcribe Streaming → push captions back via WebSocket</td></tr>
+            <tr><td>Call center agent assist</td><td>Amazon Connect → Transcribe Streaming → Lambda → Comprehend → real-time hints on agent screen</td></tr>
+            <tr><td>Voice commands</td><td>IoT device → Kinesis Video Streams → Transcribe Streaming → Lambda → action</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use Streaming when</div>
+            <ul>
+              <li>Real-time captions or subtitles are required.</li>
+              <li>Voice commands need instant response.</li>
+              <li>Call center agents need live transcript on screen.</li>
+              <li>Latency under one second is a hard requirement.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use Batch when</div>
+            <ul>
+              <li>Audio is a completed recording (call archive, lecture recording).</li>
+              <li>Accuracy is more important than speed.</li>
+              <li>Speaker identification across a long recording is needed.</li>
+              <li>Cost matters more than latency (batch is cheaper per character).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Audio format mismatch</div>
+          <p>Transcribe Streaming expects PCM (raw 16-bit) audio, not MP3 or AAC. Most browser microphone APIs return PCM via WebRTC. If you send a compressed format without converting first, you get garbled output or an encoding error.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Treating partials as final</div>
+          <p>Partial results can change retroactively as more audio context arrives. Never append a partial result to your permanent transcript — only append on <code>IsPartial: false</code>. Display partials as "draft" text in a separate UI element.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Connection timeout on silence</div>
+          <p>Transcribe Streaming closes the connection if it receives no audio for ~15 seconds. For push-to-talk apps, send silence frames (zero-valued PCM) to keep the connection alive, or re-establish the session after each utterance.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Exam tip</div>
+          <p>Transcribe Streaming is charged per second of streamed audio, not per character. Batch Transcribe is charged per second of audio processed. Both are billed by the second, not the minute. The minimum billing duration is 15 seconds.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Architecture design drill</div>
+          <p>A contact center wants agents to see a live transcript of the customer's voice in real time, with key phrases highlighted. Sketch the AWS services you would use and how they connect.</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <p style="color:var(--muted);padding:12px 0;">Amazon Connect (telephony) → Transcribe Streaming (live transcript events) → Lambda (process TranscriptEvent, call Comprehend for key phrases) → API Gateway WebSocket (push results to agent browser) → React UI (display live transcript with highlighted entities). Store final transcripts in S3 + DynamoDB for compliance.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the key difference between partial and final results in Transcribe Streaming?</strong>
+              <p>Partial results (<code>IsPartial: true</code>) may change as more audio arrives. Final results (<code>IsPartial: false</code>) are emitted at utterance boundaries and will not change — safe to append to the permanent transcript.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What audio format does Transcribe Streaming expect by default?</strong>
+              <p>PCM (raw 16-bit audio) at 16kHz (or 8kHz for telephony). Compressed formats like MP3 or AAC are not accepted for streaming — convert first.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What happens if no audio is sent to a Transcribe Streaming session for ~15 seconds?</strong>
+              <p>The connection is closed by the service. Send silence frames (zero-value PCM) to maintain the connection, or design your app to re-establish sessions on demand.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Streaming = live audio via WebSocket, &lt;300ms latency, partial + final transcript events. Only commit finals. PCM format required. Billed per second of audio. Use for captions, voice commands, call center. Use batch for recordings and higher accuracy.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="04-transcribe-speech-to-text.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Transcribe: Speech to Text</div>
+        </div>
+      </a>
+      <a class="next" href="06-custom-vocabulary-in-transcribe.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Custom Vocabulary in Transcribe</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 5 / Byte 5 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

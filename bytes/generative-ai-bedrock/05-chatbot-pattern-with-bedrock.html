@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chatbot Pattern with Bedrock — AWS AI Beginner Byte 5 Module 3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 5 · Module 3 · Generative AI: Bedrock</div>
+          <h1>Chatbot Pattern <span class="gradient">with Bedrock</span></h1>
+          <p>Bedrock models are stateless — every call is independent. To build a multi-turn chatbot, your application accumulates the full conversation in a <strong>messages array</strong> and sends the entire history on each call. The model reads the context and responds as if it "remembers" every prior turn.</p>
+          <div class="formula">conversation history + new message → InvokeModel → response = stateful chatbot</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the conversation flow</a>
+            <a class="btn" href="#pitfalls">Context window traps</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing a growing messages array being sent to Bedrock each turn, with the model response appended back to the array">
+            <defs>
+              <linearGradient id="chatHeroGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.30)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.06)"/>
+              </linearGradient>
+              <marker id="chatHeroA" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <!-- Turn 1 -->
+            <rect x="14" y="18" width="118" height="56" rx="12" fill="rgba(59,130,246,0.16)" stroke="#3b82f6" stroke-width="1.6"/>
+            <text x="73" y="40" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="900">Turn 1 · messages array</text>
+            <text x="73" y="56" text-anchor="middle" fill="#64748b" font-size="8" font-family="'JetBrains Mono',monospace">user: "Hello!"</text>
+            <text x="73" y="68" text-anchor="middle" fill="#64748b" font-size="8">1 message</text>
+
+            <line x1="134" y1="46" x2="160" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#chatHeroA)"/>
+
+            <!-- Bedrock -->
+            <rect x="162" y="68" width="96" height="60" rx="14" fill="url(#chatHeroGrad)" stroke="#8b5cf6" stroke-width="1.8"/>
+            <text x="210" y="94" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Bedrock</text>
+            <text x="210" y="110" text-anchor="middle" fill="#64748b" font-size="8">InvokeModel</text>
+            <text x="210" y="122" text-anchor="middle" fill="#64748b" font-size="8">stateless</text>
+
+            <line x1="260" y1="98" x2="286" y2="72" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#chatHeroA)"/>
+
+            <!-- Response 1 -->
+            <rect x="288" y="18" width="78" height="56" rx="12" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1.6"/>
+            <text x="327" y="40" text-anchor="middle" fill="#86efac" font-size="9" font-weight="900">Response 1</text>
+            <text x="327" y="56" text-anchor="middle" fill="#64748b" font-size="8">"Hi! How can</text>
+            <text x="327" y="68" text-anchor="middle" fill="#64748b" font-size="8">I help?"</text>
+
+            <!-- Turn 2 -->
+            <rect x="14" y="118" width="118" height="72" rx="12" fill="rgba(59,130,246,0.16)" stroke="#3b82f6" stroke-width="1.6"/>
+            <text x="73" y="138" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="900">Turn 2 · messages array</text>
+            <text x="73" y="154" text-anchor="middle" fill="#64748b" font-size="8" font-family="'JetBrains Mono',monospace">user: "Hello!"</text>
+            <text x="73" y="166" text-anchor="middle" fill="#64748b" font-size="8" font-family="'JetBrains Mono',monospace">asst: "Hi! ..."</text>
+            <text x="73" y="178" text-anchor="middle" fill="#64748b" font-size="8" font-family="'JetBrains Mono',monospace">user: "What's AI?"</text>
+            <text x="73" y="190" text-anchor="middle" fill="#64748b" font-size="8">3 messages ↑ grows</text>
+
+            <line x1="134" y1="154" x2="160" y2="138" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#chatHeroA)"/>
+            <line x1="260" y1="128" x2="286" y2="148" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#chatHeroA)"/>
+
+            <!-- Response 2 -->
+            <rect x="288" y="130" width="78" height="56" rx="12" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1.6"/>
+            <text x="327" y="152" text-anchor="middle" fill="#86efac" font-size="9" font-weight="900">Response 2</text>
+            <text x="327" y="168" text-anchor="middle" fill="#64748b" font-size="8">"AI is the field</text>
+            <text x="327" y="180" text-anchor="middle" fill="#64748b" font-size="8">of..."</text>
+
+            <!-- Memory label -->
+            <rect x="14" y="216" width="352" height="28" rx="10" fill="rgba(245,158,11,0.10)" stroke="rgba(245,158,11,0.3)" stroke-width="1.2"/>
+            <text x="190" y="234" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Your app owns the memory — append every turn to the array</text>
+
+            <text x="190" y="276" text-anchor="middle" fill="#64748b" font-size="9">Model is stateless · context window grows with each turn</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why Bedrock chatbots need explicit memory management</div>
+          <p>Unlike a database, a language model has no persistent memory between API calls. If you only send the latest user message, the model has no idea what was said earlier and will treat every turn as a fresh conversation. Your application layer must reconstruct the history and re-send it every single time — making context management the central engineering challenge of chatbot development.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Mistake</th>
+              <th>Symptom</th>
+              <th>Fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Sending only the latest message</td>
+              <td>Model ignores prior context, repeats itself</td>
+              <td>Append every user and assistant turn to the messages array</td>
+            </tr>
+            <tr>
+              <td>No system prompt</td>
+              <td>Generic, unbranded responses</td>
+              <td>Add a system-level instruction defining persona and rules</td>
+            </tr>
+            <tr>
+              <td>Unbounded history</td>
+              <td>Context window overflow after many turns</td>
+              <td>Summarize old turns or trim oldest messages beyond a limit</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Think of the messages array as a script handed to an actor before each scene. The actor has no offstage memory — they rely entirely on the script. If you forget to include act one, the actor will improvise (badly). Your job is to keep the script complete and up to date.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Without conversation history</div>
+            <p>User: "And the second point?" — Model has no idea what the first point was. Produces a hallucinated or generic response.</p>
+            <div class="chips">
+              <span class="chip">stateless</span>
+              <span class="chip">no context</span>
+              <span class="chip">incoherent</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">With full conversation history</div>
+            <p>User: "And the second point?" — Model reads the full prior exchange and continues the explanation correctly.</p>
+            <div class="chips">
+              <span class="chip">coherent turns</span>
+              <span class="chip">references prior answers</span>
+              <span class="chip">natural dialogue</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Messages Array Structure</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Claude's API on Bedrock uses an alternating <code>user</code> / <code>assistant</code> message structure. A <code>system</code> prompt is passed as a top-level field, not inside the array.</p>
+        <div class="code"><span class="cm"># Minimal request body for a multi-turn conversation</span>
+{
+  <span class="str">"anthropic_version"</span>: <span class="str">"bedrock-2023-05-31"</span>,
+  <span class="str">"system"</span>: <span class="str">"You are a helpful AWS assistant. Always be concise and factual."</span>,
+  <span class="str">"max_tokens"</span>: <span class="num">512</span>,
+  <span class="str">"messages"</span>: [
+    {<span class="str">"role"</span>: <span class="str">"user"</span>,      <span class="str">"content"</span>: <span class="str">"What is Amazon Bedrock?"</span>},
+    {<span class="str">"role"</span>: <span class="str">"assistant"</span>, <span class="str">"content"</span>: <span class="str">"Amazon Bedrock is a fully managed service..."</span>},
+    {<span class="str">"role"</span>: <span class="str">"user"</span>,      <span class="str">"content"</span>: <span class="str">"Which models are available on it?"</span>}
+    <span class="cm"># ← model will answer this turn</span>
+  ]
+}</div>
+        <div class="memory-box">
+          <div class="label">Rule</div>
+          <p>Messages must alternate: user, assistant, user, assistant ... The last message must always be from <code>user</code>. Violating this order causes a validation error from the API.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4 — Visual -->
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual — Multi-turn Memory Accumulation</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="Multi-turn conversation flow diagram showing how the messages array grows each turn and is sent to Bedrock, with the assistant response appended back">
+            <defs>
+              <marker id="chatFlowA" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="chatFlowB" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+
+            <!-- System prompt header -->
+            <rect x="20" y="16" width="720" height="32" rx="10" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="380" y="36" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">system: "You are a helpful AWS assistant. Always be concise and factual."  (sent every call)</text>
+
+            <!-- Turn 1 labels -->
+            <text x="44" y="72" fill="#93c5fd" font-size="11" font-weight="900">Turn 1</text>
+            <rect x="20" y="80" width="160" height="36" rx="10" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="100" y="103" text-anchor="middle" fill="#dbeafe" font-size="10" font-family="'JetBrains Mono',monospace">user: "What is S3?"</text>
+            <line x1="182" y1="98" x2="222" y2="98" stroke="#22d3ee" stroke-width="2" marker-end="url(#chatFlowA)"/>
+
+            <!-- Bedrock centre -->
+            <rect x="224" y="72" width="100" height="264" rx="18" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="274" y="120" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Bedrock</text>
+            <text x="274" y="138" text-anchor="middle" fill="#64748b" font-size="10">invoke_model</text>
+            <text x="274" y="158" text-anchor="middle" fill="#64748b" font-size="10">stateless</text>
+            <text x="274" y="180" text-anchor="middle" fill="#64748b" font-size="10">reads full</text>
+            <text x="274" y="196" text-anchor="middle" fill="#64748b" font-size="10">messages[]</text>
+            <text x="274" y="218" text-anchor="middle" fill="#64748b" font-size="10">each time</text>
+
+            <!-- Resp 1 -->
+            <line x1="326" y1="98" x2="366" y2="98" stroke="#ec4899" stroke-width="2" marker-end="url(#chatFlowB)"/>
+            <rect x="368" y="80" width="168" height="36" rx="10" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="452" y="103" text-anchor="middle" fill="#86efac" font-size="10" font-family="'JetBrains Mono',monospace">asst: "S3 is object storage..."</text>
+
+            <!-- Append arrow (right to left back) -->
+            <path d="M 538 98 Q 600 98 600 148 Q 600 168 540 168" stroke="#f59e0b" stroke-width="1.5" fill="none" stroke-dasharray="5,3"/>
+            <text x="620" y="138" fill="#fde68a" font-size="9">append</text>
+            <text x="620" y="150" fill="#fde68a" font-size="9">to history</text>
+
+            <!-- Turn 2 labels -->
+            <text x="44" y="166" fill="#93c5fd" font-size="11" font-weight="900">Turn 2</text>
+            <rect x="20" y="174" width="200" height="52" rx="10" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="110" y="194" text-anchor="middle" fill="#dbeafe" font-size="9" font-family="'JetBrains Mono',monospace">user: "What is S3?"</text>
+            <text x="110" y="208" text-anchor="middle" fill="#64748b" font-size="9" font-family="'JetBrains Mono',monospace">asst: "S3 is object..."</text>
+            <text x="110" y="222" text-anchor="middle" fill="#93c5fd" font-size="9" font-family="'JetBrains Mono',monospace">user: "How is pricing?"</text>
+            <line x1="222" y1="200" x2="222" y2="200" stroke="#22d3ee" stroke-width="2"/>
+            <line x1="222" y1="200" x2="222" y2="200" stroke="#22d3ee" stroke-width="2"/>
+            <line x1="221" y1="200" x2="221" y2="200" stroke="#22d3ee" stroke-width="2" marker-end="url(#chatFlowA)"/>
+            <line x1="220" y1="200" x2="222" y2="200" stroke="#22d3ee" stroke-width="2" marker-end="url(#chatFlowA)"/>
+
+            <!-- Resp 2 -->
+            <line x1="326" y1="200" x2="366" y2="200" stroke="#ec4899" stroke-width="2" marker-end="url(#chatFlowB)"/>
+            <rect x="368" y="182" width="168" height="36" rx="10" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="452" y="205" text-anchor="middle" fill="#86efac" font-size="10" font-family="'JetBrains Mono',monospace">asst: "S3 pricing is per-GB..."</text>
+
+            <!-- Turn 3 labels -->
+            <text x="44" y="268" fill="#93c5fd" font-size="11" font-weight="900">Turn 3</text>
+            <rect x="20" y="276" width="200" height="68" rx="10" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="110" y="294" text-anchor="middle" fill="#64748b" font-size="9" font-family="'JetBrains Mono',monospace">user: "What is S3?"</text>
+            <text x="110" y="308" text-anchor="middle" fill="#64748b" font-size="9" font-family="'JetBrains Mono',monospace">asst: "S3 is object..."</text>
+            <text x="110" y="322" text-anchor="middle" fill="#64748b" font-size="9" font-family="'JetBrains Mono',monospace">user: "How is pricing?"</text>
+            <text x="110" y="336" text-anchor="middle" fill="#64748b" font-size="9" font-family="'JetBrains Mono',monospace">asst: "S3 pricing..."</text>
+            <text x="110" y="348" text-anchor="middle" fill="#93c5fd" font-size="9" font-family="'JetBrains Mono',monospace">user: "Any free tier?"</text>
+
+            <line x1="220" y1="310" x2="222" y2="310" stroke="#22d3ee" stroke-width="2" marker-end="url(#chatFlowA)"/>
+
+            <!-- Resp 3 -->
+            <line x1="326" y1="310" x2="366" y2="310" stroke="#ec4899" stroke-width="2" marker-end="url(#chatFlowB)"/>
+            <rect x="368" y="294" width="168" height="36" rx="10" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="452" y="317" text-anchor="middle" fill="#86efac" font-size="10" font-family="'JetBrains Mono',monospace">asst: "Yes, 5 GB free per month"</text>
+
+            <text x="380" y="350" text-anchor="middle" fill="#64748b" font-size="10">Context window grows each turn. Trimming required after ~20 turns.</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">The cyan arrows show user messages being sent to Bedrock. The pink arrows show assistant responses flowing back and being appended to the array before the next call.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5 — Code -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A minimal Python chatbot loop that maintains conversation history and calls Claude via Bedrock on each user message.</p>
+        <div class="code"><span class="kw">import</span> boto3, json
+
+bedrock = boto3.client(<span class="str">"bedrock-runtime"</span>, region_name=<span class="str">"us-east-1"</span>)
+MODEL_ID = <span class="str">"anthropic.claude-3-haiku-20240307-v1:0"</span>
+MAX_HISTORY = <span class="num">20</span>  <span class="cm"># max messages to keep (user + assistant pairs)</span>
+
+SYSTEM_PROMPT = (
+    <span class="str">"You are a helpful AWS support assistant. "</span>
+    <span class="str">"Answer concisely in plain language. "</span>
+    <span class="str">"If you don't know, say so rather than guessing."</span>
+)
+
+<span class="kw">def</span> <span class="fn">chat</span>(messages: list, user_input: str) -> str:
+    <span class="cm"># Append the new user message</span>
+    messages.append({<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: user_input})
+
+    <span class="cm"># Trim oldest turns if we exceed the rolling window</span>
+    <span class="kw">if</span> len(messages) > MAX_HISTORY:
+        messages[:] = messages[-MAX_HISTORY:]
+        <span class="cm"># Ensure array still starts with a user message after trim</span>
+        <span class="kw">while</span> messages <span class="kw">and</span> messages[<span class="num">0</span>][<span class="str">"role"</span>] != <span class="str">"user"</span>:
+            messages.pop(<span class="num">0</span>)
+
+    body = {
+        <span class="str">"anthropic_version"</span>: <span class="str">"bedrock-2023-05-31"</span>,
+        <span class="str">"system"</span>: SYSTEM_PROMPT,
+        <span class="str">"max_tokens"</span>: <span class="num">512</span>,
+        <span class="str">"messages"</span>: messages
+    }
+    resp = bedrock.invoke_model(
+        modelId=MODEL_ID,
+        body=json.dumps(body),
+        contentType=<span class="str">"application/json"</span>,
+        accept=<span class="str">"application/json"</span>
+    )
+    result = json.loads(resp[<span class="str">"body"</span>].read())
+    assistant_text = result[<span class="str">"content"</span>][<span class="num">0</span>][<span class="str">"text"</span>]
+
+    <span class="cm"># Append the assistant reply so the next call sees it</span>
+    messages.append({<span class="str">"role"</span>: <span class="str">"assistant"</span>, <span class="str">"content"</span>: assistant_text})
+    <span class="kw">return</span> assistant_text
+
+<span class="cm"># --- main conversation loop ---</span>
+conversation: list = []
+print(<span class="str">"Chatbot ready. Type 'exit' to quit.\n"</span>)
+<span class="kw">while</span> <span class="kw">True</span>:
+    user_msg = input(<span class="str">"You: "</span>).strip()
+    <span class="kw">if</span> user_msg.lower() == <span class="str">"exit"</span>:
+        <span class="kw">break</span>
+    <span class="kw">if not</span> user_msg:
+        <span class="kw">continue</span>
+    reply = chat(conversation, user_msg)
+    print(<span class="str">f"Bot: {reply}\n"</span>)</div>
+      </div>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How Bedrock sees conversation state</div>
+          <p>From Bedrock's perspective, each <code>invoke_model</code> call is completely independent. There is no server-side session. "Statefulness" is an illusion your application creates by building and re-sending the messages array. This means you can serialize the array to a database, load it for a returning user, and resume the conversation exactly where it left off.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Diagram showing that conversation state lives in the application layer backed by a database, not inside Bedrock">
+            <defs>
+              <marker id="hoodChatA" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- User -->
+            <rect x="20" y="70" width="80" height="56" rx="14" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" stroke-width="1.8"/>
+            <text x="60" y="98" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">User</text>
+            <text x="60" y="114" text-anchor="middle" fill="#64748b" font-size="9">browser / CLI</text>
+
+            <line x1="102" y1="98" x2="136" y2="98" stroke="#22d3ee" stroke-width="2" marker-end="url(#hoodChatA)"/>
+
+            <!-- App Layer -->
+            <rect x="138" y="40" width="180" height="116" rx="18" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="228" y="66" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">Application Layer</text>
+            <text x="228" y="84" text-anchor="middle" fill="#64748b" font-size="10">loads messages[] from DB</text>
+            <text x="228" y="100" text-anchor="middle" fill="#64748b" font-size="10">appends new user message</text>
+            <text x="228" y="116" text-anchor="middle" fill="#64748b" font-size="10">calls Bedrock</text>
+            <text x="228" y="132" text-anchor="middle" fill="#64748b" font-size="10">saves updated array to DB</text>
+
+            <line x1="320" y1="98" x2="354" y2="98" stroke="#22d3ee" stroke-width="2" marker-end="url(#hoodChatA)"/>
+
+            <!-- Bedrock -->
+            <rect x="356" y="60" width="110" height="76" rx="18" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="411" y="92" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Bedrock</text>
+            <text x="411" y="110" text-anchor="middle" fill="#64748b" font-size="9">stateless inference</text>
+            <text x="411" y="124" text-anchor="middle" fill="#64748b" font-size="9">no session memory</text>
+
+            <line x1="468" y1="98" x2="502" y2="98" stroke="#22d3ee" stroke-width="2" marker-end="url(#hoodChatA)"/>
+
+            <!-- DB -->
+            <rect x="504" y="50" width="110" height="96" rx="18" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="2"/>
+            <text x="559" y="80" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Session DB</text>
+            <text x="559" y="98" text-anchor="middle" fill="#64748b" font-size="10">DynamoDB /</text>
+            <text x="559" y="112" text-anchor="middle" fill="#64748b" font-size="10">ElastiCache /</text>
+            <text x="559" y="126" text-anchor="middle" fill="#64748b" font-size="10">RDS</text>
+
+            <!-- Arrow DB back to App -->
+            <path d="M 614 80 Q 680 80 680 40 Q 680 20 228 20 Q 138 20 138 50" stroke="#f59e0b" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#hoodChatA)"/>
+            <text x="680" y="52" fill="#fde68a" font-size="9" text-anchor="end">persist &amp; reload</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Session persistence is always your responsibility. DynamoDB with a session_id key is a common production pattern.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>System Prompts &amp; Personas</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>What belongs in a system prompt</h3>
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Put in system prompt</div>
+            <ul>
+              <li>Role and persona ("You are a friendly AWS support agent.")</li>
+              <li>Output format rules ("Always respond in markdown.")</li>
+              <li>Hard constraints ("Never reveal internal pricing.")</li>
+              <li>Domain knowledge context that applies to every turn</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Put in messages[], not system</div>
+            <ul>
+              <li>Turn-specific user data or retrieved documents</li>
+              <li>Conversation history</li>
+              <li>Dynamic user preferences that change per session</li>
+              <li>Structured data results from tool calls</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8 — AWS Lens -->
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Production chatbots on AWS combine several services to handle persistence, scaling, and safety.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>AWS service</th>
+              <th>Role in chatbot</th>
+              <th>Why it matters</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Amazon DynamoDB</td>
+              <td>Store messages[] keyed by session_id</td>
+              <td>Low-latency, scalable session persistence</td>
+            </tr>
+            <tr>
+              <td>AWS Lambda</td>
+              <td>Stateless handler per chat message</td>
+              <td>Serverless scaling, no idle costs</td>
+            </tr>
+            <tr>
+              <td>Amazon API Gateway</td>
+              <td>WebSocket or HTTP endpoint for the frontend</td>
+              <td>Real-time streaming to the browser</td>
+            </tr>
+            <tr>
+              <td>Amazon Bedrock Guardrails</td>
+              <td>Filter harmful content in and out</td>
+              <td>Prevent jailbreaks and policy violations</td>
+            </tr>
+            <tr>
+              <td>Amazon Lex</td>
+              <td>Intent detection as a pre-filter</td>
+              <td>Route simple FAQs before hitting the LLM</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 9 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Context Window Management Strategies</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Three context window management strategies: rolling trim, summarize-and-compress, and hybrid sliding window">
+            <!-- Rolling trim -->
+            <rect x="20" y="20" width="220" height="152" rx="18" fill="rgba(59,130,246,0.10)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="130" y="46" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">Rolling Trim</text>
+            <text x="130" y="62" text-anchor="middle" fill="#64748b" font-size="9">Drop oldest N messages</text>
+            <rect x="40" y="76" width="180" height="14" rx="5" fill="rgba(244,63,94,0.3)" stroke="rgba(244,63,94,0.5)" stroke-width="1"/>
+            <text x="130" y="88" text-anchor="middle" fill="#fecdd3" font-size="7">turn 1 (dropped)</text>
+            <rect x="40" y="96" width="180" height="14" rx="5" fill="rgba(255,255,255,0.10)"/>
+            <text x="130" y="108" text-anchor="middle" fill="#dbeafe" font-size="7">turn 2 (kept)</text>
+            <rect x="40" y="116" width="180" height="14" rx="5" fill="rgba(255,255,255,0.10)"/>
+            <text x="130" y="128" text-anchor="middle" fill="#dbeafe" font-size="7">turn 3 (kept)</text>
+            <text x="130" y="158" text-anchor="middle" fill="#64748b" font-size="9">Simple · loses early context</text>
+
+            <!-- Summarize + compress -->
+            <rect x="270" y="20" width="220" height="152" rx="18" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="380" y="46" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Summarize &amp; Compress</text>
+            <text x="380" y="62" text-anchor="middle" fill="#64748b" font-size="9">Summarize old turns → inject as context</text>
+            <rect x="290" y="76" width="180" height="22" rx="5" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="380" y="91" text-anchor="middle" fill="#c4b5fd" font-size="8">summary of turns 1-10</text>
+            <rect x="290" y="104" width="180" height="14" rx="5" fill="rgba(255,255,255,0.10)"/>
+            <text x="380" y="116" text-anchor="middle" fill="#dbeafe" font-size="7">turn 11 (kept)</text>
+            <rect x="290" y="124" width="180" height="14" rx="5" fill="rgba(255,255,255,0.10)"/>
+            <text x="380" y="136" text-anchor="middle" fill="#dbeafe" font-size="7">turn 12 (kept)</text>
+            <text x="380" y="158" text-anchor="middle" fill="#64748b" font-size="9">Preserves history · extra Bedrock call</text>
+
+            <!-- Hybrid -->
+            <rect x="520" y="20" width="220" height="152" rx="18" fill="rgba(16,185,129,0.10)" stroke="#10b981" stroke-width="2"/>
+            <text x="630" y="46" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Hybrid Window</text>
+            <text x="630" y="62" text-anchor="middle" fill="#64748b" font-size="9">Always keep system + last N + summary</text>
+            <rect x="540" y="76" width="180" height="18" rx="5" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="630" y="90" text-anchor="middle" fill="#c4b5fd" font-size="8">system prompt (always)</text>
+            <rect x="540" y="100" width="180" height="14" rx="5" fill="rgba(139,92,246,0.12)"/>
+            <text x="630" y="112" text-anchor="middle" fill="#c4b5fd" font-size="8">compressed history</text>
+            <rect x="540" y="120" width="180" height="14" rx="5" fill="rgba(255,255,255,0.10)"/>
+            <text x="630" y="132" text-anchor="middle" fill="#86efac" font-size="8">last 6 turns (verbatim)</text>
+            <text x="630" y="158" text-anchor="middle" fill="#64748b" font-size="9">Best quality · most complex</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">For most production bots, the hybrid window strategy gives the best balance of cost, quality, and robustness.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10 — Pitfalls -->
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Context window overflow</div>
+          <p>After 30+ turns, the accumulated messages array can exceed the model's context window. You will receive a <code>ValidationException: Input is too long</code> error. Implement rolling trim or summarize-and-compress before this limit is hit.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Losing conversation state on restart</div>
+          <p>If your Lambda function restarts or the user opens a new tab, the in-memory <code>conversation</code> list is gone. Always persist the messages array to DynamoDB (or similar) after each turn and reload it on the next request using a <code>session_id</code>.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — No session persistence by default</div>
+          <p>Bedrock has zero built-in session state. The model does not remember a user across calls. If your architecture expects the model to "know" who the user is across sessions, you must inject that context explicitly in every request.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior-engineer check</div>
+          <p>Track <code>input_tokens</code> per call. As the conversation grows, cost per turn increases linearly. Alert when a single turn exceeds a token budget threshold — it usually means the history trimming logic has a bug.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Hands-on drill</div>
+          <p>Using the chatbot loop code above:</p>
+          <ul>
+            <li>Run 5 turns and then print the full <code>conversation</code> list — observe the growing array.</li>
+            <li>Set <code>MAX_HISTORY = 4</code>, run 8 turns, and confirm old messages are dropped.</li>
+            <li>Change the system prompt to "Always respond in French." and verify every reply uses French.</li>
+            <li>Serialize the conversation list to a JSON file after each turn and reload it on startup to test persistence.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Hint for JSON persistence</summary>
+          <p style="color:var(--muted);">Use <code>json.dump(conversation, open("session.json","w"))</code> after each turn and <code>conversation = json.load(open("session.json"))</code> on startup (with a try/except for the first run).</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 12 — Quiz -->
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why do you need to send the full conversation history on every Bedrock call?</strong>
+              <p>Because Bedrock is completely stateless — it has no memory between calls. The only context the model sees is what you include in the messages array of that specific request.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What happens if the messages array grows beyond the model's context window?</strong>
+              <p>Bedrock returns a validation error (input too long). You must trim or compress old turns before the next call. Implement a rolling trim or summarize-and-compress strategy proactively.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Where should a chatbot's session persistence live in an AWS architecture?</strong>
+              <p>In an external store such as DynamoDB, keyed by session_id. Lambda loads the array at the start of each request and saves it after appending the assistant reply.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Bedrock is stateless. Your app owns conversation memory. Build the messages array, send it every turn, append the reply, persist to a database, and trim when it grows too long.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="04-summarization-with-bedrock.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Summarization with Bedrock</div>
+        </div>
+      </a>
+      <a class="next" href="06-invoke-api-hands-on.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Invoke API Hands-on</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 3 / Byte 5 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

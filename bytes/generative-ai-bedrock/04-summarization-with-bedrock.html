@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Summarization with Bedrock — AWS AI Beginner Byte 4 Module 3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 4 · Module 3 · Generative AI: Bedrock</div>
+          <h1>Summarization <span class="gradient">with Bedrock</span></h1>
+          <p>Bedrock turns a long document into a concise summary in one API call. The challenge is that real-world documents often exceed the model's context window — so you chunk the text, summarize each chunk, then merge the partial summaries into a final result. Prompt engineering determines whether you get <strong>extractive</strong> quotes or <strong>abstractive</strong> rewrites.</p>
+          <div class="formula">long document → prompt + InvokeModel → concise summary = Bedrock summarization</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the chunk flow</a>
+            <a class="btn" href="#pitfalls">Avoid hallucinated summaries</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing a long document being chunked and summarized by Bedrock Claude into a final merged summary">
+            <defs>
+              <linearGradient id="docGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(59,130,246,0.30)"/>
+                <stop offset="100%" stop-color="rgba(59,130,246,0.07)"/>
+              </linearGradient>
+              <linearGradient id="sumGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.28)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.06)"/>
+              </linearGradient>
+              <marker id="heroSumA" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <!-- Long doc -->
+            <rect x="14" y="18" width="86" height="248" rx="14" fill="url(#docGrad)" stroke="#3b82f6" stroke-width="1.8"/>
+            <text x="57" y="40" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="900">Document</text>
+            <rect x="24" y="52" width="66" height="8" rx="4" fill="rgba(255,255,255,0.12)"/>
+            <rect x="24" y="66" width="66" height="8" rx="4" fill="rgba(255,255,255,0.12)"/>
+            <rect x="24" y="80" width="52" height="8" rx="4" fill="rgba(255,255,255,0.12)"/>
+            <rect x="24" y="100" width="66" height="8" rx="4" fill="rgba(255,255,255,0.10)"/>
+            <rect x="24" y="114" width="66" height="8" rx="4" fill="rgba(255,255,255,0.10)"/>
+            <rect x="24" y="128" width="42" height="8" rx="4" fill="rgba(255,255,255,0.10)"/>
+            <rect x="24" y="148" width="66" height="8" rx="4" fill="rgba(255,255,255,0.08)"/>
+            <rect x="24" y="162" width="66" height="8" rx="4" fill="rgba(255,255,255,0.08)"/>
+            <rect x="24" y="176" width="56" height="8" rx="4" fill="rgba(255,255,255,0.08)"/>
+            <text x="57" y="238" text-anchor="middle" fill="#64748b" font-size="8">5 000 words</text>
+
+            <!-- Arrow doc → chunks -->
+            <line x1="102" y1="142" x2="126" y2="142" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroSumA)"/>
+
+            <!-- Chunks -->
+            <rect x="128" y="52" width="72" height="56" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="164" y="74" text-anchor="middle" fill="#dbeafe" font-size="9" font-weight="700">Chunk 1</text>
+            <text x="164" y="88" text-anchor="middle" fill="#64748b" font-size="8">1 000 tok</text>
+
+            <rect x="128" y="118" width="72" height="56" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="164" y="140" text-anchor="middle" fill="#dbeafe" font-size="9" font-weight="700">Chunk 2</text>
+            <text x="164" y="154" text-anchor="middle" fill="#64748b" font-size="8">1 000 tok</text>
+
+            <rect x="128" y="184" width="72" height="56" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="164" y="206" text-anchor="middle" fill="#dbeafe" font-size="9" font-weight="700">Chunk 3</text>
+            <text x="164" y="220" text-anchor="middle" fill="#64748b" font-size="8">1 000 tok</text>
+
+            <!-- Arrow chunks → Bedrock -->
+            <line x1="202" y1="80" x2="226" y2="100" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroSumA)"/>
+            <line x1="202" y1="146" x2="226" y2="132" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroSumA)"/>
+            <line x1="202" y1="212" x2="226" y2="164" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroSumA)"/>
+
+            <!-- Bedrock box -->
+            <rect x="228" y="80" width="72" height="72" rx="14" fill="rgba(139,92,246,0.28)" stroke="#8b5cf6" stroke-width="1.8"/>
+            <text x="264" y="110" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="900">Bedrock</text>
+            <text x="264" y="124" text-anchor="middle" fill="#64748b" font-size="8">Claude</text>
+            <text x="264" y="136" text-anchor="middle" fill="#64748b" font-size="8">InvokeModel</text>
+
+            <!-- Arrow Bedrock → Summary -->
+            <line x1="302" y1="116" x2="326" y2="116" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroSumA)"/>
+
+            <!-- Summary -->
+            <rect x="328" y="66" width="38" height="96" rx="10" fill="url(#sumGrad)" stroke="#10b981" stroke-width="1.8"/>
+            <text x="347" y="92" text-anchor="middle" fill="#86efac" font-size="8" font-weight="900">Final</text>
+            <text x="347" y="104" text-anchor="middle" fill="#86efac" font-size="8" font-weight="900">Sum-</text>
+            <text x="347" y="116" text-anchor="middle" fill="#86efac" font-size="8" font-weight="900">mary</text>
+            <rect x="334" y="126" width="26" height="5" rx="3" fill="rgba(255,255,255,0.18)"/>
+            <rect x="334" y="136" width="22" height="5" rx="3" fill="rgba(255,255,255,0.14)"/>
+
+            <text x="190" y="278" text-anchor="middle" fill="#64748b" font-size="9">Map-reduce summarization over token-limited chunks</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why summarization is harder than it looks</div>
+          <p>Documents are often 10–100 pages. Claude 3 Sonnet has a 200 K-token context window, but sending an entire document in one shot is expensive and slow. More critically, models can still miss facts buried deep in long contexts — a phenomenon called the <em>lost-in-the-middle</em> problem. Chunking and map-reduce pipelines solve cost, latency, and recall simultaneously.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Scenario</th>
+              <th>Problem</th>
+              <th>Bedrock solution</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Legal contract (80 pages)</td>
+              <td>Exceeds naive single-prompt approach in cost</td>
+              <td>Chunk by section, summarize each, merge</td>
+            </tr>
+            <tr>
+              <td>Earnings call transcript</td>
+              <td>Key numbers spread throughout</td>
+              <td>Extractive prompt with "list all numeric facts"</td>
+            </tr>
+            <tr>
+              <td>Customer support ticket thread</td>
+              <td>Mixed noise and signal</td>
+              <td>Abstractive prompt focusing on resolution status</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Think of map-reduce summarization like editing a long film. First, each editor (chunk) cuts their reel down to highlights. Then the director (final merge pass) assembles the highlight reels into a coherent cut. Each pass reduces tokens; the model never loses its coherence within a single context window.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Extractive summarization</div>
+            <p>Pull exact sentences from the source text. No fabrication risk. Useful for legal or compliance contexts where verbatim phrasing matters.</p>
+            <div class="chips">
+              <span class="chip">no hallucination</span>
+              <span class="chip">verbatim phrases</span>
+              <span class="chip">lower fluency</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Abstractive summarization</div>
+            <p>Model rewrites content in its own words. More readable and concise. Requires careful prompt design and output verification.</p>
+            <div class="chips">
+              <span class="chip">high fluency</span>
+              <span class="chip">paraphrase risk</span>
+              <span class="chip">shorter output</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>Token Limits &amp; Chunking</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Every Bedrock model has a maximum context window. That window must fit your <strong>prompt text + document text + expected output</strong>. Leave at least 20% headroom for the response.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Context window</th>
+              <th>Safe chunk size (with prompt overhead)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Claude 3 Haiku</td>
+              <td>200 K tokens</td>
+              <td>~150 K tokens per chunk</td>
+            </tr>
+            <tr>
+              <td>Claude 3 Sonnet</td>
+              <td>200 K tokens</td>
+              <td>~150 K tokens per chunk</td>
+            </tr>
+            <tr>
+              <td>Titan Text G1 Express</td>
+              <td>8 K tokens</td>
+              <td>~5 K tokens per chunk</td>
+            </tr>
+            <tr>
+              <td>Llama 3 8B Instruct</td>
+              <td>8 K tokens</td>
+              <td>~5 K tokens per chunk</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="memory-box">
+          <div class="label">Rule of thumb</div>
+          <p>1 token ≈ 0.75 English words. A 10-page PDF with 2 500 words ≈ 3 300 tokens. Titan fits it in one call; Claude could handle a 500-page book in one call.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4 — Visual -->
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual — Map-Reduce Flow</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" role="img" aria-label="Map-reduce summarization pipeline: document goes into chunker, each chunk is summarized by Bedrock in parallel, partial summaries are merged in a final Bedrock call producing the final summary">
+            <defs>
+              <marker id="flowA" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <!-- Document -->
+            <rect x="20" y="120" width="100" height="80" rx="16" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="70" y="154" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">Long</text>
+            <text x="70" y="170" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">Document</text>
+            <text x="70" y="190" text-anchor="middle" fill="#64748b" font-size="10">N tokens</text>
+
+            <!-- Arrow → Chunker -->
+            <line x1="122" y1="160" x2="158" y2="160" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowA)"/>
+
+            <!-- Chunker -->
+            <rect x="160" y="120" width="90" height="80" rx="16" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="205" y="154" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Chunker</text>
+            <text x="205" y="170" text-anchor="middle" fill="#64748b" font-size="9">split by size</text>
+            <text x="205" y="183" text-anchor="middle" fill="#64748b" font-size="9">or section</text>
+
+            <!-- Arrows to chunks -->
+            <line x1="252" y1="148" x2="298" y2="80" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#flowA)"/>
+            <line x1="252" y1="160" x2="298" y2="160" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#flowA)"/>
+            <line x1="252" y1="172" x2="298" y2="240" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#flowA)"/>
+
+            <!-- Chunk boxes -->
+            <rect x="300" y="52" width="90" height="52" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.16)"/>
+            <text x="345" y="76" text-anchor="middle" fill="#dbeafe" font-size="11" font-weight="700">Chunk 1</text>
+            <text x="345" y="92" text-anchor="middle" fill="#64748b" font-size="9">prompt + text</text>
+
+            <rect x="300" y="132" width="90" height="52" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.16)"/>
+            <text x="345" y="156" text-anchor="middle" fill="#dbeafe" font-size="11" font-weight="700">Chunk 2</text>
+            <text x="345" y="172" text-anchor="middle" fill="#64748b" font-size="9">prompt + text</text>
+
+            <rect x="300" y="212" width="90" height="52" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.16)"/>
+            <text x="345" y="236" text-anchor="middle" fill="#dbeafe" font-size="11" font-weight="700">Chunk 3</text>
+            <text x="345" y="252" text-anchor="middle" fill="#64748b" font-size="9">prompt + text</text>
+
+            <!-- Arrows to Bedrock (map phase) -->
+            <line x1="392" y1="78" x2="432" y2="110" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#flowA)"/>
+            <line x1="392" y1="158" x2="432" y2="158" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#flowA)"/>
+            <line x1="392" y1="238" x2="432" y2="206" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#flowA)"/>
+
+            <!-- Bedrock (map) -->
+            <rect x="434" y="100" width="100" height="116" rx="16" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="484" y="132" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Bedrock</text>
+            <text x="484" y="148" text-anchor="middle" fill="#c4b5fd" font-size="11">MAP phase</text>
+            <text x="484" y="166" text-anchor="middle" fill="#64748b" font-size="9">3× InvokeModel</text>
+            <text x="484" y="180" text-anchor="middle" fill="#64748b" font-size="9">partial summaries</text>
+            <text x="484" y="198" text-anchor="middle" fill="#64748b" font-size="9">(parallel calls)</text>
+
+            <!-- Arrow → Merge -->
+            <line x1="536" y1="158" x2="572" y2="158" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowA)"/>
+
+            <!-- Merge + Final -->
+            <rect x="574" y="120" width="90" height="80" rx="16" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="2"/>
+            <text x="619" y="150" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">REDUCE</text>
+            <text x="619" y="166" text-anchor="middle" fill="#86efac" font-size="11">merge call</text>
+            <text x="619" y="182" text-anchor="middle" fill="#64748b" font-size="9">final summary</text>
+
+            <!-- Arrow → Output -->
+            <line x1="666" y1="160" x2="700" y2="160" stroke="#22d3ee" stroke-width="2" marker-end="url(#flowA)"/>
+            <rect x="702" y="136" width="46" height="48" rx="10" fill="rgba(16,185,129,0.26)" stroke="#10b981" stroke-width="1.6"/>
+            <text x="725" y="158" text-anchor="middle" fill="#86efac" font-size="10" font-weight="900">Out-</text>
+            <text x="725" y="172" text-anchor="middle" fill="#86efac" font-size="10" font-weight="900">put</text>
+
+            <text x="380" y="318" text-anchor="middle" fill="#64748b" font-size="10">Map phase runs in parallel. Reduce phase assembles a coherent final summary.</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Each chunk stays within the model's context window. The reduce call only receives the compact partial summaries, not the full original text.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>This Python example chunks a document into 800-word blocks, summarizes each via Claude on Bedrock, then merges partial summaries in a single final call.</p>
+        <div class="code"><span class="kw">import</span> boto3, json, textwrap
+
+bedrock = boto3.client(<span class="str">"bedrock-runtime"</span>, region_name=<span class="str">"us-east-1"</span>)
+MODEL_ID = <span class="str">"anthropic.claude-3-sonnet-20240229-v1:0"</span>
+CHUNK_WORDS = <span class="num">800</span>
+
+<span class="kw">def</span> <span class="fn">invoke_claude</span>(prompt: str) -> str:
+    body = {
+        <span class="str">"anthropic_version"</span>: <span class="str">"bedrock-2023-05-31"</span>,
+        <span class="str">"max_tokens"</span>: <span class="num">1024</span>,
+        <span class="str">"messages"</span>: [{<span class="str">"role"</span>: <span class="str">"user"</span>, <span class="str">"content"</span>: prompt}]
+    }
+    resp = bedrock.invoke_model(
+        modelId=MODEL_ID,
+        body=json.dumps(body),
+        contentType=<span class="str">"application/json"</span>,
+        accept=<span class="str">"application/json"</span>
+    )
+    result = json.loads(resp[<span class="str">"body"</span>].read())
+    <span class="kw">return</span> result[<span class="str">"content"</span>][<span class="num">0</span>][<span class="str">"text"</span>]
+
+<span class="kw">def</span> <span class="fn">chunk_text</span>(text: str, chunk_words: int = CHUNK_WORDS) -> list[str]:
+    words = text.split()
+    <span class="kw">return</span> [
+        <span class="str">" "</span>.join(words[i : i + chunk_words])
+        <span class="kw">for</span> i <span class="kw">in</span> range(<span class="num">0</span>, len(words), chunk_words)
+    ]
+
+<span class="kw">def</span> <span class="fn">summarize_document</span>(document: str) -> str:
+    chunks = chunk_text(document)
+    <span class="cm"># MAP phase — summarize each chunk independently</span>
+    partial_summaries = []
+    <span class="kw">for</span> i, chunk <span class="kw">in</span> enumerate(chunks, <span class="num">1</span>):
+        prompt = (
+            <span class="str">f"Summarize the following section of a document (part {i} of {len(chunks)}) "</span>
+            <span class="str">"in 3-5 bullet points. Be factual and concise.\n\n"</span>
+            <span class="str">f"SECTION:\n{chunk}"</span>
+        )
+        partial_summaries.append(invoke_claude(prompt))
+        print(<span class="str">f"  Summarized chunk {i}/{len(chunks)}"</span>)
+
+    <span class="cm"># REDUCE phase — merge all partial summaries</span>
+    combined = <span class="str">"\n\n---\n\n"</span>.join(
+        <span class="str">f"Part {i}:\n{s}"</span> <span class="kw">for</span> i, s <span class="kw">in</span> enumerate(partial_summaries, <span class="num">1</span>)
+    )
+    merge_prompt = (
+        <span class="str">"You are given partial summaries of a long document. "</span>
+        <span class="str">"Write a single coherent summary of no more than 200 words. "</span>
+        <span class="str">"Preserve all key facts and figures.\n\n"</span>
+        <span class="str">f"PARTIAL SUMMARIES:\n{combined}"</span>
+    )
+    <span class="kw">return</span> invoke_claude(merge_prompt)
+
+<span class="cm"># --- main ---</span>
+<span class="kw">with</span> open(<span class="str">"annual_report.txt"</span>) <span class="kw">as</span> f:
+    doc = f.read()
+
+final_summary = summarize_document(doc)
+print(<span class="str">"\nFINAL SUMMARY:\n"</span>, final_summary)</div>
+      </div>
+    </section>
+
+    <!-- Section 6 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How Bedrock processes the request</div>
+          <p>When you call <code>invoke_model</code>, Bedrock routes your request to the model's inference endpoint in the same AWS region. The model generates tokens auto-regressively — each new token depends on all prior tokens in the context window. The JSON response body contains a <code>content</code> array where <code>content[0]["text"]</code> is the full generated string.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 210" role="img" aria-label="Request body structure showing anthropic_version, max_tokens, messages array flowing into Bedrock and returning a content array with the text response">
+            <defs>
+              <marker id="hoodA" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Request -->
+            <rect x="20" y="20" width="280" height="164" rx="18" fill="rgba(59,130,246,0.10)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="160" y="46" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">Request Body</text>
+            <text x="44" y="70" fill="#64748b" font-size="10" font-family="'JetBrains Mono', monospace">anthropic_version: "..."</text>
+            <text x="44" y="88" fill="#86efac" font-size="10" font-family="'JetBrains Mono', monospace">max_tokens: 1024</text>
+            <text x="44" y="106" fill="#fbbf24" font-size="10" font-family="'JetBrains Mono', monospace">messages: [</text>
+            <text x="60" y="122" fill="#fbbf24" font-size="10" font-family="'JetBrains Mono', monospace">{ role: "user",</text>
+            <text x="60" y="138" fill="#fbbf24" font-size="10" font-family="'JetBrains Mono', monospace">  content: "..." }</text>
+            <text x="44" y="154" fill="#fbbf24" font-size="10" font-family="'JetBrains Mono', monospace">]</text>
+            <text x="44" y="172" fill="#64748b" font-size="10" font-family="'JetBrains Mono', monospace">temperature: 0.7  (optional)</text>
+
+            <!-- Arrow -->
+            <line x1="302" y1="102" x2="358" y2="102" stroke="#22d3ee" stroke-width="2" marker-end="url(#hoodA)"/>
+
+            <!-- Bedrock -->
+            <rect x="360" y="60" width="100" height="84" rx="16" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="410" y="97" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Bedrock</text>
+            <text x="410" y="113" text-anchor="middle" fill="#64748b" font-size="9">invoke_model</text>
+            <text x="410" y="127" text-anchor="middle" fill="#64748b" font-size="9">token generation</text>
+
+            <!-- Arrow -->
+            <line x1="462" y1="102" x2="512" y2="102" stroke="#22d3ee" stroke-width="2" marker-end="url(#hoodA)"/>
+
+            <!-- Response -->
+            <rect x="514" y="20" width="226" height="164" rx="18" fill="rgba(16,185,129,0.10)" stroke="#10b981" stroke-width="2"/>
+            <text x="627" y="46" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Response Body</text>
+            <text x="534" y="70" fill="#64748b" font-size="10" font-family="'JetBrains Mono', monospace">id: "msg_..."</text>
+            <text x="534" y="88" fill="#86efac" font-size="10" font-family="'JetBrains Mono', monospace">content: [</text>
+            <text x="550" y="104" fill="#86efac" font-size="10" font-family="'JetBrains Mono', monospace">{ type: "text",</text>
+            <text x="550" y="120" fill="#86efac" font-size="10" font-family="'JetBrains Mono', monospace">  text: "summary..." }</text>
+            <text x="534" y="136" fill="#86efac" font-size="10" font-family="'JetBrains Mono', monospace">]</text>
+            <text x="534" y="154" fill="#64748b" font-size="10" font-family="'JetBrains Mono', monospace">stop_reason: "end_turn"</text>
+            <text x="534" y="172" fill="#64748b" font-size="10" font-family="'JetBrains Mono', monospace">usage: { input_tokens, ... }</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Access the generated text via <code>response["content"][0]["text"]</code>. Check <code>stop_reason</code> — if it says <code>"max_tokens"</code> your output was truncated.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Prompt Engineering for Summarization</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Four prompt patterns</h3>
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Extractive bullet list</div>
+            <p style="color:var(--muted);">"List the 5 most important factual statements from the text, verbatim."</p>
+          </div>
+          <div class="decision-card do-use">
+            <div class="label">Abstractive paragraph</div>
+            <p style="color:var(--muted);">"Rewrite this text as a 100-word executive summary in plain English."</p>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Avoid vague instructions</div>
+            <p style="color:var(--muted);">"Summarize this." — too open-ended. Specify length, audience, and key facts to preserve.</p>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Avoid asking for opinions</div>
+            <p style="color:var(--muted);">"What do you think about this document?" — shifts to generation rather than grounded summarization.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 8 — AWS Lens -->
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>AWS offers complementary services that plug into a Bedrock summarization pipeline.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>AWS service</th>
+              <th>Role in summarization</th>
+              <th>Typical integration point</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Amazon Textract</td>
+              <td>Convert PDF / scanned images to plain text</td>
+              <td>Pre-process before chunking</td>
+            </tr>
+            <tr>
+              <td>Amazon S3</td>
+              <td>Store source documents and output summaries</td>
+              <td>Trigger Lambda on upload event</td>
+            </tr>
+            <tr>
+              <td>AWS Lambda</td>
+              <td>Orchestrate the map-reduce pipeline</td>
+              <td>Serverless job per document</td>
+            </tr>
+            <tr>
+              <td>Amazon Bedrock Agents</td>
+              <td>Manage multi-step document workflows automatically</td>
+              <td>Complex document Q&amp;A with retrieval</td>
+            </tr>
+            <tr>
+              <td>Amazon Comprehend</td>
+              <td>Extract key phrases, entities, sentiment pre/post summarization</td>
+              <td>Metadata tagging pipeline</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 9 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Chunking Strategies</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Three chunking strategies side by side: fixed-size, sentence-boundary, and semantic section chunking">
+            <defs>
+              <marker id="chunkA" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
+                <polygon points="0,0 7,2.5 0,5" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <!-- Fixed size -->
+            <rect x="20" y="20" width="210" height="148" rx="18" fill="rgba(59,130,246,0.10)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="125" y="46" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">Fixed-size</text>
+            <text x="125" y="64" text-anchor="middle" fill="#64748b" font-size="10">Split every N tokens</text>
+            <rect x="40" y="78" width="170" height="18" rx="6" fill="rgba(255,255,255,0.10)"/>
+            <rect x="40" y="100" width="170" height="18" rx="6" fill="rgba(255,255,255,0.10)"/>
+            <rect x="40" y="122" width="100" height="18" rx="6" fill="rgba(255,255,255,0.10)"/>
+            <text x="125" y="158" text-anchor="middle" fill="#64748b" font-size="9">Simple · may split mid-sentence</text>
+
+            <!-- Sentence boundary -->
+            <rect x="275" y="20" width="210" height="148" rx="18" fill="rgba(245,158,11,0.10)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="380" y="46" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">Sentence boundary</text>
+            <text x="380" y="64" text-anchor="middle" fill="#64748b" font-size="10">Split at full-stop, ≤ N tokens</text>
+            <rect x="295" y="78" width="170" height="18" rx="6" fill="rgba(255,255,255,0.10)"/>
+            <line x1="380" y1="97" x2="380" y2="106" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <rect x="295" y="108" width="170" height="18" rx="6" fill="rgba(255,255,255,0.10)"/>
+            <rect x="295" y="130" width="120" height="18" rx="6" fill="rgba(255,255,255,0.10)"/>
+            <text x="380" y="158" text-anchor="middle" fill="#64748b" font-size="9">Better coherence · slightly complex</text>
+
+            <!-- Semantic / section -->
+            <rect x="530" y="20" width="210" height="148" rx="18" fill="rgba(16,185,129,0.10)" stroke="#10b981" stroke-width="2"/>
+            <text x="635" y="46" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Semantic section</text>
+            <text x="635" y="64" text-anchor="middle" fill="#64748b" font-size="10">Split at headings / topics</text>
+            <rect x="550" y="78" width="170" height="28" rx="6" fill="rgba(255,255,255,0.10)"/>
+            <text x="635" y="97" text-anchor="middle" fill="#86efac" font-size="9">Section: Introduction</text>
+            <rect x="550" y="112" width="170" height="28" rx="6" fill="rgba(255,255,255,0.10)"/>
+            <text x="635" y="131" text-anchor="middle" fill="#86efac" font-size="9">Section: Results</text>
+            <text x="635" y="158" text-anchor="middle" fill="#64748b" font-size="9">Best coherence · requires structure</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Use fixed-size for speed, sentence-boundary for general text, and semantic-section for structured documents like reports or manuals.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10 — Pitfalls -->
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Hallucinated summaries</div>
+          <p>The model may fabricate facts not in the source, especially when the prompt asks it to "fill in" or when the context window is sparse. Always ask for factual, grounded output and optionally add: "Only include information explicitly stated in the text."</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Losing key facts</div>
+          <p>Map-reduce can drop important details across chunk boundaries. Overlap chunks by 10–20% (sliding window) and instruct the model to "preserve all numeric figures, proper nouns, and dates" in every partial summary.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Token limit errors</div>
+          <p>If <code>stop_reason</code> is <code>"max_tokens"</code> rather than <code>"end_turn"</code>, the output was truncated. Increase <code>max_tokens</code> in the request body or reduce chunk size. Never ignore the stop reason field.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior-engineer check</div>
+          <p>In production, log <code>usage.input_tokens</code> and <code>usage.output_tokens</code> per call. Use these to calculate cost per document and to alert when a document unexpectedly balloons in size and risks hitting rate limits.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Hands-on drill</div>
+          <p>Take the map-reduce code above and:</p>
+          <ul>
+            <li>Change <code>CHUNK_WORDS</code> to 200 and confirm multiple chunk calls appear in the log.</li>
+            <li>Add a 10% overlap (last 80 words of chunk N become the first 80 words of chunk N+1).</li>
+            <li>Compare the summary when using "bullet list" vs "paragraph" extractive prompts.</li>
+            <li>Check <code>stop_reason</code> on the final call and handle the <code>"max_tokens"</code> case gracefully.</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Hint for overlap chunking</summary>
+          <p style="color:var(--muted);">Compute <code>overlap = int(chunk_words * 0.1)</code>. Start each subsequent chunk at <code>i + chunk_words - overlap</code> instead of <code>i + chunk_words</code>.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 12 — Quiz -->
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>Why do we chunk a long document before summarizing with Bedrock?</strong>
+              <p>Because each model call must fit within the context window. Chunking splits the document into sections that each fit, then a reduce call merges the partial summaries.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the difference between extractive and abstractive summarization?</strong>
+              <p>Extractive pulls verbatim sentences from the source (no hallucination risk). Abstractive rewrites content in the model's own words (more readable, but must be verified).</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>How do you detect a truncated Bedrock response?</strong>
+              <p>Check <code>stop_reason</code> in the response body. A value of <code>"max_tokens"</code> means generation stopped early due to the token limit; increase <code>max_tokens</code> or reduce input size.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Chunk long documents to stay within the context window. Use map-reduce to preserve all facts. Choose extractive prompts for verifiability, abstractive for readability. Always check <code>stop_reason</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="03-text-generation-with-bedrock.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Text Generation with Bedrock</div>
+        </div>
+      </a>
+      <a class="next" href="05-chatbot-pattern-with-bedrock.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Chatbot Pattern with Bedrock</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 3 / Byte 4 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

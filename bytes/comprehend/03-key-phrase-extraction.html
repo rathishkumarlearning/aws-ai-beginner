@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Key Phrase Extraction — AWS AI Beginner Byte 3 · Module 6</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 3 · Module 6 · Language AI: Comprehend</div>
+          <h1>Key Phrase <span class="gradient">Extraction</span></h1>
+          <p>Comprehend's key phrase extraction identifies the most meaningful noun phrases in a document and returns them with confidence scores. It powers search indexing, document summarization, topic tagging, and content discovery — extracting the signal from the noise without reading every word yourself.</p>
+          <div class="formula">document → detect_key_phrases() → [&#123;Text: "machine learning", Score: 0.99&#125;]</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the extraction</a>
+            <a class="btn" href="#aws-lens">AWS patterns</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Document text with highlighted key phrases and confidence bars extracted to the side">
+            <defs>
+              <linearGradient id="kpHeroGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="rgba(139,92,246,0.28)"/>
+                <stop offset="100%" stop-color="rgba(34,211,238,0.18)"/>
+              </linearGradient>
+            </defs>
+            <!-- Document panel -->
+            <rect x="10" y="14" width="200" height="268" rx="18" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="110" y="40" text-anchor="middle" fill="#a8b3cf" font-size="11" font-weight="700">Document</text>
+            <!-- Line 1 with phrase highlight -->
+            <text x="22" y="66" fill="#64748b" font-size="11">"AWS recently</text>
+            <rect x="22" y="72" width="98" height="18" rx="6" fill="rgba(139,92,246,0.25)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="71" y="85" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">machine learning</text>
+            <text x="22" y="104" fill="#64748b" font-size="11">services for</text>
+            <rect x="22" y="110" width="112" height="18" rx="6" fill="rgba(34,211,238,0.20)" stroke="#22d3ee" stroke-width="1"/>
+            <text x="78" y="123" text-anchor="middle" fill="#a5f3fc" font-size="10" font-weight="700">enterprise customers</text>
+            <text x="22" y="144" fill="#64748b" font-size="11">including</text>
+            <rect x="22" y="150" width="80" height="18" rx="6" fill="rgba(16,185,129,0.20)" stroke="#10b981" stroke-width="1"/>
+            <text x="62" y="163" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">natural language</text>
+            <rect x="22" y="174" width="72" height="18" rx="6" fill="rgba(245,158,11,0.20)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="58" y="187" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">cloud APIs</text>
+            <text x="22" y="208" fill="#64748b" font-size="11">and</text>
+            <rect x="22" y="214" width="92" height="18" rx="6" fill="rgba(236,72,153,0.20)" stroke="#ec4899" stroke-width="1"/>
+            <text x="68" y="227" text-anchor="middle" fill="#f9a8d4" font-size="10" font-weight="700">real-time analysis</text>
+            <text x="22" y="258" fill="#64748b" font-size="11">capabilities."</text>
+            <!-- Arrow -->
+            <line x1="215" y1="150" x2="235" y2="150" stroke="#22d3ee" stroke-width="2"/>
+            <polygon points="235,146 243,150 235,154" fill="#22d3ee"/>
+            <!-- Extracted phrases column -->
+            <rect x="245" y="14" width="128" height="268" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="309" y="40" text-anchor="middle" fill="#a8b3cf" font-size="11" font-weight="700">Key Phrases</text>
+            <rect x="257" y="54" width="104" height="30" rx="8" fill="rgba(139,92,246,0.15)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="309" y="73" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">machine learning</text>
+            <text x="353" y="73" text-anchor="end" fill="#8b5cf6" font-size="10">0.99</text>
+            <rect x="257" y="94" width="104" height="30" rx="8" fill="rgba(34,211,238,0.15)" stroke="#22d3ee" stroke-width="1"/>
+            <text x="309" y="113" text-anchor="middle" fill="#a5f3fc" font-size="10" font-weight="700">enterprise customers</text>
+            <text x="353" y="113" text-anchor="end" fill="#22d3ee" font-size="10">0.97</text>
+            <rect x="257" y="134" width="104" height="30" rx="8" fill="rgba(16,185,129,0.15)" stroke="#10b981" stroke-width="1"/>
+            <text x="309" y="153" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">natural language</text>
+            <text x="353" y="153" text-anchor="end" fill="#10b981" font-size="10">0.95</text>
+            <rect x="257" y="174" width="104" height="30" rx="8" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="309" y="193" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">cloud APIs</text>
+            <text x="353" y="193" text-anchor="end" fill="#f59e0b" font-size="10">0.91</text>
+            <rect x="257" y="214" width="104" height="30" rx="8" fill="rgba(236,72,153,0.15)" stroke="#ec4899" stroke-width="1"/>
+            <text x="309" y="233" text-anchor="middle" fill="#f9a8d4" font-size="10" font-weight="700">real-time analysis</text>
+            <text x="353" y="233" text-anchor="end" fill="#ec4899" font-size="10">0.88</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why manual indexing doesn't scale</div>
+          <p>Organizations accumulate millions of documents — support tickets, research reports, contracts, articles — where the important topics are buried in prose. Manual tagging is slow and inconsistent. Keyword frequency (TF-IDF) extracts common words, not meaningful concepts. Comprehend's NLP-based extraction finds noun phrases that actually carry meaning, regardless of frequency.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>What it finds</th>
+              <th>Limitation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Word frequency (TF-IDF)</td>
+              <td>Statistically common terms</td>
+              <td>Misses multi-word concepts, finds stop words</td>
+            </tr>
+            <tr>
+              <td>Manual tagging</td>
+              <td>Curated topics</td>
+              <td>Slow, inconsistent, doesn't scale</td>
+            </tr>
+            <tr>
+              <td>detect_key_phrases()</td>
+              <td>Meaningful noun phrases with confidence</td>
+              <td>Document-level only; no cross-doc clustering</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Noun phrases that carry meaning</div>
+          <p>Key phrase extraction finds noun phrases — multi-word concepts that are syntactically coherent and semantically important. Unlike entity recognition (which tags proper nouns like names and places), key phrases can be common nouns that matter to the subject. "machine learning infrastructure" is a key phrase. "AWS" is an entity. Both matter, but they answer different questions.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Entity Recognition finds</div>
+            <p>Proper nouns: Amazon, Jeff Bezos, Seattle, 2023</p>
+            <div class="chips">
+              <span class="chip">PERSON</span>
+              <span class="chip">ORGANIZATION</span>
+              <span class="chip">LOCATION</span>
+              <span class="chip">DATE</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Key Phrase Extraction finds</div>
+            <p>Concept noun phrases: "cloud infrastructure costs", "machine learning pipeline", "real-time analysis"</p>
+            <div class="chips">
+              <span class="chip">multi-word concepts</span>
+              <span class="chip">noun phrases</span>
+              <span class="chip">topic signals</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Key phrase extraction is a subtask of NLP that identifies noun phrases representing the core topics of a document. Comprehend returns each phrase as an object with a <code>Text</code> field (the exact span), a <code>Score</code> field (model confidence 0–1), and <code>BeginOffset</code> / <code>EndOffset</code> fields for character-level position in the source text.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Text</td>
+              <td>string</td>
+              <td>The exact noun phrase as it appears in the source text</td>
+            </tr>
+            <tr>
+              <td>Score</td>
+              <td>float 0–1</td>
+              <td>Model confidence that this span is a key phrase</td>
+            </tr>
+            <tr>
+              <td>BeginOffset</td>
+              <td>int</td>
+              <td>Character index where the phrase starts in the source text</td>
+            </tr>
+            <tr>
+              <td>EndOffset</td>
+              <td>int</td>
+              <td>Character index where the phrase ends (exclusive)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual — Document Annotation</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-label="Document text with highlighted key phrases and confidence score bars below each phrase">
+            <text x="380" y="28" text-anchor="middle" fill="#f8fafc" font-size="14" font-weight="900">Document Text with Key Phrase Annotations</text>
+            <rect x="18" y="42" width="724" height="130" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)"/>
+            <!-- Sentence with highlights -->
+            <text x="38" y="75" fill="#a8b3cf" font-size="13">AWS recently launched</text>
+            <rect x="228" y="60" width="118" height="24" rx="8" fill="rgba(139,92,246,0.25)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="287" y="77" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">new AI services</text>
+            <text x="350" y="75" fill="#a8b3cf" font-size="13">for</text>
+            <rect x="376" y="60" width="140" height="24" rx="8" fill="rgba(34,211,238,0.20)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="446" y="77" text-anchor="middle" fill="#a5f3fc" font-size="12" font-weight="700">enterprise customers</text>
+            <text x="520" y="75" fill="#a8b3cf" font-size="13">focusing on</text>
+            <rect x="38" y="95" width="130" height="24" rx="8" fill="rgba(16,185,129,0.20)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="103" y="112" text-anchor="middle" fill="#86efac" font-size="12" font-weight="700">natural language</text>
+            <text x="172" y="111" fill="#a8b3cf" font-size="13">and</text>
+            <rect x="196" y="95" width="110" height="24" rx="8" fill="rgba(245,158,11,0.20)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="251" y="112" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">computer vision</text>
+            <text x="310" y="111" fill="#a8b3cf" font-size="13">to reduce</text>
+            <rect x="388" y="95" width="142" height="24" rx="8" fill="rgba(236,72,153,0.20)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="459" y="112" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="700">operational complexity</text>
+            <text x="534" y="111" fill="#a8b3cf" font-size="13">.</text>
+            <text x="38" y="148" fill="#64748b" font-size="11">BeginOffset markers shown above; EndOffset = BeginOffset + len(Text)</text>
+
+            <!-- Score bars -->
+            <text x="380" y="196" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="900">Confidence Scores</text>
+            <text x="44" y="220" fill="#c4b5fd" font-size="11" font-weight="700">new AI services</text>
+            <rect x="44" y="226" width="200" height="10" rx="5" fill="rgba(255,255,255,0.07)"/>
+            <rect x="44" y="226" width="198" height="10" rx="5" fill="#8b5cf6" opacity="0.75"/>
+            <text x="248" y="235" fill="#c4b5fd" font-size="11">0.99</text>
+
+            <text x="44" y="258" fill="#a5f3fc" font-size="11" font-weight="700">enterprise customers</text>
+            <rect x="44" y="264" width="200" height="10" rx="5" fill="rgba(255,255,255,0.07)"/>
+            <rect x="44" y="264" width="194" height="10" rx="5" fill="#22d3ee" opacity="0.75"/>
+            <text x="248" y="273" fill="#a5f3fc" font-size="11">0.97</text>
+
+            <text x="44" y="296" fill="#86efac" font-size="11" font-weight="700">natural language</text>
+            <rect x="44" y="302" width="200" height="10" rx="5" fill="rgba(255,255,255,0.07)"/>
+            <rect x="44" y="302" width="190" height="10" rx="5" fill="#10b981" opacity="0.75"/>
+            <text x="248" y="311" fill="#86efac" font-size="11">0.95</text>
+
+            <text x="420" y="220" fill="#fde68a" font-size="11" font-weight="700">computer vision</text>
+            <rect x="420" y="226" width="200" height="10" rx="5" fill="rgba(255,255,255,0.07)"/>
+            <rect x="420" y="226" width="182" height="10" rx="5" fill="#f59e0b" opacity="0.75"/>
+            <text x="624" y="235" fill="#fde68a" font-size="11">0.91</text>
+
+            <text x="420" y="258" fill="#f9a8d4" font-size="11" font-weight="700">operational complexity</text>
+            <rect x="420" y="264" width="200" height="10" rx="5" fill="rgba(255,255,255,0.07)"/>
+            <rect x="420" y="264" width="174" height="10" rx="5" fill="#ec4899" opacity="0.75"/>
+            <text x="624" y="273" fill="#f9a8d4" font-size="11">0.87</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Each key phrase includes the exact text span, its confidence score, and character offsets for precise document annotation.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Calling <code>detect_key_phrases()</code> and parsing the results into a sorted list of phrases by confidence score — ready for search indexing or topic tagging.</p>
+        <div class="code"><span class="kw">import</span> boto3
+
+comprehend = boto3.client(<span class="str">"comprehend"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+doc = <span class="str">"""
+AWS recently launched new AI services for enterprise customers,
+focusing on natural language processing and computer vision
+to reduce operational complexity and accelerate machine learning
+adoption across cloud-native architectures.
+"""</span>
+
+response = comprehend.<span class="fn">detect_key_phrases</span>(
+    Text=doc.strip(),
+    LanguageCode=<span class="str">"en"</span>
+)
+
+<span class="cm"># Sort by confidence score descending</span>
+phrases = sorted(
+    response[<span class="str">"KeyPhrases"</span>],
+    key=<span class="kw">lambda</span> p: p[<span class="str">"Score"</span>],
+    reverse=<span class="kw">True</span>
+)
+
+<span class="kw">for</span> p <span class="kw">in</span> phrases[:8]:
+    print(<span class="fn">f</span><span class="str">"{p['Score']:.2f}  {p['Text']}"</span>)
+    print(<span class="fn">f</span><span class="str">"       chars [{p['BeginOffset']}:{p['EndOffset']}]"</span>)
+
+<span class="cm"># 0.99  new AI services</span>
+<span class="cm"># 0.98  machine learning adoption</span>
+<span class="cm"># 0.97  enterprise customers</span>
+<span class="cm"># 0.95  natural language processing</span>
+<span class="cm"># 0.93  computer vision</span>
+<span class="cm"># 0.91  operational complexity</span>
+<span class="cm"># 0.88  cloud-native architectures</span>
+<span class="cm"># 0.85  AWS</span>
+
+<span class="cm"># --- Build a search-ready tag list ---</span>
+tags = [p[<span class="str">"Text"</span>] <span class="kw">for</span> p <span class="kw">in</span> phrases <span class="kw">if</span> p[<span class="str">"Score"</span>] &gt; <span class="num">0.90</span>]
+print(tags)
+<span class="cm"># ['new AI services', 'machine learning adoption', ...]</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How key phrase extraction works</div>
+          <p>The model uses a combination of syntactic parsing (part-of-speech tagging) and learned semantic patterns to identify noun phrases. It first tags each token as a noun, verb, adjective, or other part of speech, then groups adjacent noun tokens into coherent phrases. A scoring head then estimates how "key" the phrase is to the document's overall topic based on patterns learned during training.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="NLP pipeline stages from tokenization through POS tagging to key phrase grouping">
+            <defs>
+              <marker id="kpArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+            <rect x="18" y="44" width="130" height="112" rx="18" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="83" y="74" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="800">Tokenize</text>
+            <text x="83" y="96" text-anchor="middle" fill="#64748b" font-size="10">"machine"</text>
+            <text x="83" y="112" text-anchor="middle" fill="#64748b" font-size="10">"learning"</text>
+            <text x="83" y="128" text-anchor="middle" fill="#64748b" font-size="10">"pipeline"</text>
+            <line x1="148" y1="100" x2="172" y2="100" stroke="#8b5cf6" stroke-width="2" marker-end="url(#kpArrow)"/>
+
+            <rect x="174" y="44" width="140" height="112" rx="18" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="244" y="74" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">POS Tag</text>
+            <text x="244" y="96" text-anchor="middle" fill="#64748b" font-size="10">machine [NN]</text>
+            <text x="244" y="112" text-anchor="middle" fill="#64748b" font-size="10">learning [NN]</text>
+            <text x="244" y="128" text-anchor="middle" fill="#64748b" font-size="10">pipeline [NN]</text>
+            <line x1="314" y1="100" x2="338" y2="100" stroke="#8b5cf6" stroke-width="2" marker-end="url(#kpArrow)"/>
+
+            <rect x="340" y="44" width="150" height="112" rx="18" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="415" y="74" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="800">Group Nouns</text>
+            <text x="415" y="96" text-anchor="middle" fill="#64748b" font-size="10">chunk [NN NN NN]</text>
+            <text x="415" y="112" text-anchor="middle" fill="#64748b" font-size="10">→ noun phrase</text>
+            <text x="415" y="128" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">"machine learning</text>
+            <text x="415" y="142" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">pipeline"</text>
+            <line x1="490" y1="100" x2="514" y2="100" stroke="#8b5cf6" stroke-width="2" marker-end="url(#kpArrow)"/>
+
+            <rect x="516" y="44" width="226" height="112" rx="18" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="629" y="74" text-anchor="middle" fill="#86efac" font-size="12" font-weight="800">Score &amp; Return</text>
+            <text x="629" y="96" text-anchor="middle" fill="#a8b3cf" font-size="11">Text: "machine learning pipeline"</text>
+            <text x="629" y="114" text-anchor="middle" fill="#a8b3cf" font-size="11">Score: 0.98</text>
+            <text x="629" y="132" text-anchor="middle" fill="#a8b3cf" font-size="11">BeginOffset: 5, EndOffset: 31</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Tokenize → POS tag → noun chunking → scoring. The model groups consecutive nouns into multi-word phrases before scoring their importance.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Yellow highlighter for concepts</h3>
+        <p>Key phrase extraction is what happens when you give a fast reader a yellow highlighter and tell them "highlight the important concepts, not the connecting words." They will skip "the", "and", "is", "for" and circle "machine learning infrastructure", "customer experience", "real-time processing". Comprehend does this automatically and tells you exactly how confident it is that each highlight is worth keeping.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Highlighter analogy showing words filtered into key phrases">
+            <rect x="18" y="28" width="340" height="120" rx="18" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="188" y="58" text-anchor="middle" fill="#a8b3cf" font-size="13" font-weight="700">All Words</text>
+            <text x="188" y="80" text-anchor="middle" fill="#64748b" font-size="11">the, for, is, in, and, of, to, with</text>
+            <text x="188" y="98" text-anchor="middle" fill="#a8b3cf" font-size="11">machine learning infrastructure</text>
+            <text x="188" y="116" text-anchor="middle" fill="#64748b" font-size="11">recently, across, enabling</text>
+            <text x="188" y="134" text-anchor="middle" fill="#a8b3cf" font-size="11">customer experience platform</text>
+
+            <line x1="360" y1="88" x2="400" y2="88" stroke="#22d3ee" stroke-width="2"/>
+            <polygon points="398,84 406,88 398,92" fill="#22d3ee"/>
+            <text x="380" y="80" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="900">filter</text>
+
+            <rect x="408" y="28" width="334" height="120" rx="18" fill="rgba(139,92,246,0.07)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="575" y="58" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="700">Key Phrases Only</text>
+            <rect x="430" y="68" width="186" height="24" rx="8" fill="rgba(139,92,246,0.2)" stroke="#8b5cf6" stroke-width="1"/>
+            <text x="523" y="85" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">machine learning infrastructure</text>
+            <rect x="430" y="102" width="178" height="24" rx="8" fill="rgba(34,211,238,0.2)" stroke="#22d3ee" stroke-width="1"/>
+            <text x="519" y="119" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="700">customer experience platform</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Key phrases = noun phrase concepts. Entities = proper noun references. Use key phrases for topic discovery and search indexing. Use entities for structured data extraction and knowledge graphs.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Key phrase extraction integrates naturally with search and discovery pipelines. Common patterns route extracted phrases to OpenSearch for search indexing or to S3 for downstream clustering and topic modeling jobs.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Use case</th>
+              <th>Pattern</th>
+              <th>Services involved</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Search indexing</td>
+              <td>Extract phrases → add as document tags → index in OpenSearch</td>
+              <td>S3 + Lambda + Comprehend + OpenSearch Service</td>
+            </tr>
+            <tr>
+              <td>Document summarization</td>
+              <td>Extract top 5 phrases by score → use as summary bullets</td>
+              <td>Lambda + Comprehend</td>
+            </tr>
+            <tr>
+              <td>Topic clustering</td>
+              <td>Extract phrases for all docs → cluster phrase vectors</td>
+              <td>Comprehend batch + SageMaker + S3</td>
+            </tr>
+            <tr>
+              <td>Content recommendation</td>
+              <td>Extract phrases → match user interests → rank articles</td>
+              <td>Comprehend + DynamoDB + Personalize</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Batch Processing</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Real-time (synchronous)</div>
+            <ul>
+              <li>Single document at call time — e.g. on article publish.</li>
+              <li>Up to 5,000 bytes per call.</li>
+              <li>Immediate response — millisecond latency.</li>
+              <li>Use <code>detect_key_phrases()</code> directly.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Batch (asynchronous)</div>
+            <ul>
+              <li>Large document sets stored in S3.</li>
+              <li>No document-count limit — runs as a job.</li>
+              <li>Results written to S3 as JSONL files.</li>
+              <li>Use <code>start_key_phrases_detection_job()</code>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Verb phrases are not returned</div>
+          <p>detect_key_phrases() returns noun phrases only. Action concepts expressed as verbs ("accelerated growth") may be partially captured if they include a noun, but pure verb phrases are excluded. For intent or action extraction, combine with entity detection or use a custom classifier.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Short sentences yield fewer phrases</div>
+          <p>A two-word tweet may return no key phrases or only one very short phrase. Key phrase extraction works best on paragraph-length text where syntactic structure gives the model enough context to identify meaningful noun groups.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — BeginOffset counts UTF-8 bytes, not characters</div>
+          <p>When using offsets to annotate source text that contains non-ASCII characters (emoji, Chinese, Arabic), account for the fact that offsets are byte positions, not Unicode code point positions. Slice using <code>text.encode('utf-8')[begin:end].decode('utf-8')</code> for accuracy.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Exam tip</div>
+          <p>Know the difference: key phrases = multi-word noun concepts (topic signals); entities = typed proper nouns (people, places, organizations). Both come from Comprehend but serve different downstream use cases.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Classification drill</div>
+          <p>Decide whether each item below would appear in detect_key_phrases() results, detect_entities() results, or both.</p>
+          <ul>
+            <li>"high-performance computing clusters"</li>
+            <li>"Elon Musk"</li>
+            <li>"quarterly revenue targets"</li>
+            <li>"New York City"</li>
+            <li>"transformer architecture"</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>"high-performance computing clusters" → key phrases (concept noun phrase)</li>
+            <li>"Elon Musk" → entities (PERSON), possibly key phrase too</li>
+            <li>"quarterly revenue targets" → key phrases</li>
+            <li>"New York City" → entities (LOCATION), possibly key phrase</li>
+            <li>"transformer architecture" → key phrases (concept noun phrase)</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What does detect_key_phrases() extract?</strong>
+              <p>Noun phrases — multi-word concept groups that carry the core meaning of the document. Each phrase includes the text span, a confidence score, and character offsets.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the key difference between key phrases and entities?</strong>
+              <p>Key phrases are concept noun phrases (common nouns about the topic). Entities are typed proper nouns (specific people, places, organizations, dates).</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What API call starts an asynchronous batch key phrase job on S3?</strong>
+              <p>start_key_phrases_detection_job() — it accepts an S3 input location and output location and runs the job asynchronously with no document-count limit.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Key phrases = noun concept groups with confidence scores and character offsets. Best for: search indexing, topic tagging, document summarization. Not entities. Use start_key_phrases_detection_job() for S3-scale batch extraction.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="02-sentiment-analysis.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Byte 2 · Sentiment Analysis</div>
+        </div>
+      </a>
+      <a class="next" href="04-entity-extraction.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Byte 4 · Entity Extraction</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 6 / Byte 3 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

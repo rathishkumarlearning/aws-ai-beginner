@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Content Moderation with Rekognition — AWS AI Beginner Byte 4 · Module 4</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#a2i">Human Review</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 4 · Module 4 · Image &amp; Video AI: Rekognition</div>
+          <h1>Content <span class="gradient">Moderation</span> with Rekognition</h1>
+          <p>Rekognition's <code>detect_moderation_labels()</code> classifies images into a two-level taxonomy of unsafe categories — explicit nudity, suggestive content, violence, and more. Combined with Amazon Augmented AI, you can build an auto-block / human-review / approve pipeline for user-generated content at any scale.</p>
+          <div class="formula">user upload → detect_moderation_labels() → safe/review/block decision</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the pipeline</a>
+            <a class="btn" href="#a2i">Add human review</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing content moderation decision lanes: auto-block, human review, and approve">
+            <defs>
+              <linearGradient id="modGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(244,63,94,0.22)"/>
+                <stop offset="100%" stop-color="rgba(139,92,246,0.12)"/>
+              </linearGradient>
+              <marker id="heroModArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Upload box -->
+            <rect x="10" y="116" width="80" height="68" rx="14" fill="rgba(59,130,246,0.16)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="50" y="147" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">User</text>
+            <text x="50" y="163" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Upload</text>
+            <!-- Arrow to API -->
+            <line x1="90" y1="150" x2="118" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroModArrow)"/>
+            <!-- Rekognition moderation -->
+            <rect x="120" y="106" width="96" height="88" rx="16" fill="url(#modGrad)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="168" y="140" text-anchor="middle" fill="#fecdd3" font-size="10" font-weight="900">Rekognition</text>
+            <text x="168" y="156" text-anchor="middle" fill="#fecdd3" font-size="10" font-weight="900">Moderation</text>
+            <text x="168" y="178" text-anchor="middle" fill="#64748b" font-size="9">confidence score</text>
+            <!-- Fan arrows to three decision lanes -->
+            <line x1="216" y1="132" x2="248" y2="70" stroke="#f43f5e" stroke-width="1.5" marker-end="url(#heroModArrow)"/>
+            <line x1="216" y1="150" x2="248" y2="150" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#heroModArrow)"/>
+            <line x1="216" y1="168" x2="248" y2="230" stroke="#10b981" stroke-width="1.5" marker-end="url(#heroModArrow)"/>
+            <!-- Block lane -->
+            <rect x="250" y="44" width="116" height="52" rx="12" fill="rgba(244,63,94,0.18)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="308" y="66" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="900">Auto-Block</text>
+            <text x="308" y="84" text-anchor="middle" fill="#64748b" font-size="9">confidence ≥ 90%</text>
+            <!-- Review lane -->
+            <rect x="250" y="124" width="116" height="52" rx="12" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="308" y="146" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Human Review</text>
+            <text x="308" y="164" text-anchor="middle" fill="#64748b" font-size="9">50–89% confidence</text>
+            <!-- Approve lane -->
+            <rect x="250" y="204" width="116" height="52" rx="12" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="2"/>
+            <text x="308" y="226" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">Approve</text>
+            <text x="308" y="244" text-anchor="middle" fill="#64748b" font-size="9">below 50% or empty</text>
+            <text x="190" y="284" text-anchor="middle" fill="#64748b" font-size="10">Three-lane threshold pattern</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why manual content moderation doesn't scale</div>
+          <p>User-generated content platforms face millions of uploads per day. Human-only moderation teams cannot keep pace, and delayed moderation means unsafe content stays visible while the review queue builds. Pure keyword or hash-matching rules miss novel content. Pre-training a custom classifier requires tens of thousands of labeled examples and exposes the labeling team to disturbing material. Rekognition moderation provides a fast, accurate first-pass filter that dramatically reduces the human review workload.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>Speed</th>
+              <th>Limitation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Human-only review</td>
+              <td>Slow — hours to days</td>
+              <td>Doesn't scale, high cost, psychological harm to reviewers</td>
+            </tr>
+            <tr>
+              <td>Hash matching (PhotoDNA)</td>
+              <td>Fast</td>
+              <td>Only catches known exact content, misses novel material</td>
+            </tr>
+            <tr>
+              <td>Custom trained classifier</td>
+              <td>Fast once deployed</td>
+              <td>Expensive to build, requires labeled training data, ongoing ops</td>
+            </tr>
+            <tr>
+              <td>Rekognition detect_moderation_labels()</td>
+              <td>Fast — &lt; 1 s</td>
+              <td>Fixed taxonomy; very specialized content may need supplemental rules</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Two-level taxonomy</div>
+          <p>Rekognition uses a hierarchical moderation taxonomy: top-level categories (e.g., <em>Explicit Nudity</em>) and sub-level labels (e.g., <em>Graphic Male Nudity</em>). You can gate on the broad category or on the specific sub-label depending on your platform's content policy.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Top-level categories</div>
+            <ul>
+              <li>Explicit Nudity</li>
+              <li>Suggestive</li>
+              <li>Violence</li>
+              <li>Visually Disturbing</li>
+              <li>Drugs &amp; Tobacco</li>
+              <li>Alcohol</li>
+              <li>Hate Symbols</li>
+              <li>Gambling</li>
+              <li>Rude Gestures</li>
+            </ul>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-amber">Example sub-labels under Explicit Nudity</div>
+            <ul>
+              <li>Graphic Male Nudity</li>
+              <li>Graphic Female Nudity</li>
+              <li>Sexual Activity</li>
+              <li>Nudity</li>
+              <li>Partial Nudity</li>
+              <li>Graphic Sexual Activity</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>Confidence Threshold Design</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The moderation API returns labels only above the MinConfidence you specify. Your application then applies a second layer of threshold logic to decide what action to take. A well-designed three-lane system separates auto-block, human-review, and auto-approve.</p>
+        <div class="code"><span class="cm">"""
+Three-lane threshold logic for content moderation.
+
+Lane 1 — Auto-block  : confidence >= BLOCK_THRESHOLD
+Lane 2 — Human review: REVIEW_THRESHOLD <= confidence < BLOCK_THRESHOLD
+Lane 3 — Approve     : no labels at or above REVIEW_THRESHOLD
+"""</span>
+
+BLOCK_THRESHOLD  = <span class="num">90</span>   <span class="cm"># block automatically above this</span>
+REVIEW_THRESHOLD = <span class="num">50</span>   <span class="cm"># send to human review above this</span>
+
+<span class="kw">def</span> <span class="fn">decide</span>(moderation_labels: list[dict]) -> str:
+    <span class="kw">if</span> <span class="kw">not</span> moderation_labels:
+        <span class="kw">return</span> <span class="str">"approve"</span>
+
+    max_confidence = <span class="fn">max</span>(
+        label[<span class="str">"Confidence"</span>] <span class="kw">for</span> label <span class="kw">in</span> moderation_labels
+    )
+
+    <span class="kw">if</span> max_confidence >= BLOCK_THRESHOLD:
+        <span class="kw">return</span> <span class="str">"block"</span>
+    <span class="kw">elif</span> max_confidence >= REVIEW_THRESHOLD:
+        <span class="kw">return</span> <span class="str">"review"</span>
+    <span class="kw">else</span>:
+        <span class="kw">return</span> <span class="str">"approve"</span></div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 120" role="img" aria-label="Confidence scale from 0 to 100 with three coloured bands: approve below 50, human review 50 to 89, auto-block 90 and above">
+            <!-- Scale background -->
+            <rect x="40" y="40" width="680" height="40" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <!-- Approve band -->
+            <rect x="40" y="40" width="340" height="40" rx="8" fill="rgba(16,185,129,0.3)"/>
+            <!-- Review band -->
+            <rect x="380" y="40" width="272" height="40" fill="rgba(245,158,11,0.35)"/>
+            <!-- Block band -->
+            <rect x="652" y="40" width="68" height="40" rx="0" fill="rgba(244,63,94,0.45)"/>
+            <!-- Right cap -->
+            <rect x="700" y="40" width="20" height="40" rx="8" fill="rgba(244,63,94,0.45)"/>
+            <!-- Labels inside bands -->
+            <text x="210" y="65" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Auto-Approve</text>
+            <text x="210" y="81" text-anchor="middle" fill="#86efac" font-size="10">0 – 49%</text>
+            <text x="516" y="65" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">Human Review</text>
+            <text x="516" y="81" text-anchor="middle" fill="#fde68a" font-size="10">50 – 89%</text>
+            <text x="686" y="65" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="900">Block</text>
+            <text x="686" y="81" text-anchor="middle" fill="#fecdd3" font-size="10">≥ 90%</text>
+            <!-- Tick marks -->
+            <line x1="40"  y1="80" x2="40"  y2="96" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+            <line x1="380" y1="80" x2="380" y2="96" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+            <line x1="652" y1="80" x2="652" y2="96" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+            <line x1="720" y1="80" x2="720" y2="96" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+            <text x="40"  y="110" text-anchor="middle" fill="#64748b" font-size="10">0</text>
+            <text x="380" y="110" text-anchor="middle" fill="#64748b" font-size="10">50</text>
+            <text x="652" y="110" text-anchor="middle" fill="#64748b" font-size="10">90</text>
+            <text x="720" y="110" text-anchor="middle" fill="#64748b" font-size="10">100</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Confidence bands drive the three-lane routing logic. Set these thresholds empirically based on your platform's acceptable false-positive and false-negative rates.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4 — Visual -->
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" role="img" aria-label="Full content moderation pipeline from UGC upload through Rekognition to three decision lanes and downstream actions">
+            <defs>
+              <marker id="modArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="redArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#f43f5e"/>
+              </marker>
+              <marker id="amberArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#f59e0b"/>
+              </marker>
+              <marker id="greenArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#10b981"/>
+              </marker>
+            </defs>
+            <!-- Upload -->
+            <rect x="10" y="168" width="90" height="64" rx="14" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="55" y="196" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="800">UGC</text>
+            <text x="55" y="214" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="800">Upload</text>
+            <!-- Arrow to S3 -->
+            <line x1="100" y1="200" x2="130" y2="200" stroke="#22d3ee" stroke-width="2" marker-end="url(#modArrow)"/>
+            <!-- S3 -->
+            <rect x="132" y="170" width="80" height="60" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="172" y="200" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">S3</text>
+            <text x="172" y="216" text-anchor="middle" fill="#64748b" font-size="9">staging bucket</text>
+            <!-- Arrow to Rekognition -->
+            <line x1="212" y1="200" x2="248" y2="200" stroke="#22d3ee" stroke-width="2" marker-end="url(#modArrow)"/>
+            <!-- Rekognition -->
+            <rect x="250" y="158" width="136" height="84" rx="18" fill="rgba(244,63,94,0.14)" stroke="#f43f5e" stroke-width="2.5"/>
+            <text x="318" y="191" text-anchor="middle" fill="#fecdd3" font-size="12" font-weight="900">Rekognition</text>
+            <text x="318" y="211" text-anchor="middle" fill="#fecdd3" font-size="10">detect_moderation</text>
+            <text x="318" y="228" text-anchor="middle" fill="#fecdd3" font-size="10">_labels()</text>
+            <!-- Arrow to decision -->
+            <line x1="386" y1="200" x2="420" y2="200" stroke="#22d3ee" stroke-width="2" marker-end="url(#modArrow)"/>
+            <!-- Decision diamond (rect approximation) -->
+            <rect x="422" y="172" width="88" height="56" rx="12" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="466" y="197" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Threshold</text>
+            <text x="466" y="216" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Decision</text>
+            <!-- Three fan arrows from decision box -->
+            <line x1="510" y1="186" x2="554" y2="80" stroke="#f43f5e" stroke-width="2" marker-end="url(#redArrow)"/>
+            <line x1="510" y1="200" x2="554" y2="200" stroke="#f59e0b" stroke-width="2" marker-end="url(#amberArrow)"/>
+            <line x1="510" y1="214" x2="554" y2="320" stroke="#10b981" stroke-width="2" marker-end="url(#greenArrow)"/>
+            <!-- Block lane -->
+            <rect x="556" y="46" width="190" height="68" rx="14" fill="rgba(244,63,94,0.16)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="651" y="74" text-anchor="middle" fill="#fecdd3" font-size="12" font-weight="900">Auto-Block</text>
+            <text x="651" y="93" text-anchor="middle" fill="#64748b" font-size="10">confidence ≥ 90%</text>
+            <text x="651" y="106" text-anchor="middle" fill="#64748b" font-size="10">reject upload, notify user</text>
+            <!-- Review lane -->
+            <rect x="556" y="166" width="190" height="68" rx="14" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="651" y="194" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Human Review (A2I)</text>
+            <text x="651" y="213" text-anchor="middle" fill="#64748b" font-size="10">50–89% — queue for reviewer</text>
+            <text x="651" y="226" text-anchor="middle" fill="#64748b" font-size="10">hold upload pending decision</text>
+            <!-- Approve lane -->
+            <rect x="556" y="286" width="190" height="68" rx="14" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="2"/>
+            <text x="651" y="314" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Auto-Approve</text>
+            <text x="651" y="333" text-anchor="middle" fill="#64748b" font-size="10">below threshold or no labels</text>
+            <text x="651" y="346" text-anchor="middle" fill="#64748b" font-size="10">move to public bucket</text>
+            <text x="380" y="388" text-anchor="middle" fill="#64748b" font-size="11">The three-lane pattern keeps humans focused on the ambiguous middle band.</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Images confidently flagged (≥90%) are auto-blocked. Ambiguous results (50–89%) go to human reviewers via A2I. Clean images are approved automatically.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5 — Code -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Complete Python example calling <code>detect_moderation_labels()</code> with the three-lane decision logic applied to each upload.</p>
+        <div class="code"><span class="kw">import</span> boto3, json
+
+rekognition = boto3.client(<span class="str">"rekognition"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+BLOCK_THRESHOLD  = <span class="num">90</span>
+REVIEW_THRESHOLD = <span class="num">50</span>
+
+<span class="kw">def</span> <span class="fn">moderate_image</span>(bucket: str, key: str) -> dict:
+    <span class="cm"># MinConfidence tells Rekognition to return only labels above this floor</span>
+    response = rekognition.detect_moderation_labels(
+        Image={<span class="str">"S3Object"</span>: {<span class="str">"Bucket"</span>: bucket, <span class="str">"Name"</span>: key}},
+        MinConfidence=<span class="num">40</span>   <span class="cm"># cast wide net; decision logic filters further</span>
+    )
+
+    labels = response.get(<span class="str">"ModerationLabels"</span>, [])
+
+    <span class="kw">if</span> <span class="kw">not</span> labels:
+        <span class="kw">return</span> {<span class="str">"decision"</span>: <span class="str">"approve"</span>, <span class="str">"labels"</span>: []}
+
+    <span class="cm"># Find worst-case (highest confidence) label</span>
+    worst = <span class="fn">max</span>(labels, key=<span class="kw">lambda</span> l: l[<span class="str">"Confidence"</span>])
+
+    <span class="kw">if</span> worst[<span class="str">"Confidence"</span>] >= BLOCK_THRESHOLD:
+        decision = <span class="str">"block"</span>
+    <span class="kw">elif</span> worst[<span class="str">"Confidence"</span>] >= REVIEW_THRESHOLD:
+        decision = <span class="str">"review"</span>
+    <span class="kw">else</span>:
+        decision = <span class="str">"approve"</span>
+
+    <span class="kw">return</span> {
+        <span class="str">"decision"</span>: decision,
+        <span class="str">"worst_label"</span>: worst[<span class="str">"Name"</span>],
+        <span class="str">"worst_confidence"</span>: worst[<span class="str">"Confidence"</span>],
+        <span class="str">"top_category"</span>: worst[<span class="str">"ParentName"</span>],
+        <span class="str">"all_labels"</span>: [
+            {<span class="str">"name"</span>: l[<span class="str">"Name"</span>], <span class="str">"parent"</span>: l[<span class="str">"ParentName"</span>], <span class="str">"conf"</span>: l[<span class="str">"Confidence"</span>]}
+            <span class="kw">for</span> l <span class="kw">in</span> labels
+        ]
+    }
+
+<span class="cm"># Example usage</span>
+result = moderate_image(<span class="str">"ugc-staging-bucket"</span>, <span class="str">"uploads/user123/photo.jpg"</span>)
+<span class="fn">print</span>(json.dumps(result, indent=<span class="num">2</span>))
+
+<span class="cm"># Sample output:</span>
+<span class="cm"># {</span>
+<span class="cm">#   "decision": "block",</span>
+<span class="cm">#   "worst_label": "Graphic Male Nudity",</span>
+<span class="cm">#   "worst_confidence": 97.4,</span>
+<span class="cm">#   "top_category": "Explicit Nudity",</span>
+<span class="cm">#   "all_labels": [...]</span>
+<span class="cm"># }</span></div>
+      </div>
+    </section>
+
+    <!-- Section 6 — Human Review / A2I -->
+    <section class="section" id="a2i">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Human Review with Amazon A2I</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Augmented AI — the human-in-the-loop service</div>
+          <p><strong>Amazon Augmented AI (A2I)</strong> routes uncertain predictions to a human reviewer workforce (Amazon Mechanical Turk, your own employees via a private workforce, or AWS-managed reviewers). Rekognition has a built-in A2I integration: you configure a human review workflow in the A2I console and pass its ARN to <code>detect_moderation_labels()</code>. When the result falls in the review band, A2I automatically creates a task for a reviewer to approve or reject.</p>
+        </div>
+        <div class="code"><span class="kw">import</span> boto3
+
+rekognition  = boto3.client(<span class="str">"rekognition"</span>, region_name=<span class="str">"us-east-1"</span>)
+FLOW_ARN = <span class="str">"arn:aws:sagemaker:us-east-1:123456789:flow-definition/moderation-review"</span>
+
+response = rekognition.detect_moderation_labels(
+    Image={<span class="str">"S3Object"</span>: {<span class="str">"Bucket"</span>: <span class="str">"ugc-bucket"</span>, <span class="str">"Name"</span>: <span class="str">"uploads/img.jpg"</span>}},
+    MinConfidence=<span class="num">40</span>,
+    HumanLoopConfig={
+        <span class="str">"HumanLoopName"</span>:           <span class="str">"review-img-001"</span>,   <span class="cm"># unique per image</span>
+        <span class="str">"FlowDefinitionArn"</span>:       FLOW_ARN,
+        <span class="str">"DataAttributes"</span>: {
+            <span class="str">"ContentClassifiers"</span>: [<span class="str">"FreeOfPersonallyIdentifiableInformation"</span>]
+        }
+    }
+)
+
+<span class="cm"># If a human loop was created, the response includes HumanLoopActivationOutput</span>
+human_loop = response.get(<span class="str">"HumanLoopActivationOutput"</span>)
+<span class="kw">if</span> human_loop:
+    <span class="fn">print</span>(<span class="str">"Sent to human review:"</span>, human_loop[<span class="str">"HumanLoopArn"</span>])
+<span class="kw">else</span>:
+    <span class="cm"># Confidence was outside the review band — automated decision applies</span>
+    labels = response.get(<span class="str">"ModerationLabels"</span>, [])
+    <span class="fn">print</span>(<span class="str">"Automated decision — labels:"</span>, labels)</div>
+        <div class="memory-box">
+          <div class="label">A2I tip</div>
+          <p>A2I only triggers a human loop when confidence is within the band you configure in the Flow Definition. High-confidence blocks and high-confidence approvals never reach reviewers — keeping the human workload manageable.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 7 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Video Moderation</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Asynchronous video moderation</div>
+          <p>Video moderation follows the same async job pattern as video label detection. <code>start_content_moderation()</code> submits the job; <code>get_content_moderation()</code> polls for results. Results include the moderation label, its confidence, and the timestamp within the video where it was detected — critical for pinpointing the offensive segment without reviewing the entire video manually.</p>
+        </div>
+        <div class="code"><span class="kw">import</span> boto3, time
+
+client = boto3.client(<span class="str">"rekognition"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+<span class="cm"># Submit async job</span>
+start = client.start_content_moderation(
+    Video={<span class="str">"S3Object"</span>: {<span class="str">"Bucket"</span>: <span class="str">"ugc-videos"</span>, <span class="str">"Name"</span>: <span class="str">"uploads/clip.mp4"</span>}},
+    MinConfidence=<span class="num">50</span>,
+    NotificationChannel={              <span class="cm"># optional SNS notification when done</span>
+        <span class="str">"SNSTopicArn"</span>: <span class="str">"arn:aws:sns:us-east-1:123456789:rekognition-done"</span>,
+        <span class="str">"RoleArn"</span>:     <span class="str">"arn:aws:iam::123456789:role/RekognitionSNSRole"</span>
+    }
+)
+job_id = start[<span class="str">"JobId"</span>]
+<span class="fn">print</span>(<span class="str">f"Submitted job: {job_id}"</span>)
+
+<span class="cm"># Poll until complete (in production, use SNS → Lambda instead)</span>
+<span class="kw">while</span> <span class="kw">True</span>:
+    result = client.get_content_moderation(JobId=job_id)
+    status = result[<span class="str">"JobStatus"</span>]
+    <span class="kw">if</span> status <span class="kw">in</span> (<span class="str">"SUCCEEDED"</span>, <span class="str">"FAILED"</span>):
+        <span class="kw">break</span>
+    time.sleep(<span class="num">5</span>)
+
+<span class="kw">for</span> segment <span class="kw">in</span> result.get(<span class="str">"ModerationLabels"</span>, []):
+    ts    = segment[<span class="str">"Timestamp"</span>]         <span class="cm"># milliseconds</span>
+    label = segment[<span class="str">"ModerationLabel"</span>]
+    <span class="fn">print</span>(<span class="str">f"  {ts:6d} ms — {label['Name']} ({label['Confidence']:.1f}%)"</span>)</div>
+      </div>
+    </section>
+
+    <!-- Section 8 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>UGC Platform Architecture</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="UGC platform moderation architecture: user upload flows through Lambda to Rekognition then to three outcomes">
+            <defs>
+              <marker id="ugcArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- User -->
+            <rect x="10" y="80" width="80" height="60" rx="12" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="50" y="107" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="800">User</text>
+            <text x="50" y="124" text-anchor="middle" fill="#64748b" font-size="9">upload photo</text>
+            <line x1="90" y1="110" x2="118" y2="110" stroke="#22d3ee" stroke-width="2" marker-end="url(#ugcArrow)"/>
+            <!-- S3 staging -->
+            <rect x="120" y="82" width="80" height="56" rx="12" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="160" y="107" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">S3 Staging</text>
+            <text x="160" y="123" text-anchor="middle" fill="#64748b" font-size="9">triggers event</text>
+            <line x1="200" y1="110" x2="228" y2="110" stroke="#22d3ee" stroke-width="2" marker-end="url(#ugcArrow)"/>
+            <!-- Lambda -->
+            <rect x="230" y="82" width="80" height="56" rx="12" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="270" y="107" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="800">Lambda</text>
+            <text x="270" y="123" text-anchor="middle" fill="#64748b" font-size="9">orchestrator</text>
+            <line x1="310" y1="110" x2="338" y2="110" stroke="#22d3ee" stroke-width="2" marker-end="url(#ugcArrow)"/>
+            <!-- Rekognition -->
+            <rect x="340" y="74" width="110" height="72" rx="14" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="395" y="100" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="800">Rekognition</text>
+            <text x="395" y="118" text-anchor="middle" fill="#fecdd3" font-size="10">detect_moderation</text>
+            <text x="395" y="134" text-anchor="middle" fill="#fecdd3" font-size="10">_labels()</text>
+            <!-- Three outcome arrows -->
+            <line x1="450" y1="93" x2="490" y2="50" stroke="#f43f5e" stroke-width="2" marker-end="url(#ugcArrow)"/>
+            <line x1="450" y1="110" x2="490" y2="110" stroke="#f59e0b" stroke-width="2" marker-end="url(#ugcArrow)"/>
+            <line x1="450" y1="127" x2="490" y2="170" stroke="#10b981" stroke-width="2" marker-end="url(#ugcArrow)"/>
+            <!-- Block -->
+            <rect x="492" y="26" width="120" height="48" rx="12" fill="rgba(244,63,94,0.14)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="552" y="48" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="800">Block + Log</text>
+            <text x="552" y="66" text-anchor="middle" fill="#64748b" font-size="9">DynamoDB audit trail</text>
+            <!-- Review -->
+            <rect x="492" y="86" width="120" height="48" rx="12" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="552" y="108" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="800">A2I Queue</text>
+            <text x="552" y="124" text-anchor="middle" fill="#64748b" font-size="9">human reviewer portal</text>
+            <!-- Approve -->
+            <rect x="492" y="146" width="120" height="48" rx="12" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="552" y="168" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">S3 Public</text>
+            <text x="552" y="184" text-anchor="middle" fill="#64748b" font-size="9">CDN delivery</text>
+            <!-- Arrows to final destinations -->
+            <line x1="612" y1="50" x2="680" y2="50" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ugcArrow)"/>
+            <line x1="612" y1="110" x2="680" y2="110" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ugcArrow)"/>
+            <line x1="612" y1="170" x2="680" y2="170" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#ugcArrow)"/>
+            <text x="720" y="54" text-anchor="middle" fill="#64748b" font-size="9">rejected</text>
+            <text x="720" y="114" text-anchor="middle" fill="#64748b" font-size="9">pending</text>
+            <text x="720" y="174" text-anchor="middle" fill="#64748b" font-size="9">published</text>
+          </svg>
+        </div>
+        <p>All blocked and reviewed decisions should be logged to DynamoDB or S3 with timestamp, label, confidence, and the reviewer's decision if human review was involved. This audit trail supports regulatory compliance and model improvement.</p>
+      </div>
+    </section>
+
+    <!-- Section 9 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The full content moderation stack on AWS combines several services, each handling a distinct concern:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>AWS service</th>
+              <th>Role in moderation</th>
+              <th>Why this service</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Rekognition</td>
+              <td>First-pass image/video classifier</td>
+              <td>Pre-trained taxonomy, fast, no model ops</td>
+            </tr>
+            <tr>
+              <td>Augmented AI (A2I)</td>
+              <td>Human review queue and UI</td>
+              <td>Built-in integration with Rekognition, managed reviewer portal</td>
+            </tr>
+            <tr>
+              <td>Lambda</td>
+              <td>Orchestration between services</td>
+              <td>Serverless, event-driven, scales with S3 upload rate</td>
+            </tr>
+            <tr>
+              <td>S3</td>
+              <td>Staging and approved content storage</td>
+              <td>Native Rekognition integration, lifecycle policies for rejected images</td>
+            </tr>
+            <tr>
+              <td>DynamoDB</td>
+              <td>Audit trail and decision log</td>
+              <td>Fast writes, scalable, queryable by user or content ID</td>
+            </tr>
+            <tr>
+              <td>SNS</td>
+              <td>Async job completion notifications (video)</td>
+              <td>Decouples polling from the async video moderation job</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 10 — Pitfalls -->
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Single hardcoded threshold for all categories</div>
+          <p>A 90% threshold appropriate for blocking explicit nudity may be too aggressive for violence or too lenient for graphic violence involving minors. Different content categories warrant different thresholds aligned with your platform's specific content policy and target audience (e.g., children's app vs. adult platform).</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — No feedback loop into the review data</div>
+          <p>Human reviewer decisions are valuable training signal. If reviewers consistently overturn automated blocks in a specific sub-category, that category's threshold is too low. Track agreement rates between Rekognition and reviewers per label, and adjust thresholds over time based on measured precision and recall on your platform's actual content distribution.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Skipping the MinConfidence parameter</div>
+          <p>The default MinConfidence is 50. Passing MinConfidence=40 casts a wider net and gives your application more data to work with, including borderline cases. Always set MinConfidence lower than your review threshold so you can inspect labels that fall in the uncertain range.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior-engineer test</div>
+          <p>Design your moderation system so that every automated block is reversible. Maintain a deletion or unpublish endpoint, a user appeal workflow, and a final-decision log. Regulators and legal teams will ask to see this. "We just blocked it automatically" is not a compliant answer in many jurisdictions.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Architecture drill</div>
+          <p>For each scenario, design the threshold configuration and describe what happens in each of the three lanes.</p>
+          <ul>
+            <li>A children's education platform accepting user artwork uploads</li>
+            <li>A general social network with mixed adult and minor users</li>
+            <li>An adult content platform with verified 18+ users</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Children's platform: block threshold 60%, review 30% — very conservative, almost any nudity/violence signal triggers human review</li>
+            <li>General social: block 90% Explicit Nudity, 85% Violence; review 50–89%; approve below 50% — standard platform approach</li>
+            <li>Adult platform (verified 18+): legal in jurisdiction, still block CSAM regardless, violence 90%, "Suggestive" category can be lowered or whitelisted for consenting adult content per terms of service</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 12 — Quiz -->
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the purpose of the MinConfidence parameter in detect_moderation_labels()?</strong>
+              <p>It sets a floor below which Rekognition will not return labels. Setting it lower (e.g., 40) gives your application more data for the review band. Your application-level threshold logic is separate from this API parameter.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>Why is a three-lane design (block / review / approve) better than a binary threshold?</strong>
+              <p>Binary thresholds force you to choose between high false-positive rates (strict) or high false-negative rates (lenient). A three-lane system concentrates human reviewer effort on the genuinely ambiguous middle band, keeping both false positives and false negatives low at acceptable human cost.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>How does video moderation differ from image moderation in Rekognition?</strong>
+              <p>Video moderation is asynchronous. You submit a job with <code>start_content_moderation()</code>, wait for completion (via polling or SNS notification), then retrieve timestamped results with <code>get_content_moderation()</code>. Image moderation is synchronous and returns results in the same API call.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>detect_moderation_labels() returns a two-level taxonomy with confidence scores. Use a three-lane threshold design (block / human review / approve). Add A2I for human review. Log all decisions for compliance. Set MinConfidence lower than your review threshold to capture the full uncertain range. Adjust thresholds per category and per platform policy.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom nav -->
+    <nav class="nav-bottom">
+      <a class="prev" href="03-face-and-emotion-detection.html">
+        <div>
+          <div class="dir">← Previous</div>
+          <div class="title">Face and Emotion Detection</div>
+        </div>
+      </a>
+      <a class="next" href="../textract/01-textract-overview.html">
+        <div>
+          <div class="dir">Next →</div>
+          <div class="title">Module 5 · Textract Overview</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 4 / Byte 4 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

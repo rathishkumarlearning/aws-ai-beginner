@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Forms &amp; Tables Extraction — AWS AI Beginner Byte 3 · Module 7</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 3 · Module 7 · Document AI: Textract</div>
+          <h1>Forms &amp; Tables <span class="gradient">Extraction</span></h1>
+          <p>When a document contains structured fields or grid data, <code>AnalyzeDocument</code> goes beyond raw text. It returns typed blocks for key-value pairs from forms and row-column cells from tables — letting you extract structured data without any custom layout parsing code.</p>
+          <div class="formula">form/table image → analyze_document(FeatureTypes=["FORMS","TABLES"]) → key-value pairs + cells</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the extraction</a>
+            <a class="btn" href="#code">Jump to code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing form document with labeled KEY-VALUE and TABLE block overlays">
+            <defs>
+              <marker id="h3Arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Form document outline -->
+            <rect x="14" y="20" width="160" height="260" rx="16" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+            <!-- Key-value rows -->
+            <rect x="24" y="40" width="60" height="22" rx="6" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="54" y="55" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="900">Name:</text>
+            <rect x="94" y="40" width="70" height="22" rx="6" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="1"/>
+            <text x="129" y="55" text-anchor="middle" fill="#86efac" font-size="9">John Smith</text>
+
+            <rect x="24" y="72" width="60" height="22" rx="6" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="54" y="87" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="900">Date:</text>
+            <rect x="94" y="72" width="70" height="22" rx="6" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="1"/>
+            <text x="129" y="87" text-anchor="middle" fill="#86efac" font-size="9">2024-03-15</text>
+
+            <rect x="24" y="104" width="60" height="22" rx="6" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="1"/>
+            <text x="54" y="119" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="900">Amount:</text>
+            <rect x="94" y="104" width="70" height="22" rx="6" fill="rgba(16,185,129,0.22)" stroke="#10b981" stroke-width="1"/>
+            <text x="129" y="119" text-anchor="middle" fill="#86efac" font-size="9">$1,240.00</text>
+
+            <!-- Table -->
+            <rect x="24" y="148" width="140" height="118" rx="8" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1"/>
+            <line x1="24" y1="170" x2="164" y2="170" stroke="rgba(59,130,246,0.4)" stroke-width="1"/>
+            <line x1="24" y1="190" x2="164" y2="190" stroke="rgba(59,130,246,0.25)" stroke-width="1"/>
+            <line x1="24" y1="210" x2="164" y2="210" stroke="rgba(59,130,246,0.25)" stroke-width="1"/>
+            <line x1="24" y1="230" x2="164" y2="230" stroke="rgba(59,130,246,0.25)" stroke-width="1"/>
+            <line x1="94" y1="148" x2="94" y2="266" stroke="rgba(59,130,246,0.4)" stroke-width="1"/>
+            <text x="59" y="163" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="900">Item</text>
+            <text x="129" y="163" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="900">Price</text>
+            <text x="59" y="184" text-anchor="middle" fill="#dbeafe" font-size="9">Widget A</text>
+            <text x="129" y="184" text-anchor="middle" fill="#dbeafe" font-size="9">$200</text>
+            <text x="59" y="204" text-anchor="middle" fill="#dbeafe" font-size="9">Service B</text>
+            <text x="129" y="204" text-anchor="middle" fill="#dbeafe" font-size="9">$640</text>
+
+            <!-- Arrows to output labels -->
+            <line x1="174" y1="80" x2="216" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#h3Arr)"/>
+            <line x1="174" y1="196" x2="216" y2="196" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#h3Arr)"/>
+
+            <!-- Output labels -->
+            <rect x="218" y="54" width="148" height="52" rx="12" fill="rgba(245,158,11,0.16)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="292" y="75" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">KEY_VALUE_SET</text>
+            <text x="292" y="93" text-anchor="middle" fill="#fcd34d" font-size="10">KEY → VALUE links</text>
+
+            <rect x="218" y="170" width="148" height="52" rx="12" fill="rgba(59,130,246,0.16)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="292" y="191" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">TABLE + CELL</text>
+            <text x="292" y="209" text-anchor="middle" fill="#bfdbfe" font-size="10">row/col indexed</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why text extraction is not enough for forms</div>
+          <p>When you detect text on a form, you get a flat list of lines like <em>"Name:"</em>, <em>"John Smith"</em>, <em>"Date:"</em>, <em>"2024-03-15"</em>. You have no programmatic way to know which value belongs to which label unless you hand-code positional heuristics. Change the form template and the heuristics break. Textract's FORMS feature solves this by returning the KEY-VALUE relationship directly.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Approach</th><th>Result for "Name: John Smith"</th><th>Robustness</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>DetectDocumentText + regex</td><td>Two LINE blocks, no relationship</td><td>Breaks on layout change</td></tr>
+            <tr><td>AnalyzeDocument FORMS</td><td>KEY "Name:" → VALUE "John Smith" as typed blocks</td><td>Works across form variants</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 2 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">The core idea</div>
+          <p>With <code>FeatureTypes=["FORMS"]</code>, Textract identifies label-value pairs and returns <code>KEY_VALUE_SET</code> blocks. Each KEY block has a <code>CHILD</code> relationship pointing to WORD blocks forming the label, and a <code>VALUE</code> relationship pointing to a VALUE block whose children form the field content. To read a form field, you walk the relationship chain.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">FORMS block graph</div>
+            <p>KEY block (<code>EntityTypes: ["KEY"]</code>) → relationships: <code>CHILD</code> (words of the key), <code>VALUE</code> (pointer to VALUE block). VALUE block → relationships: <code>CHILD</code> (words of the value).</p>
+            <div class="chips">
+              <span class="chip">KEY_VALUE_SET</span>
+              <span class="chip">EntityTypes</span>
+              <span class="chip">Relationships</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">TABLES block graph</div>
+            <p>TABLE block → <code>CHILD</code> relationships to CELL blocks. Each CELL has <code>RowIndex</code>, <code>ColumnIndex</code>, and optionally <code>RowSpan</code> / <code>ColumnSpan</code> for merged cells.</p>
+            <div class="chips">
+              <span class="chip">TABLE</span>
+              <span class="chip">CELL</span>
+              <span class="chip">RowIndex / ColumnIndex</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3 -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Both FORMS and TABLES are <em>FeatureTypes</em> passed to <code>AnalyzeDocument</code>. You can request one or both in the same call. The response includes all text blocks plus the additional structured block types.</p>
+        <table>
+          <thead>
+            <tr><th>BlockType</th><th>EntityTypes</th><th>Key fields</th><th>Purpose</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>KEY_VALUE_SET</code></td><td><code>["KEY"]</code></td><td>Relationships: CHILD, VALUE</td><td>Form field label</td></tr>
+            <tr><td><code>KEY_VALUE_SET</code></td><td><code>["VALUE"]</code></td><td>Relationships: CHILD</td><td>Form field value</td></tr>
+            <tr><td><code>TABLE</code></td><td>—</td><td>Relationships: CHILD (→ CELLs)</td><td>Table container</td></tr>
+            <tr><td><code>CELL</code></td><td>—</td><td>RowIndex, ColumnIndex, RowSpan, ColumnSpan</td><td>Single table cell</td></tr>
+            <tr><td><code>MERGED_CELL</code></td><td>—</td><td>RowSpan &gt; 1 or ColumnSpan &gt; 1</td><td>Merged table cell</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 4 Visual -->
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual — Key-Value Extraction</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-label="Block graph showing KEY_VALUE_SET relationship traversal from KEY to VALUE to WORD blocks">
+            <defs>
+              <marker id="kvArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="kvArrG" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#10b981"/>
+              </marker>
+            </defs>
+
+            <!-- KEY block -->
+            <rect x="20" y="120" width="160" height="80" rx="16" fill="rgba(245,158,11,0.14)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="100" y="148" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">KEY block</text>
+            <text x="100" y="166" text-anchor="middle" fill="#fcd34d" font-size="11">EntityTypes: ["KEY"]</text>
+            <text x="100" y="184" text-anchor="middle" fill="#64748b" font-size="10">Confidence: 99.2</text>
+
+            <!-- CHILD arrow from KEY to KEY WORD -->
+            <line x1="100" y1="200" x2="100" y2="238" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#kvArr)"/>
+            <text x="110" y="224" fill="#64748b" font-size="10">CHILD</text>
+            <rect x="40" y="240" width="120" height="40" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="100" y="265" text-anchor="middle" fill="#dbeafe" font-size="11">"Name:"</text>
+
+            <!-- VALUE relationship arrow from KEY to VALUE block -->
+            <line x1="180" y1="160" x2="330" y2="160" stroke="#10b981" stroke-width="2" marker-end="url(#kvArrG)"/>
+            <text x="255" y="152" text-anchor="middle" fill="#10b981" font-size="10">VALUE relationship</text>
+
+            <!-- VALUE block -->
+            <rect x="332" y="120" width="160" height="80" rx="16" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="2"/>
+            <text x="412" y="148" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">VALUE block</text>
+            <text x="412" y="166" text-anchor="middle" fill="#6ee7b7" font-size="11">EntityTypes: ["VALUE"]</text>
+            <text x="412" y="184" text-anchor="middle" fill="#64748b" font-size="10">Confidence: 98.8</text>
+
+            <!-- CHILD arrow from VALUE to VALUE WORD -->
+            <line x1="412" y1="200" x2="412" y2="238" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#kvArr)"/>
+            <text x="422" y="224" fill="#64748b" font-size="10">CHILD</text>
+            <rect x="352" y="240" width="120" height="40" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)"/>
+            <text x="412" y="265" text-anchor="middle" fill="#dbeafe" font-size="11">"John Smith"</text>
+
+            <!-- Result box -->
+            <rect x="550" y="130" width="190" height="60" rx="14" fill="rgba(139,92,246,0.14)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="645" y="155" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Extracted Pair</text>
+            <text x="645" y="175" text-anchor="middle" fill="#a78bfa" font-size="11">"Name:" → "John Smith"</text>
+            <line x1="492" y1="160" x2="548" y2="160" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#kvArr)"/>
+
+            <!-- Label at top -->
+            <text x="380" y="40" text-anchor="middle" fill="#a8b3cf" font-size="13">KEY_VALUE_SET traversal: KEY → VALUE → WORD children</text>
+            <text x="380" y="60" text-anchor="middle" fill="#64748b" font-size="11">Read text from WORD children; use relationship arrays to link KEY to VALUE</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Walk the relationship graph: KEY block → VALUE relationship → VALUE block → CHILD relationships → WORD blocks.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5 Table Visual -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Visual — Table Extraction</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 260" role="img" aria-label="TABLE block with CELL children indexed by RowIndex and ColumnIndex">
+            <defs>
+              <marker id="tblArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#3b82f6"/>
+              </marker>
+            </defs>
+            <!-- TABLE block -->
+            <rect x="20" y="80" width="130" height="100" rx="16" fill="rgba(59,130,246,0.14)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="85" y="118" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">TABLE</text>
+            <text x="85" y="138" text-anchor="middle" fill="#bfdbfe" font-size="10">BlockType: TABLE</text>
+            <text x="85" y="156" text-anchor="middle" fill="#64748b" font-size="10">Relationships: CHILD</text>
+
+            <!-- Fan arrows to CELLs -->
+            <line x1="150" y1="100" x2="200" y2="68" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#tblArr)"/>
+            <line x1="150" y1="118" x2="200" y2="118" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#tblArr)"/>
+            <line x1="150" y1="136" x2="200" y2="168" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#tblArr)"/>
+            <line x1="150" y1="154" x2="200" y2="218" stroke="#3b82f6" stroke-width="1.5" marker-end="url(#tblArr)"/>
+
+            <!-- CELL (1,1) -->
+            <rect x="202" y="44" width="140" height="48" rx="12" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="272" y="64" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">CELL (Row 1, Col 1)</text>
+            <text x="272" y="82" text-anchor="middle" fill="#bfdbfe" font-size="10">"Item"  Conf: 99.1</text>
+
+            <!-- CELL (1,2) -->
+            <rect x="202" y="100" width="140" height="48" rx="12" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="272" y="120" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">CELL (Row 1, Col 2)</text>
+            <text x="272" y="138" text-anchor="middle" fill="#bfdbfe" font-size="10">"Price"  Conf: 98.9</text>
+
+            <!-- CELL (2,1) -->
+            <rect x="202" y="150" width="140" height="48" rx="12" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="272" y="170" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">CELL (Row 2, Col 1)</text>
+            <text x="272" y="188" text-anchor="middle" fill="#a78bfa" font-size="10">"Widget A"  Conf: 97.3</text>
+
+            <!-- CELL (2,2) -->
+            <rect x="202" y="200" width="140" height="48" rx="12" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="272" y="220" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">CELL (Row 2, Col 2)</text>
+            <text x="272" y="238" text-anchor="middle" fill="#a78bfa" font-size="10">"$200"  Conf: 99.5</text>
+
+            <!-- Grid render -->
+            <rect x="400" y="40" width="330" height="190" rx="16" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.16)" stroke-width="1.5"/>
+            <line x1="565" y1="40" x2="565" y2="230" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+            <line x1="400" y1="100" x2="730" y2="100" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
+            <line x1="400" y1="140" x2="730" y2="140" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <line x1="400" y1="180" x2="730" y2="180" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text x="483" y="76" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">Item</text>
+            <text x="647" y="76" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">Price</text>
+            <text x="483" y="126" text-anchor="middle" fill="#dbeafe" font-size="12">Widget A</text>
+            <text x="647" y="126" text-anchor="middle" fill="#dbeafe" font-size="12">$200</text>
+            <text x="483" y="164" text-anchor="middle" fill="#dbeafe" font-size="12">Service B</text>
+            <text x="647" y="164" text-anchor="middle" fill="#dbeafe" font-size="12">$640</text>
+            <text x="483" y="204" text-anchor="middle" fill="#dbeafe" font-size="12">Hardware C</text>
+            <text x="647" y="204" text-anchor="middle" fill="#dbeafe" font-size="12">$400</text>
+            <text x="565" y="248" text-anchor="middle" fill="#64748b" font-size="11">Reconstructed from CELL blocks using RowIndex + ColumnIndex</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6 Code -->
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>The Code — Forms Extraction</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The pattern: call <code>analyze_document</code> with <code>FORMS</code>, build a lookup from block IDs to block objects, then walk each KEY block's relationships to find the paired VALUE text.</p>
+        <div class="code"><span class="kw">import</span> boto3
+
+textract = boto3.client(<span class="str">"textract"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+response = textract.<span class="fn">analyze_document</span>(
+    Document={
+        <span class="str">"S3Object"</span>: {
+            <span class="str">"Bucket"</span>: <span class="str">"my-docs-bucket"</span>,
+            <span class="str">"Name"</span>: <span class="str">"registration-form.jpg"</span>
+        }
+    },
+    FeatureTypes=[<span class="str">"FORMS"</span>]
+)
+
+blocks = response[<span class="str">"Blocks"</span>]
+
+<span class="cm"># Build id → block lookup for traversal</span>
+block_map = {b[<span class="str">"Id"</span>]: b <span class="kw">for</span> b <span class="kw">in</span> blocks}
+
+<span class="kw">def</span> <span class="fn">get_text</span>(block, block_map):
+    <span class="str">"""Collect text from WORD children of a block."""</span>
+    words = []
+    <span class="kw">for</span> rel <span class="kw">in</span> block.<span class="fn">get</span>(<span class="str">"Relationships"</span>, []):
+        <span class="kw">if</span> rel[<span class="str">"Type"</span>] == <span class="str">"CHILD"</span>:
+            <span class="kw">for</span> child_id <span class="kw">in</span> rel[<span class="str">"Ids"</span>]:
+                child = block_map[child_id]
+                <span class="kw">if</span> child[<span class="str">"BlockType"</span>] == <span class="str">"WORD"</span>:
+                    words.<span class="fn">append</span>(child[<span class="str">"Text"</span>])
+    <span class="kw">return</span> <span class="str">" "</span>.<span class="fn">join</span>(words)
+
+<span class="cm"># Extract all key-value pairs</span>
+kv_pairs = {}
+<span class="kw">for</span> block <span class="kw">in</span> blocks:
+    <span class="kw">if</span> (block[<span class="str">"BlockType"</span>] == <span class="str">"KEY_VALUE_SET"</span>
+            <span class="kw">and</span> <span class="str">"KEY"</span> <span class="kw">in</span> block.<span class="fn">get</span>(<span class="str">"EntityTypes"</span>, [])):
+
+        key_text = <span class="fn">get_text</span>(block, block_map)
+
+        <span class="cm"># Find the VALUE block via the VALUE relationship</span>
+        value_text = <span class="str">""</span>
+        <span class="kw">for</span> rel <span class="kw">in</span> block.<span class="fn">get</span>(<span class="str">"Relationships"</span>, []):
+            <span class="kw">if</span> rel[<span class="str">"Type"</span>] == <span class="str">"VALUE"</span>:
+                <span class="kw">for</span> val_id <span class="kw">in</span> rel[<span class="str">"Ids"</span>]:
+                    val_block = block_map[val_id]
+                    value_text = <span class="fn">get_text</span>(val_block, block_map)
+
+        kv_pairs[key_text] = value_text
+
+<span class="kw">for</span> key, val <span class="kw">in</span> kv_pairs.<span class="fn">items</span>():
+    print(<span class="fn">f</span><span class="str">"{key!r:<30} → {val!r}"</span>)
+
+<span class="cm"># Output example:
+# 'Name:'                        → 'John Smith'
+# 'Date of Birth:'               → '1990-05-22'
+# 'Policy Number:'               → 'POL-00342817'</span></div>
+      </div>
+    </section>
+
+    <!-- Section 7 Tables Code -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>The Code — Tables Extraction</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>For tables, walk each TABLE block's CHILD relationships to find CELL blocks. Use <code>RowIndex</code> and <code>ColumnIndex</code> to reconstruct a 2-D grid.</p>
+        <div class="code">response = textract.<span class="fn">analyze_document</span>(
+    Document={<span class="str">"S3Object"</span>: {<span class="str">"Bucket"</span>: <span class="str">"my-docs-bucket"</span>, <span class="str">"Name"</span>: <span class="str">"report.jpg"</span>}},
+    FeatureTypes=[<span class="str">"TABLES"</span>]
+)
+
+blocks    = response[<span class="str">"Blocks"</span>]
+block_map = {b[<span class="str">"Id"</span>]: b <span class="kw">for</span> b <span class="kw">in</span> blocks}
+
+<span class="kw">for</span> table_block <span class="kw">in</span> blocks:
+    <span class="kw">if</span> table_block[<span class="str">"BlockType"</span>] != <span class="str">"TABLE"</span>:
+        <span class="kw">continue</span>
+
+    <span class="cm"># Collect all cells for this table</span>
+    grid = {}
+    <span class="kw">for</span> rel <span class="kw">in</span> table_block.<span class="fn">get</span>(<span class="str">"Relationships"</span>, []):
+        <span class="kw">if</span> rel[<span class="str">"Type"</span>] != <span class="str">"CHILD"</span>:
+            <span class="kw">continue</span>
+        <span class="kw">for</span> cell_id <span class="kw">in</span> rel[<span class="str">"Ids"</span>]:
+            cell = block_map[cell_id]
+            <span class="kw">if</span> cell[<span class="str">"BlockType"</span>] != <span class="str">"CELL"</span>:
+                <span class="kw">continue</span>
+            row = cell[<span class="str">"RowIndex"</span>]
+            col = cell[<span class="str">"ColumnIndex"</span>]
+            cell_text = <span class="fn">get_text</span>(cell, block_map)
+            grid[(row, col)] = cell_text
+
+    <span class="cm"># Determine dimensions</span>
+    max_row = <span class="fn">max</span>(r <span class="kw">for</span> r, _ <span class="kw">in</span> grid) + <span class="num">1</span>
+    max_col = <span class="fn">max</span>(c <span class="kw">for</span> _, c <span class="kw">in</span> grid) + <span class="num">1</span>
+
+    <span class="cm"># Render as rows</span>
+    <span class="kw">for</span> row <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, max_row):
+        row_cells = [grid.<span class="fn">get</span>((row, col), <span class="str">""</span>) <span class="kw">for</span> col <span class="kw">in</span> <span class="fn">range</span>(<span class="num">1</span>, max_col)]
+        print(<span class="str">" | "</span>.<span class="fn">join</span>(row_cells))</div>
+      </div>
+    </section>
+
+    <!-- Section 8 Combining Both -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Combining FORMS and TABLES</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>You can request both feature types in one call: <code>FeatureTypes=["FORMS", "TABLES"]</code>. Textract returns all text blocks plus KEY_VALUE_SET and TABLE/CELL blocks together. The response is one flat list; you filter by <code>BlockType</code> to separate concerns.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Single AnalyzeDocument call producing three parallel block streams">
+            <defs>
+              <marker id="comboArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Input call -->
+            <rect x="10" y="65" width="170" height="50" rx="14" fill="rgba(248,152,32,0.14)" stroke="#f89820" stroke-width="2"/>
+            <text x="95" y="87" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="900">analyze_document()</text>
+            <text x="95" y="103" text-anchor="middle" fill="#fed7aa" font-size="10">FORMS + TABLES</text>
+            <line x1="180" y1="90" x2="230" y2="55" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#comboArr)"/>
+            <line x1="180" y1="90" x2="230" y2="90" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#comboArr)"/>
+            <line x1="180" y1="90" x2="230" y2="128" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#comboArr)"/>
+
+            <rect x="232" y="30" width="180" height="48" rx="12" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="322" y="52" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">LINE / WORD blocks</text>
+            <text x="322" y="68" text-anchor="middle" fill="#64748b" font-size="10">raw text (always present)</text>
+
+            <rect x="232" y="68" width="180" height="48" rx="12" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="322" y="90" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">KEY_VALUE_SET blocks</text>
+            <text x="322" y="106" text-anchor="middle" fill="#64748b" font-size="10">form fields (FORMS feature)</text>
+
+            <rect x="232" y="108" width="180" height="48" rx="12" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="322" y="130" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">TABLE + CELL blocks</text>
+            <text x="322" y="146" text-anchor="middle" fill="#64748b" font-size="10">grid data (TABLES feature)</text>
+
+            <!-- Filter box -->
+            <rect x="460" y="50" width="260" height="96" rx="14" fill="rgba(16,185,129,0.10)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="590" y="78" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Filter by BlockType</text>
+            <text x="590" y="98" text-anchor="middle" fill="#6ee7b7" font-size="11">block["BlockType"] == "KEY_VALUE_SET"</text>
+            <text x="590" y="116" text-anchor="middle" fill="#6ee7b7" font-size="11">block["BlockType"] == "TABLE"</text>
+            <text x="590" y="134" text-anchor="middle" fill="#6ee7b7" font-size="11">block["BlockType"] == "CELL"</text>
+            <line x1="412" y1="90" x2="458" y2="90" stroke="#22d3ee" stroke-width="1.8" marker-end="url(#comboArr)"/>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>A single <code>analyze_document</code> call with both feature types returns all block types mixed in one list. Build a <code>block_map</code> by ID first, then filter by <code>BlockType</code> to process forms and tables independently.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 9 Practical Patterns -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Practical Patterns</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Forms — good for</div>
+            <ul>
+              <li>Insurance claim forms</li>
+              <li>Patient intake / medical records</li>
+              <li>Job applications</li>
+              <li>Government registration forms</li>
+              <li>Loan applications with fields</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Tables — good for</div>
+            <ul>
+              <li>Financial statements with row-column data</li>
+              <li>Line-item sections of invoices</li>
+              <li>Schedules and rate cards</li>
+              <li>Lab result sheets</li>
+              <li>Comparison matrices in contracts</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 10 Pitfalls -->
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Forgetting EntityTypes filter</div>
+          <p><code>KEY_VALUE_SET</code> blocks appear for both keys and values. If you iterate all <code>KEY_VALUE_SET</code> blocks without filtering by <code>EntityTypes</code>, you will process every value block as if it were a key, producing duplicated or inverted pairs. Always check <code>"KEY" in block.get("EntityTypes", [])</code>.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Assuming RowIndex is zero-based</div>
+          <p>Textract CELL <code>RowIndex</code> and <code>ColumnIndex</code> are <strong>1-based</strong>, not 0-based. Building your grid with <code>range(0, max_row)</code> leaves row 0 empty. Use <code>range(1, max_row + 1)</code>.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Multi-table documents</div>
+          <p>A document with multiple tables returns multiple TABLE blocks. Each TABLE block's CHILD relationships only point to that table's own CELL blocks. Always iterate table blocks individually and build a fresh grid per table.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Senior-engineer note</div>
+          <p>For production form extraction, add a confidence threshold check per KEY-VALUE pair. If the value's confidence is below your threshold, flag the pair for human review via Amazon A2I rather than silently passing a potentially wrong field value to downstream systems.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 11 Practice -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Block traversal drill</div>
+          <p>Given a KEY block, describe the exact steps to get the value text.</p>
+          <ul>
+            <li>What relationship type on the KEY block leads to the VALUE block?</li>
+            <li>What relationship type on the VALUE block leads to its WORD children?</li>
+            <li>How do you join the words back into a string?</li>
+            <li>What is the 1-based grid index of the top-left cell in a TABLE?</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Relationship <code>Type == "VALUE"</code> on the KEY block</li>
+            <li>Relationship <code>Type == "CHILD"</code> on the VALUE block, then filter children with <code>BlockType == "WORD"</code></li>
+            <li><code>" ".join([word_block["Text"] for ...])</code></li>
+            <li><code>RowIndex=1, ColumnIndex=1</code></li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <!-- Section 12 Quiz -->
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What BlockType holds form key-value pairs in Textract?</strong>
+              <p><code>KEY_VALUE_SET</code>. Blocks with <code>EntityTypes: ["KEY"]</code> are labels; those with <code>EntityTypes: ["VALUE"]</code> are field contents. They are linked via a <code>VALUE</code> relationship.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What fields on a CELL block give its position in a table?</strong>
+              <p><code>RowIndex</code> and <code>ColumnIndex</code>, both 1-based integers. Use these to reconstruct the 2-D grid from the flat list of CELL blocks.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Can you request FORMS and TABLES in one API call?</strong>
+              <p>Yes. Pass <code>FeatureTypes=["FORMS", "TABLES"]</code> to <code>analyze_document</code>. All block types are returned mixed in a single <code>Blocks</code> list; filter by <code>BlockType</code> to separate them.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Forms extraction: KEY block → VALUE relationship → VALUE block → CHILD words. Tables extraction: TABLE block → CHILD CELLs → RowIndex + ColumnIndex grid. Always build a block_map by ID before traversing relationships.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="02-pdf-text-extraction.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">PDF Text Extraction</div>
+        </div>
+      </a>
+      <a class="next" href="04-invoice-processing-pattern.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Invoice Processing Pattern</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 7 / Byte 3 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

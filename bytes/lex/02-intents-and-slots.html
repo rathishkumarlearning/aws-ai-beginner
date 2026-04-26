@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Intents &amp; Slots — AWS AI Beginner Byte 2 · Module 8</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 2 · Module 8 · Chatbots: Lex</div>
+          <h1>Intents <span class="gradient">&amp; Slots</span></h1>
+          <p>Intents and slots are the two fundamental building blocks of every Lex bot. An intent captures <em>what the user wants to do</em>; slots capture <em>the specific details needed to do it</em>. Together they turn an unstructured sentence into structured, actionable data your code can act on.</p>
+          <div class="formula">BookFlight intent + {origin, destination, date} slots = structured conversation</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the anatomy</a>
+            <a class="btn" href="#code">View JSON definition</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing a user sentence being parsed into intent BookFlight and three slots origin destination and date">
+            <defs>
+              <linearGradient id="intentHeroGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(245,158,11,0.26)"/>
+                <stop offset="100%" stop-color="rgba(245,158,11,0.06)"/>
+              </linearGradient>
+              <marker id="heroArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="16" y="18" width="348" height="266" rx="22" fill="url(#intentHeroGrad)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="190" y="46" text-anchor="middle" fill="#fde68a" font-size="13" font-weight="900">Utterance → Intent + Slots</text>
+
+            <rect x="30" y="58" width="320" height="36" rx="12" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.18)"/>
+            <text x="190" y="80" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">"I want to fly from NYC to LA on Friday"</text>
+
+            <line x1="190" y1="94" x2="190" y2="116" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow)"/>
+
+            <rect x="120" y="118" width="140" height="36" rx="12" fill="rgba(245,158,11,0.22)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="190" y="140" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Intent: BookFlight</text>
+
+            <line x1="190" y1="154" x2="190" y2="174" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow)"/>
+
+            <text x="190" y="194" text-anchor="middle" fill="#94a3b8" font-size="11" font-weight="700">Slots extracted:</text>
+
+            <rect x="30" y="204" width="90" height="42" rx="12" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="75" y="222" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">origin</text>
+            <text x="75" y="237" text-anchor="middle" fill="#f5d0fe" font-size="11" font-weight="900">NYC</text>
+
+            <rect x="145" y="204" width="90" height="42" rx="12" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="190" y="222" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">destination</text>
+            <text x="190" y="237" text-anchor="middle" fill="#f5d0fe" font-size="11" font-weight="900">LA</text>
+
+            <rect x="260" y="204" width="90" height="42" rx="12" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="305" y="222" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">date</text>
+            <text x="305" y="237" text-anchor="middle" fill="#f5d0fe" font-size="11" font-weight="900">Friday</text>
+
+            <text x="190" y="274" text-anchor="middle" fill="#64748b" font-size="10">All slots filled → call Lambda fulfillment</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why structure matters in chatbots</div>
+          <p>Users express the same goal in dozens of ways. "Book me a flight," "I need to fly to Seattle," "Can you get me on a plane Friday?" all mean the same thing. A system without intents forces you to write string-matching logic for every variation. Without slots, you must parse entity values from free text yourself. Lex's intent + slot model turns this NLP problem into a configuration problem.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>How it handles variation</th>
+              <th>Developer effort</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>If/else string matching</td>
+              <td>Breaks on any unexpected phrasing</td>
+              <td>Maintain hundreds of string patterns</td>
+            </tr>
+            <tr>
+              <td>Lex intents + utterances</td>
+              <td>NLU model generalizes across phrasings</td>
+              <td>Write 15–30 examples; Lex trains the model</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>Intents Explained</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">What is an intent?</div>
+          <p>An intent represents a <strong>goal the user wants to accomplish</strong>. Name intents as verb-noun pairs: <code>BookFlight</code>, <code>CheckOrderStatus</code>, <code>CancelSubscription</code>. Each bot should have a <code>FallbackIntent</code> for when nothing matches, and optionally a built-in <code>AMAZON.HelpIntent</code>.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-amber">Sample utterances (training phrases)</div>
+            <p>You provide 15–30 example sentences that trigger the intent. Lex trains its NLU model on these and generalizes to variations it has not seen.</p>
+            <div class="chips">
+              <span class="chip">"Book a flight"</span>
+              <span class="chip">"I need to fly"</span>
+              <span class="chip">"Reserve my ticket"</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Built-in intents (AMAZON.*)</div>
+            <p>Lex provides pre-trained intents for common use cases like <code>AMAZON.HelpIntent</code>, <code>AMAZON.CancelIntent</code>, and <code>AMAZON.StopIntent</code> so you do not need to train them yourself.</p>
+            <div class="chips">
+              <span class="chip">AMAZON.HelpIntent</span>
+              <span class="chip">AMAZON.CancelIntent</span>
+              <span class="chip">AMAZON.StopIntent</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>Slots Explained</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Slots are the variables that an intent needs to fulfill the user's request. Each slot has a <strong>name</strong>, a <strong>slot type</strong> (the set of valid values), a <strong>prompt</strong> Lex asks when the slot is missing, and a <strong>required</strong> flag.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Slot property</th>
+              <th>Description</th>
+              <th>Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Name</td>
+              <td>Identifier used in Lambda event</td>
+              <td><code>DepartureCity</code></td>
+            </tr>
+            <tr>
+              <td>Slot type</td>
+              <td>Built-in or custom set of valid values</td>
+              <td><code>AMAZON.City</code> or custom <code>AirportCode</code></td>
+            </tr>
+            <tr>
+              <td>Elicitation prompt</td>
+              <td>What Lex asks when slot is missing</td>
+              <td>"Which city are you flying from?"</td>
+            </tr>
+            <tr>
+              <td>Required</td>
+              <td>Whether the slot must be filled before fulfillment</td>
+              <td>true / false</td>
+            </tr>
+            <tr>
+              <td>Confirmation prompt</td>
+              <td>Optional: Lex confirms the value before proceeding</td>
+              <td>"You said departing from JFK, correct?"</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual — Intent Anatomy</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" role="img" aria-label="Intent anatomy diagram for BookFlight showing sample utterances slot definitions and fulfillment trigger">
+            <defs>
+              <marker id="anatArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <!-- Intent container -->
+            <rect x="30" y="30" width="700" height="340" rx="22" fill="rgba(245,158,11,0.06)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="380" y="60" text-anchor="middle" fill="#fde68a" font-size="16" font-weight="900">Intent: BookFlight</text>
+
+            <!-- Utterances box -->
+            <rect x="50" y="76" width="200" height="200" rx="16" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="150" y="100" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">Sample Utterances</text>
+            <text x="150" y="122" text-anchor="middle" fill="#94a3b8" font-size="10">"Book a flight"</text>
+            <text x="150" y="140" text-anchor="middle" fill="#94a3b8" font-size="10">"I want to fly to {destination}"</text>
+            <text x="150" y="158" text-anchor="middle" fill="#94a3b8" font-size="10">"Fly from {origin} on {date}"</text>
+            <text x="150" y="176" text-anchor="middle" fill="#94a3b8" font-size="10">"Reserve my ticket"</text>
+            <text x="150" y="194" text-anchor="middle" fill="#94a3b8" font-size="10">"Need a plane to {destination}"</text>
+            <text x="150" y="220" text-anchor="middle" fill="#64748b" font-size="10">+15 more examples</text>
+            <text x="150" y="238" text-anchor="middle" fill="#64748b" font-size="10">→ NLU model trained on these</text>
+            <text x="150" y="256" text-anchor="middle" fill="#64748b" font-size="10">→ generalizes to new phrases</text>
+
+            <!-- Arrow utterances → slots -->
+            <line x1="250" y1="176" x2="278" y2="176" stroke="#22d3ee" stroke-width="2" marker-end="url(#anatArrow)"/>
+
+            <!-- Slots box -->
+            <rect x="280" y="76" width="220" height="200" rx="16" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="390" y="100" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Slot Definitions</text>
+
+            <rect x="296" y="110" width="188" height="42" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="390" y="128" text-anchor="middle" fill="#f5d0fe" font-size="10" font-weight="700">origin: AMAZON.City</text>
+            <text x="390" y="144" text-anchor="middle" fill="#64748b" font-size="9">prompt: "Where are you flying from?"</text>
+
+            <rect x="296" y="160" width="188" height="42" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="390" y="178" text-anchor="middle" fill="#f5d0fe" font-size="10" font-weight="700">destination: AMAZON.City</text>
+            <text x="390" y="194" text-anchor="middle" fill="#64748b" font-size="9">prompt: "Where are you flying to?"</text>
+
+            <rect x="296" y="210" width="188" height="42" rx="10" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="390" y="228" text-anchor="middle" fill="#f5d0fe" font-size="10" font-weight="700">date: AMAZON.DATE</text>
+            <text x="390" y="244" text-anchor="middle" fill="#64748b" font-size="9">prompt: "What date do you want to fly?"</text>
+
+            <!-- Arrow slots → fulfillment -->
+            <line x1="500" y1="176" x2="528" y2="176" stroke="#22d3ee" stroke-width="2" marker-end="url(#anatArrow)"/>
+
+            <!-- Fulfillment box -->
+            <rect x="530" y="76" width="180" height="200" rx="16" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="620" y="100" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Fulfillment</text>
+            <text x="620" y="126" text-anchor="middle" fill="#94a3b8" font-size="10">Lambda function called</text>
+            <text x="620" y="144" text-anchor="middle" fill="#94a3b8" font-size="10">when all required slots</text>
+            <text x="620" y="162" text-anchor="middle" fill="#94a3b8" font-size="10">are filled</text>
+            <text x="620" y="192" text-anchor="middle" fill="#64748b" font-size="9">event includes all slot values</text>
+            <text x="620" y="208" text-anchor="middle" fill="#64748b" font-size="9">Lambda returns response card</text>
+            <text x="620" y="236" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">or: Close / ElicitSlot</text>
+            <text x="620" y="252" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">/ ConfirmIntent</text>
+
+            <!-- Confirmation flow -->
+            <text x="380" y="310" text-anchor="middle" fill="#94a3b8" font-size="11">Optional: Confirmation prompt before fulfillment</text>
+            <text x="380" y="328" text-anchor="middle" fill="#64748b" font-size="10">"You want to fly from NYC to LA on Friday — shall I book it?"</text>
+            <text x="380" y="346" text-anchor="middle" fill="#64748b" font-size="10">User says "Yes" → Lambda runs · "No" → Lex cancels</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">Sample utterances train the NLU model. Slot definitions tell Lex what information to collect and how to ask for it. Fulfillment fires when all required slots are filled.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code — Intent JSON Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>In Lex V2 you can export and import intents as JSON. The structure below shows a <code>BookFlight</code> intent with three required slots and their elicitation prompts. In practice you configure this through the console or the Lex V2 SDK.</p>
+        <div class="code"><span class="cm">// Lex V2 intent definition (simplified)</span>
+{
+  <span class="str">"intentName"</span>: <span class="str">"BookFlight"</span>,
+  <span class="str">"description"</span>: <span class="str">"Intent to book a flight for the user"</span>,
+
+  <span class="str">"sampleUtterances"</span>: [
+    { <span class="str">"utterance"</span>: <span class="str">"Book a flight"</span> },
+    { <span class="str">"utterance"</span>: <span class="str">"I want to fly to {destination}"</span> },
+    { <span class="str">"utterance"</span>: <span class="str">"Fly from {origin} to {destination} on {date}"</span> },
+    { <span class="str">"utterance"</span>: <span class="str">"Reserve me a ticket"</span> }
+  ],
+
+  <span class="str">"slots"</span>: [
+    {
+      <span class="str">"slotName"</span>: <span class="str">"origin"</span>,
+      <span class="str">"slotTypeName"</span>: <span class="str">"AMAZON.City"</span>,
+      <span class="str">"valueElicitationSetting"</span>: {
+        <span class="str">"slotConstraint"</span>: <span class="str">"Required"</span>,
+        <span class="str">"promptSpecification"</span>: {
+          <span class="str">"messageGroups"</span>: [{
+            <span class="str">"message"</span>: { <span class="str">"plainTextMessage"</span>: { <span class="str">"value"</span>: <span class="str">"Which city are you flying from?"</span> }}
+          }],
+          <span class="str">"maxRetries"</span>: <span class="num">3</span>
+        }
+      }
+    },
+    {
+      <span class="str">"slotName"</span>: <span class="str">"destination"</span>,
+      <span class="str">"slotTypeName"</span>: <span class="str">"AMAZON.City"</span>,
+      <span class="str">"valueElicitationSetting"</span>: {
+        <span class="str">"slotConstraint"</span>: <span class="str">"Required"</span>,
+        <span class="str">"promptSpecification"</span>: {
+          <span class="str">"messageGroups"</span>: [{
+            <span class="str">"message"</span>: { <span class="str">"plainTextMessage"</span>: { <span class="str">"value"</span>: <span class="str">"Where are you flying to?"</span> }}
+          }],
+          <span class="str">"maxRetries"</span>: <span class="num">3</span>
+        }
+      }
+    },
+    {
+      <span class="str">"slotName"</span>: <span class="str">"date"</span>,
+      <span class="str">"slotTypeName"</span>: <span class="str">"AMAZON.DATE"</span>,
+      <span class="str">"valueElicitationSetting"</span>: {
+        <span class="str">"slotConstraint"</span>: <span class="str">"Required"</span>,
+        <span class="str">"promptSpecification"</span>: {
+          <span class="str">"messageGroups"</span>: [{
+            <span class="str">"message"</span>: { <span class="str">"plainTextMessage"</span>: { <span class="str">"value"</span>: <span class="str">"What date would you like to fly?"</span> }}
+          }],
+          <span class="str">"maxRetries"</span>: <span class="num">3</span>
+        }
+      }
+    }
+  ],
+
+  <span class="str">"fulfillmentCodeHook"</span>: {
+    <span class="str">"enabled"</span>: <span class="kw">true</span>
+    <span class="cm">// Points to your Lambda function ARN configured at bot level</span>
+  }
+}</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Slot Types — Built-in vs Custom</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-blue">Built-in slot types (AMAZON.*)</div>
+            <p>Pre-trained types covering common entity categories. No configuration needed — Lex already knows what "Friday" or "New York" means.</p>
+            <div class="chips">
+              <span class="chip">AMAZON.City</span>
+              <span class="chip">AMAZON.DATE</span>
+              <span class="chip">AMAZON.NUMBER</span>
+              <span class="chip">AMAZON.EmailAddress</span>
+              <span class="chip">AMAZON.PhoneNumber</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Custom slot types</div>
+            <p>You define the set of valid values (and synonyms) for domain-specific vocabulary. Lex uses fuzzy matching to handle variations like abbreviations and synonyms.</p>
+            <div class="chips">
+              <span class="chip">FlightClass: economy, business, first</span>
+              <span class="chip">ProductCategory</span>
+              <span class="chip">SupportTopic</span>
+            </div>
+          </div>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Slot type hierarchy showing built-in AMAZON types on left and custom types on right">
+            <rect x="30" y="28" width="330" height="104" rx="16" fill="rgba(59,130,246,0.08)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="195" y="54" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">AMAZON.* Built-in Types</text>
+            <text x="195" y="76" text-anchor="middle" fill="#94a3b8" font-size="11">Pre-trained on massive datasets</text>
+            <text x="195" y="96" text-anchor="middle" fill="#94a3b8" font-size="11">Understands date/time expressions, cities, numbers</text>
+            <text x="195" y="116" text-anchor="middle" fill="#64748b" font-size="10">Use for general entities — no setup required</text>
+
+            <rect x="400" y="28" width="330" height="104" rx="16" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="565" y="54" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Custom Slot Types</text>
+            <text x="565" y="76" text-anchor="middle" fill="#94a3b8" font-size="11">You define values + synonyms</text>
+            <text x="565" y="96" text-anchor="middle" fill="#94a3b8" font-size="11">Lex fuzzy-matches user input to your list</text>
+            <text x="565" y="116" text-anchor="middle" fill="#64748b" font-size="10">Use for domain-specific vocabulary</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Slot Elicitation Flow</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">How Lex gathers missing slots</div>
+          <p>When a user triggers an intent but leaves required slots unfilled, Lex enters an <strong>elicitation loop</strong>: it asks for each missing slot using the configured prompt, waits for the user's response, validates it against the slot type, and either accepts the value or retries up to <code>maxRetries</code> times. Lambda can also return an <code>ElicitSlot</code> dialog action to override which slot Lex asks for next.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" role="img" aria-label="Slot elicitation sequence diagram showing Lex asking for missing slots one at a time">
+            <defs>
+              <marker id="elicitArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="userArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#8b5cf6"/>
+              </marker>
+            </defs>
+
+            <!-- Timeline header -->
+            <text x="100" y="28" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">User</text>
+            <text x="660" y="28" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Lex Bot</text>
+            <line x1="100" y1="36" x2="100" y2="200" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <line x1="660" y1="36" x2="660" y2="200" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-dasharray="4,3"/>
+
+            <!-- Msg 1: User triggers -->
+            <line x1="100" y1="56" x2="658" y2="56" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#userArrow)"/>
+            <text x="380" y="48" text-anchor="middle" fill="#94a3b8" font-size="10">"Book a flight"</text>
+
+            <!-- Msg 2: Lex asks origin -->
+            <line x1="660" y1="84" x2="102" y2="84" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#elicitArrow)"/>
+            <text x="380" y="78" text-anchor="middle" fill="#94a3b8" font-size="10">"Which city are you flying from?"  [ElicitSlot: origin]</text>
+
+            <!-- Msg 3: User answers origin -->
+            <line x1="100" y1="112" x2="658" y2="112" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#userArrow)"/>
+            <text x="380" y="104" text-anchor="middle" fill="#94a3b8" font-size="10">"New York"  → origin = NYC</text>
+
+            <!-- Msg 4: Lex asks destination -->
+            <line x1="660" y1="140" x2="102" y2="140" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#elicitArrow)"/>
+            <text x="380" y="133" text-anchor="middle" fill="#94a3b8" font-size="10">"Where are you flying to?"  [ElicitSlot: destination]</text>
+
+            <!-- Msg 5: User answers destination -->
+            <line x1="100" y1="168" x2="658" y2="168" stroke="#8b5cf6" stroke-width="1.5" marker-end="url(#userArrow)"/>
+            <text x="380" y="160" text-anchor="middle" fill="#94a3b8" font-size="10">"Los Angeles"  → destination = LA · All slots filled → Lambda</text>
+
+            <text x="380" y="200" text-anchor="middle" fill="#64748b" font-size="10">Lex manages this back-and-forth automatically — you only write the Lambda logic</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Intents are functions; slots are parameters</h3>
+        <p>Think of an intent as a function name and slots as its required parameters. Lex will not "call" the function (invoke Lambda) until all required parameters are provided. If any are missing, it asks the user for them — like a type-safe function that refuses to run without all arguments.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 130" role="img" aria-label="Mental model comparing intent to function call with slots as parameters">
+            <rect x="30" y="28" width="700" height="74" rx="16" fill="rgba(139,92,246,0.08)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="380" y="54" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">Intent = function · Slots = required parameters</text>
+            <text x="380" y="78" text-anchor="middle" fill="#94a3b8" font-size="12" class="mono">BookFlight(origin="NYC", destination="LA", date="2025-11-14")</text>
+            <text x="380" y="98" text-anchor="middle" fill="#64748b" font-size="10">Lex elicits missing params conversationally before invoking Lambda (calling the function)</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Intent = what the user wants. Slot = information needed to do it. Built-in slot types handle common entities. Custom slot types handle domain vocabulary. Elicitation = Lex asking for missing slots conversationally.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Putting slot values in utterances without curly braces</div>
+          <p>When slot values appear in sample utterances, wrap them in curly braces: <code>"Fly from {origin} to {destination}"</code>. Without braces, Lex treats the literal word as part of the utterance and does not learn that it is a variable, which causes poor generalization.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Too many required slots upfront</div>
+          <p>If every slot is required and elicited sequentially, the conversation becomes interrogation-like. Consider making some slots optional, or use Lambda's <code>ElicitSlot</code> action to control the ordering and skip slots that can be inferred from context.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Overlapping custom slot values across intents</div>
+          <p>If two intents have custom slots with identical values, Lex can misroute the intent. Keep custom slot value sets distinct between intents or use the same custom slot type deliberately and rely on utterance context to differentiate.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Key distinction</div>
+          <p><strong>Utterances</strong> train the NLU model to recognize intent. <strong>Slot prompts</strong> are what Lex says to the user when a slot is missing. Utterances are inbound (user → Lex). Prompts are outbound (Lex → user).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use built-in slot types when</div>
+            <ul>
+              <li>The entity is a common concept: date, time, city, number, email.</li>
+              <li>You want robust handling of linguistic variation with no training.</li>
+              <li>The entity set is too large to enumerate manually.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use custom slot types when</div>
+            <ul>
+              <li>The values are domain-specific (product names, department codes, service tiers).</li>
+              <li>You need controlled vocabulary that must map to backend enum values.</li>
+              <li>Users may use abbreviations or synonyms you want to normalize.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Design drill</div>
+          <p>Design an intent for a customer support bot that handles "Check my order status." List:</p>
+          <ul>
+            <li>Three sample utterances that should trigger this intent</li>
+            <li>The slot(s) needed (name, slot type, elicitation prompt)</li>
+            <li>What Lambda should return when the slot is filled</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Utterances: "Where is my order?", "Check order status", "What's the status of order {orderNumber}?"</li>
+            <li>Slot: <code>orderNumber</code>, custom type or <code>AMAZON.AlphaNumeric</code>, prompt: "What is your order number?"</li>
+            <li>Lambda: look up the order in DynamoDB and return "Your order #12345 is expected to arrive Thursday."</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the role of sample utterances in a Lex intent?</strong>
+              <p>They are training examples that teach Lex's NLU model how users phrase requests for that intent. Lex generalizes from these examples to recognize natural variations it has not seen before.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>When does Lex call the Lambda fulfillment function?</strong>
+              <p>After all required slots for the intent have been filled. If any required slot is missing, Lex elicits it from the user first using the configured prompt before invoking Lambda.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>What is the difference between a built-in and a custom slot type?</strong>
+              <p>Built-in types (AMAZON.*) are pre-trained by AWS for common entities like dates, cities, and numbers. Custom slot types are defined by the developer with a specific list of valid values for domain-specific vocabulary.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Intents = user goals (verb-noun, e.g. BookFlight). Utterances = training phrases. Slots = variables to collect (name + type + prompt). Elicitation = Lex asking for missing slots. Lambda fires when all required slots are filled.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="01-lex-overview.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Amazon Lex Overview</div>
+        </div>
+      </a>
+      <a class="next" href="03-customer-support-bot.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Customer Support Bot</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 8 / Byte 2 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

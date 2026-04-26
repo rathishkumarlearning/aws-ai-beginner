@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Customer Support Bot — AWS AI Beginner Byte 3 · Module 8</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Architecture</a>
+        <a href="#code">Code</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 3 · Module 8 · Chatbots: Lex</div>
+          <h1>Customer <span class="gradient">Support Bot</span></h1>
+          <p>A production customer support bot combines Lex for natural language understanding, Lambda for fulfillment logic, DynamoDB for order and ticket data, and Amazon Connect for escalation to a human agent. This byte walks through the full design from intent definition to live bot testing.</p>
+          <div class="formula">Lex bot + Lambda + DynamoDB = working customer-support chatbot</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the architecture</a>
+            <a class="btn" href="#code">View Lambda code</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing customer support bot architecture with Lex Lambda DynamoDB and Amazon Connect">
+            <defs>
+              <linearGradient id="botHeroGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="rgba(16,185,129,0.26)"/>
+                <stop offset="100%" stop-color="rgba(16,185,129,0.06)"/>
+              </linearGradient>
+              <marker id="heroArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="16" y="18" width="348" height="264" rx="22" fill="url(#botHeroGrad)" stroke="#10b981" stroke-width="2"/>
+            <text x="190" y="46" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Support Bot Architecture</text>
+
+            <rect x="34" y="62" width="80" height="36" rx="12" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="74" y="84" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="800">Customer</text>
+
+            <line x1="114" y1="80" x2="134" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow)"/>
+
+            <rect x="136" y="62" width="74" height="36" rx="12" fill="rgba(139,92,246,0.2)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="173" y="84" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">Amazon Lex</text>
+
+            <line x1="210" y1="80" x2="230" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow)"/>
+
+            <rect x="232" y="62" width="80" height="36" rx="12" fill="rgba(236,72,153,0.2)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="272" y="84" text-anchor="middle" fill="#f9a8d4" font-size="10" font-weight="800">Lambda</text>
+
+            <line x1="272" y1="98" x2="272" y2="116" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow)"/>
+
+            <rect x="232" y="118" width="80" height="36" rx="12" fill="rgba(245,158,11,0.2)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="272" y="140" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">DynamoDB</text>
+
+            <!-- Escalation path -->
+            <line x1="173" y1="98" x2="173" y2="158" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#heroArrow)"/>
+            <rect x="116" y="160" width="114" height="36" rx="12" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="173" y="182" text-anchor="middle" fill="#22d3ee" font-size="10" font-weight="800">Amazon Connect</text>
+
+            <text x="173" y="214" text-anchor="middle" fill="#64748b" font-size="9">SpeakToAgent intent</text>
+            <text x="173" y="228" text-anchor="middle" fill="#64748b" font-size="9">→ human escalation</text>
+
+            <!-- Intent labels -->
+            <text x="190" y="258" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">CheckOrderStatus · ReturnRequest · SpeakToAgent</text>
+            <text x="190" y="272" text-anchor="middle" fill="#64748b" font-size="9">3 intents cover 80% of support volume</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why customer support bots fail without proper architecture</div>
+          <p>A chatbot that can only respond with static FAQ text frustrates users. Real support requires looking up live order data, initiating returns in your system, and escalating to a human when the bot cannot help. Without Lambda integration, Lex bots are just expensive FAQ pages. Without a <code>SpeakToAgent</code> intent, users get stuck in a bot loop with no escape hatch.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Support scenario</th>
+              <th>What users expect</th>
+              <th>Technical requirement</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Order status</td>
+              <td>Real-time status from order system</td>
+              <td>Lambda queries DynamoDB / order API</td>
+            </tr>
+            <tr>
+              <td>Return request</td>
+              <td>Return initiated immediately</td>
+              <td>Lambda writes return record, returns confirmation</td>
+            </tr>
+            <tr>
+              <td>Human escalation</td>
+              <td>Seamless handoff, no repeat of context</td>
+              <td>Amazon Connect integration with session attributes</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>Intent Design — Three Core Intents</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Start with the 80/20 rule</div>
+          <p>Three intents often cover 70–80% of support contact volume. Design these first, then add more as you analyze bot transcripts for missed utterances.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Intent</th>
+              <th>Slots</th>
+              <th>Fulfillment action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>CheckOrderStatus</code></td>
+              <td><code>orderNumber</code> (required)</td>
+              <td>Lambda looks up order in DynamoDB, returns status message</td>
+            </tr>
+            <tr>
+              <td><code>ReturnRequest</code></td>
+              <td><code>orderNumber</code>, <code>returnReason</code> (required)</td>
+              <td>Lambda creates return record, returns RMA number</td>
+            </tr>
+            <tr>
+              <td><code>SpeakToAgent</code></td>
+              <td>None</td>
+              <td>Lambda returns Connect transfer action; passes session context</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>Lambda Integration</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Two hooks in Lex: dialog code hook vs fulfillment code hook</div>
+          <p>Lex can call Lambda at two points: the <strong>dialog code hook</strong> fires on every turn so Lambda can do mid-conversation validation or custom slot routing, and the <strong>fulfillment code hook</strong> fires once all required slots are collected. For most support bots, use the fulfillment hook. Use the dialog hook only when you need real-time validation (e.g., confirming an order number exists before asking for a return reason).</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-amber">Dialog code hook</div>
+            <p>Called on every conversation turn. Use for: slot validation mid-dialogue, dynamically controlling which slot to elicit next, branching based on early slot values.</p>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Fulfillment code hook</div>
+            <p>Called once, after all required slots are filled. Use for: API calls, database lookups, writing records — the main business logic of the intent.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>Full Architecture</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" role="img" aria-label="Full customer support bot architecture diagram with user channel Lex Lambda DynamoDB and Amazon Connect escalation path">
+            <defs>
+              <marker id="archArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+              <marker id="escArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+
+            <text x="380" y="36" text-anchor="middle" fill="#86efac" font-size="15" font-weight="900">Customer Support Bot — Full Architecture</text>
+
+            <!-- User channels -->
+            <rect x="20" y="60" width="120" height="120" rx="18" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="80" y="88" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="900">Channels</text>
+            <text x="80" y="110" text-anchor="middle" fill="#94a3b8" font-size="10">Web chat</text>
+            <text x="80" y="128" text-anchor="middle" fill="#94a3b8" font-size="10">Mobile app</text>
+            <text x="80" y="146" text-anchor="middle" fill="#94a3b8" font-size="10">Amazon Connect</text>
+            <text x="80" y="164" text-anchor="middle" fill="#64748b" font-size="9">voice / text</text>
+
+            <line x1="140" y1="120" x2="168" y2="120" stroke="#22d3ee" stroke-width="2" marker-end="url(#archArrow)"/>
+
+            <!-- Lex Bot -->
+            <rect x="170" y="60" width="140" height="240" rx="18" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="240" y="88" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Amazon Lex Bot</text>
+
+            <rect x="186" y="100" width="108" height="36" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="240" y="122" text-anchor="middle" fill="#f5d0fe" font-size="10" font-weight="700">CheckOrderStatus</text>
+
+            <rect x="186" y="144" width="108" height="36" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="240" y="166" text-anchor="middle" fill="#f5d0fe" font-size="10" font-weight="700">ReturnRequest</text>
+
+            <rect x="186" y="188" width="108" height="36" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="240" y="210" text-anchor="middle" fill="#f5d0fe" font-size="10" font-weight="700">SpeakToAgent</text>
+
+            <rect x="186" y="236" width="108" height="36" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)"/>
+            <text x="240" y="258" text-anchor="middle" fill="#64748b" font-size="9">FallbackIntent</text>
+
+            <!-- Arrow: Lex → Lambda -->
+            <line x1="310" y1="180" x2="338" y2="180" stroke="#22d3ee" stroke-width="2" marker-end="url(#archArrow)"/>
+
+            <!-- Lambda -->
+            <rect x="340" y="60" width="140" height="240" rx="18" fill="rgba(236,72,153,0.1)" stroke="#ec4899" stroke-width="2"/>
+            <text x="410" y="88" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="900">Lambda Function</text>
+
+            <rect x="356" y="100" width="108" height="32" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="410" y="120" text-anchor="middle" fill="#fecdd3" font-size="9" font-weight="700">Route by intent name</text>
+
+            <rect x="356" y="140" width="108" height="32" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="410" y="160" text-anchor="middle" fill="#fecdd3" font-size="9" font-weight="700">Query / write DynamoDB</text>
+
+            <rect x="356" y="180" width="108" height="32" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="410" y="200" text-anchor="middle" fill="#fecdd3" font-size="9" font-weight="700">Build Lex response</text>
+
+            <rect x="356" y="220" width="108" height="32" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
+            <text x="410" y="240" text-anchor="middle" fill="#fecdd3" font-size="9" font-weight="700">Return Close / Transfer</text>
+
+            <!-- Arrow: Lambda → DynamoDB -->
+            <line x1="480" y1="150" x2="508" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#archArrow)"/>
+
+            <!-- DynamoDB -->
+            <rect x="510" y="60" width="130" height="120" rx="18" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="575" y="88" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">DynamoDB</text>
+            <text x="575" y="110" text-anchor="middle" fill="#94a3b8" font-size="10">Orders table</text>
+            <text x="575" y="128" text-anchor="middle" fill="#94a3b8" font-size="10">Returns table</text>
+            <text x="575" y="146" text-anchor="middle" fill="#64748b" font-size="9">PK: orderNumber</text>
+            <text x="575" y="162" text-anchor="middle" fill="#64748b" font-size="9">GSI on customerId</text>
+
+            <!-- Escalation path -->
+            <line x1="410" y1="300" x2="410" y2="330" stroke="#ec4899" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#escArrow)"/>
+            <rect x="280" y="332" width="260" height="60" rx="16" fill="rgba(34,211,238,0.08)" stroke="#22d3ee" stroke-width="2"/>
+            <text x="410" y="356" text-anchor="middle" fill="#22d3ee" font-size="12" font-weight="900">Amazon Connect</text>
+            <text x="410" y="376" text-anchor="middle" fill="#94a3b8" font-size="10">SpeakToAgent → queue transfer · session attributes passed</text>
+
+            <!-- Human agent box -->
+            <rect x="590" y="332" width="120" height="60" rx="16" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="650" y="356" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Human Agent</text>
+            <text x="650" y="374" text-anchor="middle" fill="#64748b" font-size="9">CRM context injected</text>
+            <line x1="540" y1="362" x2="588" y2="362" stroke="#22d3ee" stroke-width="2" marker-end="url(#archArrow)"/>
+
+            <!-- Footer notes -->
+            <text x="380" y="418" text-anchor="middle" fill="#64748b" font-size="11">Testing: Lex V2 console test window · CloudWatch Conversations for missed utterances · Connect call recordings for QA</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">User input flows through Lex for understanding, Lambda for business logic, DynamoDB for data, and Amazon Connect for escalation. All three intents route through the same Lambda function, which branches on intent name.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="code">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>Lambda Fulfillment Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>The Lambda function receives a Lex V2 event, routes on <code>sessionState.intent.name</code>, and returns a Lex response object with either a <code>Close</code> action (conversation ends) or an <code>ElicitSlot</code> action (ask for more information).</p>
+        <div class="code"><span class="kw">import</span> boto3
+<span class="kw">import</span> json
+
+dynamodb = boto3.resource(<span class="str">'dynamodb'</span>)
+orders_table = dynamodb.Table(<span class="str">'Orders'</span>)
+returns_table = dynamodb.Table(<span class="str">'Returns'</span>)
+
+
+<span class="kw">def</span> <span class="fn">lambda_handler</span>(event, context):
+    intent_name = event[<span class="str">'sessionState'</span>][<span class="str">'intent'</span>][<span class="str">'name'</span>]
+    slots = event[<span class="str">'sessionState'</span>][<span class="str">'intent'</span>][<span class="str">'slots'</span>]
+
+    <span class="kw">if</span> intent_name == <span class="str">'CheckOrderStatus'</span>:
+        <span class="kw">return</span> <span class="fn">check_order_status</span>(slots)
+    <span class="kw">elif</span> intent_name == <span class="str">'ReturnRequest'</span>:
+        <span class="kw">return</span> <span class="fn">initiate_return</span>(slots)
+    <span class="kw">elif</span> intent_name == <span class="str">'SpeakToAgent'</span>:
+        <span class="kw">return</span> <span class="fn">escalate_to_agent</span>(event)
+    <span class="kw">else</span>:
+        <span class="kw">return</span> <span class="fn">close</span>(<span class="str">"I'm not sure how to help with that. Can I connect you to an agent?"</span>)
+
+
+<span class="kw">def</span> <span class="fn">check_order_status</span>(slots):
+    order_num = slots[<span class="str">'orderNumber'</span>][<span class="str">'value'</span>][<span class="str">'interpretedValue'</span>]
+    response = orders_table.get_item(Key={<span class="str">'orderId'</span>: order_num})
+    item = response.get(<span class="str">'Item'</span>)
+
+    <span class="kw">if not</span> item:
+        msg = <span class="fn">f</span><span class="str">"I couldn't find order {order_num}. Please check the number and try again."</span>
+    <span class="kw">else</span>:
+        msg = (<span class="fn">f</span><span class="str">"Order {order_num} is currently {item['status']}. "</span>
+               <span class="fn">f</span><span class="str">"Estimated delivery: {item.get('estimatedDelivery', 'unknown')}."</span>)
+
+    <span class="kw">return</span> <span class="fn">close</span>(msg)
+
+
+<span class="kw">def</span> <span class="fn">initiate_return</span>(slots):
+    order_num = slots[<span class="str">'orderNumber'</span>][<span class="str">'value'</span>][<span class="str">'interpretedValue'</span>]
+    reason = slots[<span class="str">'returnReason'</span>][<span class="str">'value'</span>][<span class="str">'interpretedValue'</span>]
+    rma = <span class="fn">f</span><span class="str">"RMA-{order_num}-{reason[:3].upper()}"</span>
+
+    returns_table.put_item(Item={
+        <span class="str">'rmaId'</span>: rma,
+        <span class="str">'orderId'</span>: order_num,
+        <span class="str">'reason'</span>: reason,
+        <span class="str">'status'</span>: <span class="str">'INITIATED'</span>
+    })
+
+    msg = (<span class="fn">f</span><span class="str">"Return initiated for order {order_num}. "</span>
+           <span class="fn">f</span><span class="str">"Your RMA number is {rma}. Expect a prepaid label within 24 hours."</span>)
+    <span class="kw">return</span> <span class="fn">close</span>(msg)
+
+
+<span class="kw">def</span> <span class="fn">escalate_to_agent</span>(event):
+    <span class="cm"># Amazon Connect reads the 'transferToAgent' session attribute</span>
+    <span class="kw">return</span> {
+        <span class="str">'sessionState'</span>: {
+            <span class="str">'dialogAction'</span>: { <span class="str">'type'</span>: <span class="str">'Close'</span> },
+            <span class="str">'intent'</span>: { <span class="str">'name'</span>: <span class="str">'SpeakToAgent'</span>, <span class="str">'state'</span>: <span class="str">'Fulfilled'</span> },
+            <span class="str">'sessionAttributes'</span>: { <span class="str">'transferToAgent'</span>: <span class="str">'true'</span> }
+        },
+        <span class="str">'messages'</span>: [{ <span class="str">'contentType'</span>: <span class="str">'PlainText'</span>,
+                        <span class="str">'content'</span>: <span class="str">'Let me connect you with a team member now.'</span> }]
+    }
+
+
+<span class="kw">def</span> <span class="fn">close</span>(message):
+    <span class="kw">return</span> {
+        <span class="str">'sessionState'</span>: {
+            <span class="str">'dialogAction'</span>: { <span class="str">'type'</span>: <span class="str">'Close'</span> },
+            <span class="str">'intent'</span>: { <span class="str">'state'</span>: <span class="str">'Fulfilled'</span> }
+        },
+        <span class="str">'messages'</span>: [{ <span class="str">'contentType'</span>: <span class="str">'PlainText'</span>, <span class="str">'content'</span>: message }]
+    }</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Amazon Connect Integration</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Escalation to human agents</div>
+          <p>Amazon Connect is AWS's cloud contact center. A Lex bot can be embedded in a Connect contact flow: when the user says "speak to an agent," Lambda sets a session attribute (<code>transferToAgent=true</code>) and the Connect flow checks this attribute to transfer the call to a human agent queue. The session context — including all collected slot values — is passed along so the agent sees what the bot already gathered.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Amazon Connect escalation flow showing Lex bot handing off to human agent queue with session context">
+            <defs>
+              <marker id="connArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+
+            <rect x="20" y="50" width="140" height="80" rx="16" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="90" y="78" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Lex Bot</text>
+            <text x="90" y="98" text-anchor="middle" fill="#94a3b8" font-size="10">SpeakToAgent</text>
+            <text x="90" y="114" text-anchor="middle" fill="#64748b" font-size="9">sets session attr</text>
+
+            <line x1="160" y1="90" x2="200" y2="90" stroke="#22d3ee" stroke-width="2" marker-end="url(#connArrow)"/>
+
+            <rect x="202" y="50" width="160" height="80" rx="16" fill="rgba(34,211,238,0.1)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="282" y="78" text-anchor="middle" fill="#22d3ee" font-size="11" font-weight="900">Connect Contact Flow</text>
+            <text x="282" y="98" text-anchor="middle" fill="#94a3b8" font-size="10">checks transferToAgent attr</text>
+            <text x="282" y="114" text-anchor="middle" fill="#64748b" font-size="9">routes to agent queue</text>
+
+            <line x1="362" y1="90" x2="402" y2="90" stroke="#22d3ee" stroke-width="2" marker-end="url(#connArrow)"/>
+
+            <rect x="404" y="50" width="150" height="80" rx="16" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="479" y="78" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Agent Queue</text>
+            <text x="479" y="98" text-anchor="middle" fill="#94a3b8" font-size="10">next available agent</text>
+            <text x="479" y="114" text-anchor="middle" fill="#64748b" font-size="9">receives call + context</text>
+
+            <line x1="554" y1="90" x2="594" y2="90" stroke="#22d3ee" stroke-width="2" marker-end="url(#connArrow)"/>
+
+            <rect x="596" y="50" width="130" height="80" rx="16" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="661" y="78" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Human Agent</text>
+            <text x="661" y="98" text-anchor="middle" fill="#94a3b8" font-size="10">CRM screen pop</text>
+            <text x="661" y="114" text-anchor="middle" fill="#64748b" font-size="9">bot context injected</text>
+
+            <text x="380" y="160" text-anchor="middle" fill="#64748b" font-size="11">Session attributes carry order number, intent history — agent sees full context without asking again</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Testing the Bot</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">Three-stage testing strategy</div>
+          <p>Test at each layer independently before end-to-end testing to narrow down where failures occur.</p>
+        </div>
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Stage 1 — Lex console</div>
+            <ul>
+              <li>Use the built-in test window to verify intent classification and slot filling.</li>
+              <li>Confirm each sample utterance routes to the correct intent.</li>
+              <li>Check that slot prompts appear when a slot is missing.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Stage 2 — Lambda local</div>
+            <ul>
+              <li>Test the Lambda function with synthetic Lex event payloads.</li>
+              <li>Verify DynamoDB reads and writes work correctly.</li>
+              <li>Check all intent branches and error paths in isolation.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 120" role="img" aria-label="Three testing stages: Lex console then Lambda unit tests then end-to-end integration">
+            <defs>
+              <marker id="testArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="20" y="28" width="200" height="64" rx="14" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="120" y="54" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">1. Lex Console Test</text>
+            <text x="120" y="74" text-anchor="middle" fill="#94a3b8" font-size="10">Intent routing · slot filling</text>
+
+            <line x1="220" y1="60" x2="258" y2="60" stroke="#22d3ee" stroke-width="2" marker-end="url(#testArrow)"/>
+
+            <rect x="260" y="28" width="200" height="64" rx="14" fill="rgba(236,72,153,0.1)" stroke="#ec4899" stroke-width="1.5"/>
+            <text x="360" y="54" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="900">2. Lambda Unit Tests</text>
+            <text x="360" y="74" text-anchor="middle" fill="#94a3b8" font-size="10">Business logic · DB calls</text>
+
+            <line x1="460" y1="60" x2="498" y2="60" stroke="#22d3ee" stroke-width="2" marker-end="url(#testArrow)"/>
+
+            <rect x="500" y="28" width="240" height="64" rx="14" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="620" y="54" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">3. End-to-End Integration</text>
+            <text x="620" y="74" text-anchor="middle" fill="#94a3b8" font-size="10">Full conversation · escalation path</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>The bot is a receptionist, Lambda is the back-office team</h3>
+        <p>Think of Lex as a receptionist who knows how to handle common requests and collects the necessary information. Lambda is the back-office team that actually looks things up, writes records, or transfers the call. The receptionist (Lex) never has to know how orders are stored in the database; that is the back office's (Lambda's) job. The receptionist does know when to say "let me connect you to someone who can help" (SpeakToAgent).</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Three intents cover most support volume. Lambda routes on intent name and calls DynamoDB for data. SpeakToAgent intent triggers Amazon Connect escalation. Always pass session context to the human agent. Test each layer independently before end-to-end.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — No SpeakToAgent escape hatch</div>
+          <p>If users cannot escalate to a human, they will abandon the bot and call the main line — increasing, not decreasing, support costs. Always implement <code>SpeakToAgent</code> as a fallback option prominently mentioned in the bot's greeting.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Lambda timeout inside Lex conversation</div>
+          <p>Lex has a 30-second timeout on Lambda responses during a conversation turn. If your Lambda makes slow downstream API calls, the conversation will fail. Use DynamoDB or a fast cache rather than synchronous third-party API calls during fulfillment. If an API is slow, queue the work and respond immediately with "I've submitted your request — you'll receive a confirmation email."</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Not handling the FallbackIntent gracefully</div>
+          <p>When no intent matches, Lex fires <code>FallbackIntent`. If unhandled, the bot returns a generic error. Instead, configure FallbackIntent to say "I didn't understand that. Would you like me to connect you to a live agent?" This turns failures into escalation opportunities.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Architecture note</div>
+          <p>In production, add CloudWatch Metrics alarms on <code>MissedUtteranceCount</code>. Review missed utterances weekly and add them as new sample utterances to continuously improve intent recognition without rewriting code.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">This architecture is right when</div>
+            <ul>
+              <li>You have structured support workflows (order status, returns, FAQs).</li>
+              <li>You need real-time data lookup from a backend system.</li>
+              <li>You want human escalation with context preserved.</li>
+              <li>You need both voice (Connect) and text (web) channels.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Consider adding or replacing when</div>
+            <ul>
+              <li>Users need open-ended answers — add Bedrock as a fallback behind FallbackIntent.</li>
+              <li>You need document search — add Kendra as a secondary fulfillment path.</li>
+              <li>Your support scenarios are mostly FAQ — a static knowledge base may suffice without Lex.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Design drill</div>
+          <p>Extend the support bot with a fourth intent: <code>UpdateShippingAddress</code>. Define:</p>
+          <ul>
+            <li>Three sample utterances that trigger it</li>
+            <li>Required slots (names, types, prompts)</li>
+            <li>What the Lambda function should do (including a confirmation step)</li>
+            <li>What error case to handle (e.g., order already shipped)</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>Utterances: "Change my delivery address", "Update shipping for order {orderNumber}", "I moved — can you update my address?"</li>
+            <li>Slots: <code>orderNumber</code> (AMAZON.AlphaNumeric), <code>newAddress</code> (AMAZON.PostalAddress or custom)</li>
+            <li>Lambda: look up order → if status is SHIPPED, return error; if PROCESSING, update address field and return confirmation</li>
+            <li>Error: "Order {num} has already shipped and cannot be redirected. Please arrange a redelivery with the courier."</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What is the role of Lambda in a Lex customer support bot?</strong>
+              <p>Lambda handles the fulfillment logic: it receives the intent name and slot values from Lex, queries or writes to DynamoDB (or other backends), and returns a response message. Lex handles the conversation; Lambda handles the business logic.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>How does escalation to a human agent work in this architecture?</strong>
+              <p>The SpeakToAgent intent triggers Lambda, which sets a session attribute (transferToAgent=true). Amazon Connect reads this attribute in the contact flow and transfers the call to an agent queue, passing along the bot's collected context.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why is FallbackIntent important?</strong>
+              <p>FallbackIntent fires when no defined intent matches the user's input. Without a graceful FallbackIntent response, users receive a generic error. A well-designed FallbackIntent offers to connect the user to a human agent, turning NLU failures into escalation opportunities.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Support bot = Lex (NLU + dialogue) + Lambda (logic) + DynamoDB (data) + Connect (escalation). Three intents cover 80% of volume. SpeakToAgent is mandatory. FallbackIntent turns failures into escalations. Test each layer independently.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="02-intents-and-slots.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Intents &amp; Slots</div>
+        </div>
+      </a>
+      <a class="next" href="../sagemaker/01-sagemaker-overview.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">SageMaker Overview</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 8 / Byte 3 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

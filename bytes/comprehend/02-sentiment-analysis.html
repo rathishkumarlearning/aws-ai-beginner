@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sentiment Analysis — AWS AI Beginner Byte 2 · Module 6</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 2 · Module 6 · Language AI: Comprehend</div>
+          <h1>Sentiment <span class="gradient">Analysis</span></h1>
+          <p>Comprehend's sentiment analysis classifies text as POSITIVE, NEGATIVE, NEUTRAL, or MIXED and returns a confidence score for each class. It powers customer feedback loops, support escalation, and brand monitoring at scale — no model training required.</p>
+          <div class="formula">review text → detect_sentiment() → &#123;Sentiment: "POSITIVE", Scores: &#123;...&#125;&#125;</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the spectrum</a>
+            <a class="btn" href="#aws-lens">AWS patterns</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Sentiment classes arranged on a positive to negative axis with confidence bars">
+            <defs>
+              <linearGradient id="sentGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#f43f5e"/>
+                <stop offset="50%" stop-color="#a8b3cf"/>
+                <stop offset="100%" stop-color="#10b981"/>
+              </linearGradient>
+            </defs>
+            <!-- Spectrum bar -->
+            <rect x="30" y="40" width="320" height="16" rx="8" fill="url(#sentGrad)" opacity="0.7"/>
+            <text x="30" y="78" fill="#fecdd3" font-size="11" font-weight="800">NEGATIVE</text>
+            <text x="168" y="78" text-anchor="middle" fill="#a8b3cf" font-size="11" font-weight="800">NEUTRAL</text>
+            <text x="350" y="78" text-anchor="end" fill="#86efac" font-size="11" font-weight="800">POSITIVE</text>
+            <!-- Sample cards -->
+            <rect x="14" y="96" width="352" height="56" rx="14" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="26" y="116" fill="#86efac" font-size="10" font-weight="900">POSITIVE  0.94</text>
+            <text x="26" y="134" fill="#a8b3cf" font-size="10">"Delivery was fast and the product is amazing!"</text>
+
+            <rect x="14" y="160" width="352" height="56" rx="14" fill="rgba(244,63,94,0.12)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="26" y="180" fill="#fecdd3" font-size="10" font-weight="900">NEGATIVE  0.89</text>
+            <text x="26" y="198" fill="#a8b3cf" font-size="10">"Terrible experience, item arrived broken."</text>
+
+            <rect x="14" y="224" width="352" height="56" rx="14" fill="rgba(245,158,11,0.12)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="26" y="244" fill="#fde68a" font-size="10" font-weight="900">MIXED  0.71</text>
+            <text x="26" y="262" fill="#a8b3cf" font-size="10">"Good product but shipping took two weeks."</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why manual sentiment tagging doesn't scale</div>
+          <p>A mid-size e-commerce site receives thousands of reviews daily. Human annotation costs $0.05–$0.10 per item and lags real-time events by hours or days. Regex keyword lists ("bad", "terrible", "love") miss sarcasm, context, and mixed opinions entirely. Comprehend provides per-document sentiment with millisecond latency at fractions of a cent per call.</p>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Approach</th>
+              <th>Cost</th>
+              <th>Latency</th>
+              <th>MIXED detection</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Human annotation</td>
+              <td>$0.05–$0.10 / doc</td>
+              <td>Hours to days</td>
+              <td>Yes (expensive)</td>
+            </tr>
+            <tr>
+              <td>Keyword lists</td>
+              <td>Near zero</td>
+              <td>Instant</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td>Comprehend detect_sentiment</td>
+              <td>$0.0001 / unit</td>
+              <td>Milliseconds</td>
+              <td>Yes</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Four classes, one dominant label</div>
+          <p>Comprehend assigns a probability to each of the four sentiment classes. The class with the highest probability becomes the dominant Sentiment label. The SentimentScore object always contains all four scores and they sum to approximately 1.0.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">NEGATIVE example</div>
+            <p>"This was the worst purchase I have ever made. Completely broken."</p>
+            <div class="chips">
+              <span class="chip">Negative: 0.97</span>
+              <span class="chip">Positive: 0.01</span>
+              <span class="chip">Neutral: 0.01</span>
+              <span class="chip">Mixed: 0.01</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-amber">MIXED example</div>
+            <p>"The camera quality is stunning but battery life is disappointing."</p>
+            <div class="chips">
+              <span class="chip">Mixed: 0.82</span>
+              <span class="chip">Positive: 0.11</span>
+              <span class="chip">Negative: 0.06</span>
+              <span class="chip">Neutral: 0.01</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Sentiment analysis (also called opinion mining) is a text classification task that assigns an emotional polarity label to a piece of text. Comprehend's model was trained on large corpora and can handle nuance, negation ("not bad" → positive), and mixed signals in the same sentence.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Sentiment class</th>
+              <th>Meaning</th>
+              <th>Typical trigger</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>POSITIVE</td>
+              <td>Overall favorable opinion</td>
+              <td>Praise, satisfaction, recommendation</td>
+            </tr>
+            <tr>
+              <td>NEGATIVE</td>
+              <td>Overall unfavorable opinion</td>
+              <td>Complaint, frustration, warning to others</td>
+            </tr>
+            <tr>
+              <td>NEUTRAL</td>
+              <td>No strong emotional signal</td>
+              <td>Factual statements, descriptions</td>
+            </tr>
+            <tr>
+              <td>MIXED</td>
+              <td>Both positive and negative signals present</td>
+              <td>"Love the design, hate the price"</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual — Sentiment Spectrum</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" role="img" aria-label="Sentiment spectrum showing four classes with example texts and score bars">
+            <defs>
+              <linearGradient id="specGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#f43f5e"/>
+                <stop offset="33%" stop-color="#f59e0b"/>
+                <stop offset="66%" stop-color="#a8b3cf"/>
+                <stop offset="100%" stop-color="#10b981"/>
+              </linearGradient>
+            </defs>
+            <text x="380" y="30" text-anchor="middle" fill="#f8fafc" font-size="15" font-weight="900">Sentiment Spectrum</text>
+            <rect x="40" y="46" width="680" height="18" rx="9" fill="url(#specGrad)" opacity="0.65"/>
+            <line x1="210" y1="46" x2="210" y2="64" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            <line x1="380" y1="46" x2="380" y2="64" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            <line x1="550" y1="46" x2="550" y2="64" stroke="rgba(255,255,255,0.2)" stroke-width="1"/>
+            <text x="125" y="84" text-anchor="middle" fill="#fecdd3" font-size="12" font-weight="800">NEGATIVE</text>
+            <text x="295" y="84" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="800">MIXED</text>
+            <text x="465" y="84" text-anchor="middle" fill="#a8b3cf" font-size="12" font-weight="800">NEUTRAL</text>
+            <text x="635" y="84" text-anchor="middle" fill="#86efac" font-size="12" font-weight="800">POSITIVE</text>
+
+            <!-- Card row -->
+            <!-- Negative -->
+            <rect x="18" y="102" width="166" height="230" rx="18" fill="rgba(244,63,94,0.07)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="101" y="126" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="900">NEGATIVE</text>
+            <text x="101" y="144" text-anchor="middle" fill="#64748b" font-size="10">example text</text>
+            <foreignObject x="28" y="152" width="146" height="72">
+              <p xmlns="http://www.w3.org/1999/xhtml" style="margin:0;color:#a8b3cf;font-size:11px;line-height:1.5;">"This product stopped working after one day. Very disappointed."</p>
+            </foreignObject>
+            <text x="30" y="250" fill="#f43f5e" font-size="10" font-weight="700">Negative</text>
+            <rect x="30" y="256" width="140" height="8" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="30" y="256" width="126" height="8" rx="4" fill="#f43f5e" opacity="0.75"/>
+            <text x="174" y="263" text-anchor="end" fill="#fecdd3" font-size="10">0.90</text>
+            <text x="30" y="282" fill="#10b981" font-size="10" font-weight="700">Positive</text>
+            <rect x="30" y="288" width="140" height="8" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="30" y="288" width="8" height="8" rx="4" fill="#10b981" opacity="0.75"/>
+            <text x="174" y="295" text-anchor="end" fill="#86efac" font-size="10">0.05</text>
+            <text x="30" y="314" fill="#f59e0b" font-size="10" font-weight="700">Mixed</text>
+            <rect x="30" y="320" width="140" height="8" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="30" y="320" width="7" height="8" rx="4" fill="#f59e0b" opacity="0.75"/>
+            <text x="174" y="327" text-anchor="end" fill="#fde68a" font-size="10">0.05</text>
+
+            <!-- Mixed -->
+            <rect x="198" y="102" width="166" height="230" rx="18" fill="rgba(245,158,11,0.07)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="281" y="126" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">MIXED</text>
+            <text x="281" y="144" text-anchor="middle" fill="#64748b" font-size="10">example text</text>
+            <foreignObject x="208" y="152" width="146" height="72">
+              <p xmlns="http://www.w3.org/1999/xhtml" style="margin:0;color:#a8b3cf;font-size:11px;line-height:1.5;">"Love the design and features, but it is way too expensive."</p>
+            </foreignObject>
+            <text x="210" y="250" fill="#f43f5e" font-size="10" font-weight="700">Negative</text>
+            <rect x="210" y="256" width="140" height="8" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="210" y="256" width="46" height="8" rx="4" fill="#f43f5e" opacity="0.75"/>
+            <text x="354" y="263" text-anchor="end" fill="#fecdd3" font-size="10">0.33</text>
+            <text x="210" y="282" fill="#10b981" font-size="10" font-weight="700">Positive</text>
+            <rect x="210" y="288" width="140" height="8" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="210" y="288" width="50" height="8" rx="4" fill="#10b981" opacity="0.75"/>
+            <text x="354" y="295" text-anchor="end" fill="#86efac" font-size="10">0.36</text>
+            <text x="210" y="314" fill="#f59e0b" font-size="10" font-weight="700">Mixed</text>
+            <rect x="210" y="320" width="140" height="8" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="210" y="320" width="108" height="8" rx="4" fill="#f59e0b" opacity="0.75"/>
+            <text x="354" y="327" text-anchor="end" fill="#fde68a" font-size="10">0.77</text>
+
+            <!-- Neutral -->
+            <rect x="378" y="102" width="166" height="230" rx="18" fill="rgba(168,179,207,0.07)" stroke="#a8b3cf" stroke-width="1.5"/>
+            <text x="461" y="126" text-anchor="middle" fill="#dbeafe" font-size="11" font-weight="900">NEUTRAL</text>
+            <text x="461" y="144" text-anchor="middle" fill="#64748b" font-size="10">example text</text>
+            <foreignObject x="388" y="152" width="146" height="72">
+              <p xmlns="http://www.w3.org/1999/xhtml" style="margin:0;color:#a8b3cf;font-size:11px;line-height:1.5;">"The package arrived on Wednesday in a brown box."</p>
+            </foreignObject>
+            <text x="390" y="250" fill="#f43f5e" font-size="10" font-weight="700">Negative</text>
+            <rect x="390" y="256" width="140" height="8" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="390" y="256" width="6" height="8" rx="4" fill="#f43f5e" opacity="0.75"/>
+            <text x="534" y="263" text-anchor="end" fill="#fecdd3" font-size="10">0.04</text>
+            <text x="390" y="282" fill="#10b981" font-size="10" font-weight="700">Positive</text>
+            <rect x="390" y="288" width="140" height="8" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="390" y="288" width="10" height="8" rx="4" fill="#10b981" opacity="0.75"/>
+            <text x="534" y="295" text-anchor="end" fill="#86efac" font-size="10">0.07</text>
+            <text x="390" y="314" fill="#a8b3cf" font-size="10" font-weight="700">Neutral</text>
+            <rect x="390" y="320" width="140" height="8" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="390" y="320" width="126" height="8" rx="4" fill="#a8b3cf" opacity="0.75"/>
+            <text x="534" y="327" text-anchor="end" fill="#dbeafe" font-size="10">0.90</text>
+
+            <!-- Positive -->
+            <rect x="558" y="102" width="184" height="230" rx="18" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="650" y="126" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">POSITIVE</text>
+            <text x="650" y="144" text-anchor="middle" fill="#64748b" font-size="10">example text</text>
+            <foreignObject x="568" y="152" width="164" height="72">
+              <p xmlns="http://www.w3.org/1999/xhtml" style="margin:0;color:#a8b3cf;font-size:11px;line-height:1.5;">"Absolutely incredible service! Exceeded every expectation."</p>
+            </foreignObject>
+            <text x="570" y="250" fill="#f43f5e" font-size="10" font-weight="700">Negative</text>
+            <rect x="570" y="256" width="154" height="8" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="570" y="256" width="5" height="8" rx="4" fill="#f43f5e" opacity="0.75"/>
+            <text x="728" y="263" text-anchor="end" fill="#fecdd3" font-size="10">0.01</text>
+            <text x="570" y="282" fill="#10b981" font-size="10" font-weight="700">Positive</text>
+            <rect x="570" y="288" width="154" height="8" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="570" y="288" width="147" height="8" rx="4" fill="#10b981" opacity="0.75"/>
+            <text x="728" y="295" text-anchor="end" fill="#86efac" font-size="10">0.96</text>
+            <text x="570" y="314" fill="#f59e0b" font-size="10" font-weight="700">Mixed</text>
+            <rect x="570" y="320" width="154" height="8" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect x="570" y="320" width="5" height="8" rx="4" fill="#f59e0b" opacity="0.75"/>
+            <text x="728" y="327" text-anchor="end" fill="#fde68a" font-size="10">0.02</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">All four sentiment classes always receive a score. The dominant label is the class with the highest score. Scores sum to ~1.0.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code — Batch Sentiment</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>For multiple short texts, <code>detect_sentiment_batch()</code> processes up to 25 documents in a single API call, reducing round-trips and cost. Each result includes the document index so you can match results back to inputs.</p>
+        <div class="code"><span class="kw">import</span> boto3
+
+comprehend = boto3.client(<span class="str">"comprehend"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+reviews = [
+    <span class="str">"The product exceeded my expectations!"</span>,
+    <span class="str">"Delivery took forever and item was damaged."</span>,
+    <span class="str">"It is an okay product for the price."</span>,
+    <span class="str">"Great build quality, though setup was confusing."</span>,
+]
+
+response = comprehend.<span class="fn">batch_detect_sentiment</span>(
+    TextList=reviews,
+    LanguageCode=<span class="str">"en"</span>
+)
+
+<span class="kw">for</span> result <span class="kw">in</span> response[<span class="str">"ResultList"</span>]:
+    idx   = result[<span class="str">"Index"</span>]
+    label = result[<span class="str">"Sentiment"</span>]
+    pos   = result[<span class="str">"SentimentScore"</span>][<span class="str">"Positive"</span>]
+    neg   = result[<span class="str">"SentimentScore"</span>][<span class="str">"Negative"</span>]
+    print(<span class="fn">f</span><span class="str">"[{idx}] {label:10} pos={pos:.2f}  neg={neg:.2f}"</span>)
+    print(<span class="fn">f</span><span class="str">"      {reviews[idx][:60]}"</span>)
+
+<span class="cm"># [0] POSITIVE   pos=0.97  neg=0.01</span>
+<span class="cm">#       The product exceeded my expectations!</span>
+<span class="cm"># [1] NEGATIVE   pos=0.01  neg=0.95</span>
+<span class="cm">#       Delivery took forever and item was damaged.</span>
+<span class="cm"># [2] NEUTRAL    pos=0.18  neg=0.09</span>
+<span class="cm">#       It is an okay product for the price.</span>
+<span class="cm"># [3] MIXED      pos=0.51  neg=0.43</span>
+<span class="cm">#       Great build quality, though setup was confusing.</span></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">What the model produces</div>
+          <p>Comprehend's sentiment model outputs a probability distribution over the four classes per input document. AWS does not expose model architecture details, but the output is a four-vector of floats that sums to approximately 1.0. The dominant label is simply <code>argmax(scores)</code>. Critically, MIXED fires when positive and negative scores are both elevated — not when the neutral score is low.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="Flow from raw text through tokenization to probability vector to dominant label">
+            <defs>
+              <marker id="hooArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <rect x="18" y="56" width="120" height="80" rx="16" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="78" y="90" text-anchor="middle" fill="#93c5fd" font-size="12" font-weight="800">Raw Text</text>
+            <text x="78" y="110" text-anchor="middle" fill="#64748b" font-size="10">UTF-8 string</text>
+            <text x="78" y="124" text-anchor="middle" fill="#64748b" font-size="10">max 5,000 bytes</text>
+            <line x1="138" y1="96" x2="166" y2="96" stroke="#22d3ee" stroke-width="2" marker-end="url(#hooArrow)"/>
+            <rect x="168" y="56" width="130" height="80" rx="16" fill="rgba(34,211,238,0.10)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="233" y="90" text-anchor="middle" fill="#e0f2fe" font-size="12" font-weight="800">Comprehend</text>
+            <text x="233" y="106" text-anchor="middle" fill="#64748b" font-size="10">Managed model</text>
+            <text x="233" y="120" text-anchor="middle" fill="#64748b" font-size="10">Tokenize + classify</text>
+            <line x1="298" y1="96" x2="326" y2="96" stroke="#22d3ee" stroke-width="2" marker-end="url(#hooArrow)"/>
+            <rect x="328" y="44" width="168" height="104" rx="16" fill="rgba(139,92,246,0.10)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="412" y="68" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="800">Probability Vector</text>
+            <text x="380" y="90" fill="#f43f5e" font-size="11" font-weight="700">Negative: 0.03</text>
+            <text x="380" y="108" fill="#10b981" font-size="11" font-weight="700">Positive: 0.92</text>
+            <text x="380" y="126" fill="#a8b3cf" font-size="11" font-weight="700">Neutral:  0.04</text>
+            <text x="380" y="140" fill="#f59e0b" font-size="11" font-weight="700">Mixed:    0.01</text>
+            <line x1="496" y1="96" x2="524" y2="96" stroke="#22d3ee" stroke-width="2" marker-end="url(#hooArrow)"/>
+            <rect x="526" y="66" width="200" height="60" rx="16" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="626" y="94" text-anchor="middle" fill="#86efac" font-size="14" font-weight="900">POSITIVE</text>
+            <text x="626" y="114" text-anchor="middle" fill="#64748b" font-size="10">argmax(scores)</text>
+          </svg>
+          <p style="font-size:12px; color:var(--soft); margin-top:8px; text-align:center;">The dominant Sentiment label is always the argmax of the four score floats returned in SentimentScore.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>A panel of four judges</h3>
+        <p>Imagine four judges each voting: one votes for positive, one for negative, one for neutral, one for mixed. Each judge assigns a score between 0 and 1. The judge with the highest score wins and their class becomes the label. When the positive and negative judges score almost equally, the mixed judge often wins. When scores are very spread — one near 1.0 and the rest near 0 — the model is highly confident.</p>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 160" role="img" aria-label="Four judge panels voting on sentiment with score dials">
+            <rect x="18" y="24" width="164" height="112" rx="18" fill="rgba(16,185,129,0.07)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="100" y="52" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Positive Judge</text>
+            <rect x="34" y="68" width="132" height="14" rx="7" fill="rgba(255,255,255,0.06)"/>
+            <rect x="34" y="68" width="125" height="14" rx="7" fill="#10b981" opacity="0.7"/>
+            <text x="100" y="102" text-anchor="middle" fill="#64748b" font-size="11">Score: 0.92</text>
+            <text x="100" y="120" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">WINS</text>
+
+            <rect x="196" y="24" width="164" height="112" rx="18" fill="rgba(244,63,94,0.07)" stroke="#f43f5e" stroke-width="1.5"/>
+            <text x="278" y="52" text-anchor="middle" fill="#fecdd3" font-size="12" font-weight="900">Negative Judge</text>
+            <rect x="212" y="68" width="132" height="14" rx="7" fill="rgba(255,255,255,0.06)"/>
+            <rect x="212" y="68" width="4" height="14" rx="7" fill="#f43f5e" opacity="0.7"/>
+            <text x="278" y="102" text-anchor="middle" fill="#64748b" font-size="11">Score: 0.03</text>
+
+            <rect x="374" y="24" width="164" height="112" rx="18" fill="rgba(168,179,207,0.07)" stroke="#a8b3cf" stroke-width="1.5"/>
+            <text x="456" y="52" text-anchor="middle" fill="#dbeafe" font-size="12" font-weight="900">Neutral Judge</text>
+            <rect x="390" y="68" width="132" height="14" rx="7" fill="rgba(255,255,255,0.06)"/>
+            <rect x="390" y="68" width="5" height="14" rx="7" fill="#a8b3cf" opacity="0.7"/>
+            <text x="456" y="102" text-anchor="middle" fill="#64748b" font-size="11">Score: 0.04</text>
+
+            <rect x="552" y="24" width="190" height="112" rx="18" fill="rgba(245,158,11,0.07)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="647" y="52" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Mixed Judge</text>
+            <rect x="568" y="68" width="158" height="14" rx="7" fill="rgba(255,255,255,0.06)"/>
+            <rect x="568" y="68" width="2" height="14" rx="7" fill="#f59e0b" opacity="0.7"/>
+            <text x="647" y="102" text-anchor="middle" fill="#64748b" font-size="11">Score: 0.01</text>
+          </svg>
+        </div>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>All four scores always appear. argmax picks the winner. MIXED fires when both positive and negative judges score high, not when neither scores high.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens — Sentiment Pipeline</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>A common sentiment pipeline uses API Gateway and Lambda for real-time ingestion, Comprehend for classification, DynamoDB to store scored documents, and QuickSight or OpenSearch for dashboards.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Stage</th>
+              <th>Service</th>
+              <th>What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Ingest</td>
+              <td>API Gateway + Lambda</td>
+              <td>Accept review text from web/mobile app, forward to Comprehend</td>
+            </tr>
+            <tr>
+              <td>Classify</td>
+              <td>Amazon Comprehend</td>
+              <td>detect_sentiment() or batch_detect_sentiment()</td>
+            </tr>
+            <tr>
+              <td>Store</td>
+              <td>DynamoDB / S3</td>
+              <td>Persist original text + sentiment label + score</td>
+            </tr>
+            <tr>
+              <td>Alert</td>
+              <td>EventBridge + SNS</td>
+              <td>Trigger when negative sentiment score exceeds threshold</td>
+            </tr>
+            <tr>
+              <td>Visualize</td>
+              <td>QuickSight / OpenSearch</td>
+              <td>Sentiment trend dashboard over time and product category</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Use Cases</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Product reviews</div>
+            <ul>
+              <li>Aggregate sentiment per SKU to surface poorly rated products automatically.</li>
+              <li>Weight positive/negative reviews in ranking algorithms.</li>
+              <li>Alert product managers when negative sentiment spikes.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Support &amp; Social</div>
+            <ul>
+              <li>Route angry support tickets to priority queue before human reads them.</li>
+              <li>Monitor brand sentiment across social media in near real time.</li>
+              <li>Track campaign sentiment before and after a launch.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Sarcasm and irony</div>
+          <p>"Oh sure, absolutely wonderful five-hour wait in the queue." Comprehend may read the surface positive words and return a high positive score. For sarcasm-heavy corpora, consider post-processing or a fine-tuned custom classifier.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — Long documents dilute signal</div>
+          <p>A five-paragraph review may end negatively but start with positive context. Comprehend returns document-level sentiment. For fine-grained aspect sentiment, split on paragraphs or use the Targeted Sentiment capability (available via batch jobs).</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Treating the label as binary</div>
+          <p>Do not throw away the SentimentScore object. A POSITIVE label with pos=0.51 is very different from pos=0.98. Use the raw scores for ranking, thresholding, and borderline cases.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Exam tip</div>
+          <p>Remember that batch_detect_sentiment() accepts up to 25 texts per call (real-time), while async batch jobs via start_sentiment_detection_job() handle S3 files with no document count limit.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Sentiment drill</div>
+          <p>Predict the dominant sentiment label for each sentence before checking.</p>
+          <ul>
+            <li>"The refund was processed quickly and the support team was polite."</li>
+            <li>"I hate that there is no dark mode, but the performance is lightning fast."</li>
+            <li>"Order number 48291 was placed on March 3rd."</li>
+            <li>"Do not waste your money on this — completely useless."</li>
+          </ul>
+        </div>
+        <details>
+          <summary>Suggested answers</summary>
+          <ul>
+            <li>POSITIVE — clear praise for speed and support.</li>
+            <li>MIXED — explicit negative (no dark mode) and explicit positive (performance).</li>
+            <li>NEUTRAL — factual statement, no emotional content.</li>
+            <li>NEGATIVE — strong negative language throughout.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>How many sentiment classes does Comprehend return per document?</strong>
+              <p>Four: POSITIVE, NEGATIVE, NEUTRAL, and MIXED. All four scores are always present in the SentimentScore object, regardless of the dominant label.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What is the maximum number of texts per batch_detect_sentiment() call?</strong>
+              <p>25 documents per call. For larger sets, use the async start_sentiment_detection_job() with S3 input.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>When does Comprehend assign the MIXED label?</strong>
+              <p>When both the positive and negative scores are elevated simultaneously, indicating the document contains both favorable and unfavorable content.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>detect_sentiment() returns four scores that sum to ~1.0. Dominant label = argmax. Use raw scores for ranking. MIXED = both positive and negative high. Batch: 25 docs per call. Async jobs: unlimited via S3.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="01-comprehend-overview.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Byte 1 · Comprehend Overview</div>
+        </div>
+      </a>
+      <a class="next" href="03-key-phrase-extraction.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Byte 3 · Key Phrase Extraction</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 6 / Byte 2 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>

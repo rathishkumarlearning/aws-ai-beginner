@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Transcribe: Speech to Text — AWS AI Beginner Byte 4 · Module 5</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="byte-template.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="../../README.md"><div class="logo">AI</div><span>AWS AI Beginner</span></a>
+      <nav class="nav">
+        <a href="#visual">Visual</a>
+        <a href="#aws-lens">AWS Lens</a>
+        <a href="#pitfalls">Pitfalls</a>
+        <a href="#quiz">Quiz</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">Byte 4 · Module 5 · Speech AI: Polly + Transcribe</div>
+          <h1>Transcribe: <span class="gradient">Speech to Text</span></h1>
+          <p>Amazon Transcribe converts audio files into text transcripts using automatic speech recognition (ASR). You point it at an audio file in S3, kick off a transcription job, and poll for a JSON result that includes the full transcript, timestamps, confidence scores, and optional speaker labels.</p>
+          <div class="formula">audio file → StartTranscriptionJob() → JSON transcript</div>
+          <div class="cta-row">
+            <a class="btn primary" href="#visual">See the pipeline</a>
+            <a class="btn" href="#aws-lens">AWS Lens</a>
+          </div>
+        </div>
+        <div class="java-card">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing audio file flowing into S3, through Transcribe, and producing a JSON transcript">
+            <defs>
+              <marker id="ta" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Audio file -->
+            <rect x="14" y="80" width="90" height="56" rx="12" fill="rgba(59,130,246,0.18)" stroke="#3b82f6" stroke-width="1.8"/>
+            <text x="59" y="106" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="700">Audio File</text>
+            <text x="59" y="122" text-anchor="middle" fill="#64748b" font-size="9">.mp3 .wav .flac</text>
+            <line x1="104" y1="108" x2="128" y2="108" stroke="#22d3ee" stroke-width="2" marker-end="url(#ta)"/>
+            <!-- S3 -->
+            <rect x="130" y="80" width="76" height="56" rx="12" fill="rgba(245,158,11,0.18)" stroke="#f89820" stroke-width="1.8"/>
+            <text x="168" y="106" text-anchor="middle" fill="#fdba74" font-size="12" font-weight="900">S3</text>
+            <text x="168" y="122" text-anchor="middle" fill="#64748b" font-size="9">bucket/key</text>
+            <line x1="206" y1="108" x2="228" y2="108" stroke="#22d3ee" stroke-width="2" marker-end="url(#ta)"/>
+            <!-- Transcribe -->
+            <rect x="230" y="70" width="108" height="76" rx="12" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="1.8"/>
+            <text x="284" y="98" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Transcribe</text>
+            <text x="284" y="116" text-anchor="middle" fill="#a8b3cf" font-size="9">ASR model</text>
+            <text x="284" y="131" text-anchor="middle" fill="#64748b" font-size="9">async job</text>
+            <!-- Down arrow -->
+            <line x1="284" y1="146" x2="284" y2="174" stroke="#22d3ee" stroke-width="2" marker-end="url(#ta)"/>
+            <!-- JSON result -->
+            <rect x="220" y="176" width="128" height="70" rx="12" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1.8"/>
+            <text x="284" y="198" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">JSON Transcript</text>
+            <text x="284" y="215" text-anchor="middle" fill="#64748b" font-size="9">"transcript": "Hello..."</text>
+            <text x="284" y="232" text-anchor="middle" fill="#64748b" font-size="9">timestamps + confidence</text>
+            <!-- Feature pills -->
+            <rect x="14" y="200" width="88" height="24" rx="10" fill="rgba(236,72,153,0.12)" stroke="rgba(236,72,153,0.3)"/>
+            <text x="58" y="216" text-anchor="middle" fill="#f9a8d4" font-size="9" font-weight="700">Speaker ID</text>
+            <rect x="14" y="232" width="88" height="24" rx="10" fill="rgba(34,211,238,0.12)" stroke="rgba(34,211,238,0.3)"/>
+            <text x="58" y="248" text-anchor="middle" fill="#a5f3fc" font-size="9" font-weight="700">Punctuation</text>
+            <rect x="14" y="264" width="88" height="24" rx="10" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.3)"/>
+            <text x="58" y="280" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="700">Timestamps</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 1</div>
+          <h2>The Pain</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pain">
+          <div class="label">Why ASR is hard to build in-house</div>
+          <p>Automatic speech recognition requires acoustic models, language models, and phoneme dictionaries trained on massive multilingual datasets. Handling accents, background noise, multiple speakers, and domain-specific vocabulary adds further complexity. Transcribe gives you a fully managed ASR pipeline: upload audio to S3, start a job, get a JSON transcript.</p>
+        </div>
+        <table>
+          <thead>
+            <tr><th>Feature</th><th>What it does</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Automatic punctuation</td><td>Adds commas, periods, and question marks to the transcript</td></tr>
+            <tr><td>Speaker identification</td><td>Labels who said what when multiple speakers are present</td></tr>
+            <tr><td>Timestamps</td><td>Per-word start/end times in the JSON output for alignment</td></tr>
+            <tr><td>Confidence scores</td><td>Per-word probability scores indicating ASR certainty</td></tr>
+            <tr><td>Custom vocabulary</td><td>Improve accuracy for domain-specific terms (see Byte 6)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 2</div>
+          <h2>The Intuition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="insight">
+          <div class="label">Core idea</div>
+          <p>Transcribe batch jobs are asynchronous. You call <code>start_transcription_job()</code>, get a job name back immediately, and then poll <code>get_transcription_job()</code> until the status is <code>COMPLETED</code> or <code>FAILED</code>. The completed job includes an S3 URI or direct URL to the JSON transcript.</p>
+        </div>
+        <div class="compare">
+          <div class="compare-card bad">
+            <div class="tag badge-red">Sync assumption mistake</div>
+            <p>Calling <code>start_transcription_job()</code> and expecting the transcript back immediately. This is a batch job — it runs asynchronously and may take seconds to minutes depending on audio length.</p>
+            <div class="chips">
+              <span class="chip">asynchronous</span>
+              <span class="chip">must poll</span>
+              <span class="chip">job status check</span>
+            </div>
+          </div>
+          <div class="compare-card good">
+            <div class="tag badge-green">Correct pattern</div>
+            <p>Start job → poll with <code>get_transcription_job()</code> → check status == COMPLETED → download transcript JSON from the TranscriptFileUri.</p>
+            <div class="chips">
+              <span class="chip">start + poll</span>
+              <span class="chip">COMPLETED check</span>
+              <span class="chip">download JSON</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 3</div>
+          <h2>The Formal Definition</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p><strong>Amazon Transcribe</strong> is a fully managed automatic speech recognition (ASR) service. It converts spoken audio in S3 into text using deep learning acoustic and language models. Batch mode processes files stored in S3 asynchronously. Streaming mode transcribes live audio via WebSocket in near-real time (see Byte 5).</p>
+        <table>
+          <thead>
+            <tr><th>Parameter</th><th>Notes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>TranscriptionJobName</code></td><td>Unique name per job</td></tr>
+            <tr><td><code>Media.MediaFileUri</code></td><td>S3 URI of the audio file, e.g. <code>s3://bucket/audio.mp3</code></td></tr>
+            <tr><td><code>MediaFormat</code></td><td><code>mp3</code>, <code>mp4</code>, <code>wav</code>, <code>flac</code>, <code>ogg</code>, <code>amr</code>, <code>webm</code></td></tr>
+            <tr><td><code>LanguageCode</code></td><td>e.g. <code>en-US</code>, <code>es-ES</code>, <code>fr-FR</code></td></tr>
+            <tr><td><code>ShowSpeakerLabels</code></td><td>Boolean — identifies multiple speakers</td></tr>
+            <tr><td><code>OutputBucketName</code></td><td>Optional — store transcript in your own S3 bucket</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="visual">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 4</div>
+          <h2>The Visual</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 320" role="img" aria-label="Full batch transcription pipeline: audio to S3 to Transcribe job to JSON transcript">
+            <defs>
+              <marker id="pArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
+              </marker>
+            </defs>
+            <!-- Step 1: Audio file -->
+            <rect x="20" y="100" width="120" height="80" rx="16" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="80" y="133" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">Audio File</text>
+            <text x="80" y="152" text-anchor="middle" fill="#64748b" font-size="10">.mp3 / .wav</text>
+            <text x="80" y="167" text-anchor="middle" fill="#64748b" font-size="10">.flac / .ogg</text>
+            <line x1="140" y1="140" x2="170" y2="140" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#pArr)"/>
+            <!-- Step 2: Upload S3 -->
+            <rect x="172" y="100" width="110" height="80" rx="16" fill="rgba(245,158,11,0.12)" stroke="#f89820" stroke-width="2"/>
+            <text x="227" y="133" text-anchor="middle" fill="#fdba74" font-size="13" font-weight="900">Upload S3</text>
+            <text x="227" y="152" text-anchor="middle" fill="#64748b" font-size="10">s3://bucket/</text>
+            <text x="227" y="167" text-anchor="middle" fill="#64748b" font-size="10">audio.mp3</text>
+            <line x1="282" y1="140" x2="312" y2="140" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#pArr)"/>
+            <!-- Step 3: Start Job -->
+            <rect x="314" y="90" width="140" height="100" rx="16" fill="rgba(139,92,246,0.12)" stroke="#8b5cf6" stroke-width="2"/>
+            <text x="384" y="120" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">start_transcription</text>
+            <text x="384" y="137" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">_job()</text>
+            <text x="384" y="157" text-anchor="middle" fill="#64748b" font-size="10">returns job name</text>
+            <text x="384" y="172" text-anchor="middle" fill="#64748b" font-size="10">runs async</text>
+            <line x1="454" y1="140" x2="484" y2="140" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#pArr)"/>
+            <!-- Step 4: Poll -->
+            <rect x="486" y="100" width="110" height="80" rx="16" fill="rgba(244,63,94,0.1)" stroke="#f43f5e" stroke-width="2"/>
+            <text x="541" y="133" text-anchor="middle" fill="#fca5a5" font-size="12" font-weight="900">Poll Status</text>
+            <text x="541" y="152" text-anchor="middle" fill="#64748b" font-size="10">QUEUED</text>
+            <text x="541" y="167" text-anchor="middle" fill="#64748b" font-size="10">IN_PROGRESS</text>
+            <line x1="596" y1="140" x2="626" y2="140" stroke="#22d3ee" stroke-width="2.5" marker-end="url(#pArr)"/>
+            <!-- Step 5: JSON result -->
+            <rect x="628" y="100" width="110" height="80" rx="16" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="2"/>
+            <text x="683" y="128" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">COMPLETED</text>
+            <text x="683" y="148" text-anchor="middle" fill="#64748b" font-size="10">download JSON</text>
+            <text x="683" y="163" text-anchor="middle" fill="#64748b" font-size="10">transcript text</text>
+            <!-- JSON structure below -->
+            <rect x="160" y="220" width="440" height="80" rx="14" fill="rgba(0,0,0,0.2)" stroke="rgba(255,255,255,0.1)"/>
+            <text x="200" y="242" fill="#86efac" font-size="11" class="mono">{</text>
+            <text x="216" y="258" fill="#a8b3cf" font-size="11" class="mono">  "transcript": "Hello, welcome to AWS.",</text>
+            <text x="216" y="274" fill="#a8b3cf" font-size="11" class="mono">  "items": [{"start_time": "0.0", "end_time": "0.5", "confidence": "0.99"}]</text>
+            <text x="200" y="290" fill="#86efac" font-size="11" class="mono">}</text>
+          </svg>
+          <p style="font-size:12px;color:var(--soft);margin-top:8px;text-align:center;">Batch transcription is asynchronous. Upload to S3, start a job, poll until COMPLETED, then download the JSON transcript.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 5</div>
+          <h2>The Code</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Start a transcription job, then poll until completed and fetch the transcript text.</p>
+        <div class="code"><span class="kw">import</span> boto3, time, uuid, urllib.request, json
+
+transcribe = boto3.<span class="fn">client</span>(<span class="str">"transcribe"</span>, region_name=<span class="str">"us-east-1"</span>)
+
+job_name = <span class="str">f"job-{uuid.uuid4().hex[:8]}"</span>
+s3_uri   = <span class="str">"s3://my-bucket/recordings/meeting.mp3"</span>
+
+<span class="cm"># 1. Start the transcription job</span>
+transcribe.<span class="fn">start_transcription_job</span>(
+    TranscriptionJobName=job_name,
+    Media={<span class="str">"MediaFileUri"</span>: s3_uri},
+    MediaFormat=<span class="str">"mp3"</span>,
+    LanguageCode=<span class="str">"en-US"</span>,
+    Settings={
+        <span class="str">"ShowSpeakerLabels"</span>: <span class="kw">True</span>,
+        <span class="str">"MaxSpeakerLabels"</span>: <span class="num">2</span>,
+    }
+)
+
+<span class="cm"># 2. Poll until the job finishes</span>
+<span class="kw">while True</span>:
+    job = transcribe.<span class="fn">get_transcription_job</span>(
+        TranscriptionJobName=job_name
+    )[<span class="str">"TranscriptionJob"</span>]
+    status = job[<span class="str">"TranscriptionJobStatus"</span>]
+    <span class="kw">if</span> status <span class="kw">in</span> {<span class="str">"COMPLETED"</span>, <span class="str">"FAILED"</span>}:
+        <span class="kw">break</span>
+    <span class="fn">print</span>(<span class="str">f"Status: {status} — waiting..."</span>)
+    time.<span class="fn">sleep</span>(<span class="num">5</span>)
+
+<span class="cm"># 3. Retrieve the transcript</span>
+<span class="kw">if</span> status == <span class="str">"COMPLETED"</span>:
+    uri = job[<span class="str">"Transcript"</span>][<span class="str">"TranscriptFileUri"</span>]
+    result = json.<span class="fn">loads</span>(urllib.request.<span class="fn">urlopen</span>(uri).<span class="fn">read</span>())
+    text = result[<span class="str">"results"</span>][<span class="str">"transcripts"</span>][<span class="num">0</span>][<span class="str">"transcript"</span>]
+    <span class="fn">print</span>(text)</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 6</div>
+          <h2>Under the Hood</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="hood">
+          <div class="label">ASR pipeline internals</div>
+          <p>Transcribe uses a deep learning ASR pipeline with three main stages: (1) an acoustic model that converts audio frames into phoneme probability distributions, (2) a language model that applies statistical priors about word sequences to resolve ambiguous phoneme sequences, and (3) a decoder that finds the most likely word sequence (Viterbi or beam search). The JSON output captures word-level timestamps and confidence scores from the decoder.</p>
+        </div>
+        <div class="visual">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 200" role="img" aria-label="ASR pipeline internals: audio frames, acoustic model, language model, decoder, transcript">
+            <defs>
+              <marker id="aArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+                <polygon points="0,0 8,3 0,6" fill="#ec4899"/>
+              </marker>
+            </defs>
+            <rect x="20" y="70" width="110" height="52" rx="12" fill="rgba(59,130,246,0.1)" stroke="#3b82f6" stroke-width="1.5"/>
+            <text x="75" y="100" text-anchor="middle" fill="#93c5fd" font-size="11">Audio Frames</text>
+            <line x1="130" y1="96" x2="154" y2="96" stroke="#ec4899" stroke-width="2" marker-end="url(#aArr)"/>
+            <rect x="156" y="70" width="130" height="52" rx="12" fill="rgba(139,92,246,0.1)" stroke="#8b5cf6" stroke-width="1.5"/>
+            <text x="221" y="97" text-anchor="middle" fill="#c4b5fd" font-size="11">Acoustic Model</text>
+            <text x="221" y="112" text-anchor="middle" fill="#64748b" font-size="9">frames → phoneme probs</text>
+            <line x1="286" y1="96" x2="310" y2="96" stroke="#ec4899" stroke-width="2" marker-end="url(#aArr)"/>
+            <rect x="312" y="70" width="130" height="52" rx="12" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
+            <text x="377" y="97" text-anchor="middle" fill="#86efac" font-size="11">Language Model</text>
+            <text x="377" y="112" text-anchor="middle" fill="#64748b" font-size="9">word sequence priors</text>
+            <line x1="442" y1="96" x2="466" y2="96" stroke="#ec4899" stroke-width="2" marker-end="url(#aArr)"/>
+            <rect x="468" y="70" width="110" height="52" rx="12" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="1.5"/>
+            <text x="523" y="97" text-anchor="middle" fill="#fde68a" font-size="11">Decoder</text>
+            <text x="523" y="112" text-anchor="middle" fill="#64748b" font-size="9">beam search</text>
+            <line x1="578" y1="96" x2="602" y2="96" stroke="#ec4899" stroke-width="2" marker-end="url(#aArr)"/>
+            <rect x="604" y="70" width="130" height="52" rx="12" fill="rgba(34,211,238,0.1)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text x="669" y="97" text-anchor="middle" fill="#a5f3fc" font-size="11">JSON Transcript</text>
+            <text x="669" y="112" text-anchor="middle" fill="#64748b" font-size="9">words + timestamps</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 7</div>
+          <h2>Mental Model</h2>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Court reporter in the cloud</h3>
+        <p>Think of Transcribe as a professional court reporter: you hand them a recording, they listen carefully, and return a formatted transcript with speaker labels and timestamps. The reporter doesn't respond instantly — they need time to process the recording. You check back when they're done. That's the async job pattern.</p>
+        <div class="memory-box">
+          <div class="label">Remember</div>
+          <p>Transcribe = audio in S3 → async job → JSON transcript. Always poll for COMPLETED. The JSON includes transcript text, per-word timestamps, confidence scores, and optional speaker labels.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="aws-lens">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 8</div>
+          <h2>AWS Lens</h2>
+        </div>
+      </div>
+      <div class="card">
+        <p>Transcribe integrates naturally with event-driven pipelines: S3 event triggers Lambda, which starts the transcription job. An SNS topic or EventBridge rule notifies a second Lambda when the job completes.</p>
+        <table>
+          <thead>
+            <tr><th>AWS Service</th><th>Role</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>S3</td><td>Source of audio files and optional destination for transcript JSON</td></tr>
+            <tr><td>Lambda</td><td>Trigger transcription on S3 upload; process transcript on job completion</td></tr>
+            <tr><td>EventBridge</td><td>Route Transcribe job state change events (COMPLETED / FAILED) to Lambda or SNS</td></tr>
+            <tr><td>DynamoDB</td><td>Track job names and statuses for large-scale processing pipelines</td></tr>
+            <tr><td>Comprehend</td><td>Feed transcript text downstream to extract sentiment, entities, or key phrases</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 9</div>
+          <h2>Decision Framework</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="decision-grid">
+          <div class="decision-card do-use">
+            <div class="label">Use Transcribe batch when</div>
+            <ul>
+              <li>You have recorded audio files (calls, meetings, lectures).</li>
+              <li>Near-real-time is not required — a few seconds/minutes latency is fine.</li>
+              <li>You need speaker identification across a call recording.</li>
+              <li>Long audio files (hours) need to be processed overnight.</li>
+            </ul>
+          </div>
+          <div class="decision-card dont-use">
+            <div class="label">Use Transcribe Streaming when</div>
+            <ul>
+              <li>You need live captions as someone speaks.</li>
+              <li>Voice command processing with sub-second response.</li>
+              <li>Real-time call center agent assist applications.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pitfalls">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 10</div>
+          <h2>Pitfalls</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="pitfall">
+          <div class="label">Pitfall 1 — Unique job names required</div>
+          <p>Every <code>TranscriptionJobName</code> must be globally unique within your account and region. If you reuse a job name, the API throws a <code>ConflictException</code>. Use timestamps or UUIDs to generate unique names programmatically.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 2 — S3 permissions</div>
+          <p>Transcribe needs read access to the source S3 bucket and write access to the output bucket. Ensure the Transcribe service role has the correct bucket policy or IAM permissions before starting jobs.</p>
+        </div>
+        <div class="pitfall">
+          <div class="label">Pitfall 3 — Transcript URI expiry</div>
+          <p>If you don't specify <code>OutputBucketName</code>, Transcribe stores the transcript in an internal S3 bucket and gives you a pre-signed URL. That URL expires after approximately 15 minutes — download the transcript immediately after polling COMPLETED.</p>
+        </div>
+        <div class="interview">
+          <div class="label">Exam tip</div>
+          <p>Transcribe is <strong>speech-to-text</strong>. Polly is <strong>text-to-speech</strong>. Transcribe produces JSON with a "transcript" key containing the recognized text, plus an "items" array with per-word timestamps and confidence scores.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 11</div>
+          <h2>Practice</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="drill">
+          <div class="label">Architecture drill</div>
+          <p>Design a serverless pipeline that: (1) receives an uploaded meeting recording in S3, (2) transcribes it automatically, (3) sends the transcript to a Slack channel. Which AWS services would you chain together and how?</p>
+        </div>
+        <details>
+          <summary>Suggested answer</summary>
+          <p style="color:var(--muted);padding:12px 0;">S3 PUT event → Lambda A starts Transcribe job. EventBridge rule on <code>TranscribeJobStateChange</code> (COMPLETED) → Lambda B reads transcript JSON, formats text, calls Slack webhook. Store job name in DynamoDB to correlate events.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="quiz">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Section 12</div>
+          <h2>Quiz &amp; Takeaways</h2>
+        </div>
+      </div>
+      <div class="card">
+        <div class="quiz">
+          <div class="option correct">
+            <div class="letter">1</div>
+            <div>
+              <strong>What does start_transcription_job() return immediately?</strong>
+              <p>It returns a job object with the job name and initial status (QUEUED). The transcript is not available yet — you must poll get_transcription_job() until status is COMPLETED.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">2</div>
+            <div>
+              <strong>What does the Transcribe JSON output contain besides the transcript text?</strong>
+              <p>Per-word timestamps (start_time, end_time), confidence scores, and optionally speaker labels when ShowSpeakerLabels is enabled.</p>
+            </div>
+          </div>
+          <div class="option correct">
+            <div class="letter">3</div>
+            <div>
+              <strong>Why must you specify OutputBucketName in production?</strong>
+              <p>Without it, Transcribe stores the transcript in an internal bucket and issues a pre-signed URL that expires in ~15 minutes. Specifying your own bucket gives you permanent, controlled access to the transcript.</p>
+            </div>
+          </div>
+        </div>
+        <div class="memory-box">
+          <div class="label">Key Takeaways</div>
+          <p>Transcribe = audio (S3) → async job → JSON transcript. Always poll for COMPLETED. Output includes transcript text + per-word timestamps + confidence scores. Use OutputBucketName for persistent storage. EventBridge can notify completion instead of polling.</p>
+        </div>
+      </div>
+    </section>
+
+    <nav class="nav-bottom">
+      <a class="prev" href="03-neural-voices-in-polly.html">
+        <div>
+          <div class="dir">Previous</div>
+          <div class="title">Neural Voices in Polly</div>
+        </div>
+      </a>
+      <a class="next" href="05-real-time-transcription.html">
+        <div>
+          <div class="dir">Next</div>
+          <div class="title">Real-Time Transcription</div>
+        </div>
+      </a>
+    </nav>
+
+    <footer class="footer">
+      AWS AI Beginner · Module 5 / Byte 4 · Open locally in a browser.
+    </footer>
+  </div>
+</body>
+</html>
