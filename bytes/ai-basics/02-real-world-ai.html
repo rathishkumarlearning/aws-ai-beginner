@@ -33,65 +33,28 @@
             <a class="btn" href="#aws-lens">Map to AWS services</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="User to recommendation engine to personalized feed flow diagram">
-            <defs>
-              <linearGradient id="userGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(59,130,246,0.30)"/>
-                <stop offset="100%" stop-color="rgba(59,130,246,0.08)"/>
-              </linearGradient>
-              <linearGradient id="engGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(139,92,246,0.40)"/>
-                <stop offset="100%" stop-color="rgba(139,92,246,0.10)"/>
-              </linearGradient>
-              <linearGradient id="feedGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(16,185,129,0.40)"/>
-                <stop offset="100%" stop-color="rgba(16,185,129,0.10)"/>
-              </linearGradient>
-              <marker id="heroArrow2" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
-              </marker>
-            </defs>
-            <!-- User box -->
-            <rect x="20" y="26" width="100" height="80" rx="16" fill="url(#userGrad)" stroke="#3b82f6" stroke-width="2"/>
-            <text x="70" y="58" text-anchor="middle" fill="#93c5fd" font-size="22">👤</text>
-            <text x="70" y="80" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">User</text>
-            <text x="70" y="96" text-anchor="middle" fill="#64748b" font-size="9">signals &amp; history</text>
-            <!-- Arrow 1 -->
-            <line x1="122" y1="66" x2="148" y2="66" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow2)"/>
-            <!-- Engine box -->
-            <rect x="150" y="26" width="80" height="80" rx="16" fill="url(#engGrad)" stroke="#8b5cf6" stroke-width="2"/>
-            <text x="190" y="58" text-anchor="middle" fill="#c4b5fd" font-size="18">🤖</text>
-            <text x="190" y="76" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="900">Rec Engine</text>
-            <text x="190" y="90" text-anchor="middle" fill="#64748b" font-size="9">ML model</text>
-            <!-- Arrow 2 -->
-            <line x1="232" y1="66" x2="258" y2="66" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow2)"/>
-            <!-- Feed box -->
-            <rect x="260" y="26" width="100" height="80" rx="16" fill="url(#feedGrad)" stroke="#10b981" stroke-width="2"/>
-            <text x="310" y="58" text-anchor="middle" fill="#6ee7b7" font-size="22">🎯</text>
-            <text x="310" y="80" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="900">Your Feed</text>
-            <text x="310" y="96" text-anchor="middle" fill="#64748b" font-size="9">personalized</text>
-
-            <!-- Signal feedback loop -->
-            <path d="M310 108 Q310 170 190 170 Q70 170 70 108" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#heroArrow2)"/>
-            <text x="190" y="188" text-anchor="middle" fill="#64748b" font-size="10">watch / skip / like → retrain signals</text>
-
-            <!-- Platform labels -->
-            <rect x="20" y="210" width="100" height="64" rx="14" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
-            <text x="70" y="234" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="900">YouTube</text>
-            <text x="70" y="252" text-anchor="middle" fill="#64748b" font-size="10">watch time</text>
-            <text x="70" y="266" text-anchor="middle" fill="#64748b" font-size="10">ranking</text>
-
-            <rect x="140" y="210" width="100" height="64" rx="14" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
-            <text x="190" y="234" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Netflix</text>
-            <text x="190" y="252" text-anchor="middle" fill="#64748b" font-size="10">collaborative</text>
-            <text x="190" y="266" text-anchor="middle" fill="#64748b" font-size="10">filtering</text>
-
-            <rect x="260" y="210" width="100" height="64" rx="14" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.1)"/>
-            <text x="310" y="234" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">Spotify</text>
-            <text x="310" y="252" text-anchor="middle" fill="#64748b" font-size="10">audio features</text>
-            <text x="310" y="266" text-anchor="middle" fill="#64748b" font-size="10">+ behavior</text>
-          </svg>
+<div class="infographic-card" aria-label="Real-world AI product loop infographic">
+          <div class="info-pill"><span class="info-icon">AWS</span><span>AI in products</span></div>
+          <div class="info-formula">personalization_loop =<br/>user_signals → model_score → ranked_experience → new_signals</div>
+          <div class="info-actions"><span>Trace the loop</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#22d3ee">
+              <div class="stack-label">Signals</div>
+              <div class="stack-title">Clicks, skips, watch time, searches, ratings</div>
+              <div class="stack-meta">what the user does becomes training fuel</div>
+            </div>
+            <div class="stack-card" style="--accent:#8b5cf6">
+              <div class="stack-label">Model</div>
+              <div class="stack-title">Predicts what the user will want next</div>
+              <div class="stack-meta">ranking · recommendation · moderation · generation</div>
+            </div>
+            <div class="stack-card" style="--accent:#10b981">
+              <div class="stack-label">Experience</div>
+              <div class="stack-title">A feed, answer, playlist, product row, or summary</div>
+              <div class="stack-meta">YouTube · Netflix · Spotify · ChatGPT style patterns</div>
+            </div>
+            <div class="info-rule">better signals → better predictions → stickier product</div>
+          </div>
         </div>
       </div>
     </section>
