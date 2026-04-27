@@ -33,42 +33,28 @@
             <a class="btn" href="#aws-lens">Map it to AWS services</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Nested circles showing AI containing ML containing GenAI">
-            <defs>
-              <linearGradient id="aiGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(59,130,246,0.30)"/>
-                <stop offset="100%" stop-color="rgba(59,130,246,0.06)"/>
-              </linearGradient>
-              <linearGradient id="mlGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(139,92,246,0.40)"/>
-                <stop offset="100%" stop-color="rgba(139,92,246,0.10)"/>
-              </linearGradient>
-              <linearGradient id="genGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(236,72,153,0.55)"/>
-                <stop offset="100%" stop-color="rgba(236,72,153,0.18)"/>
-              </linearGradient>
-            </defs>
-            <!-- AI outer circle -->
-            <circle cx="190" cy="155" r="128" fill="url(#aiGrad)" stroke="#3b82f6" stroke-width="2.5"/>
-            <text x="190" y="42" text-anchor="middle" fill="#93c5fd" font-size="14" font-weight="900">AI</text>
-            <text x="190" y="58" text-anchor="middle" fill="#64748b" font-size="10">Artificial Intelligence</text>
-            <!-- ML middle circle -->
-            <circle cx="190" cy="163" r="84" fill="url(#mlGrad)" stroke="#8b5cf6" stroke-width="2.5"/>
-            <text x="190" y="101" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">ML</text>
-            <text x="190" y="116" text-anchor="middle" fill="#a78bfa" font-size="10">Machine Learning</text>
-            <!-- GenAI inner circle -->
-            <circle cx="190" cy="172" r="46" fill="url(#genGrad)" stroke="#ec4899" stroke-width="2.5"/>
-            <text x="190" y="167" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="900">GenAI</text>
-            <text x="190" y="181" text-anchor="middle" fill="#f472b6" font-size="9">Generative AI</text>
-            <!-- Labels on right side -->
-            <text x="330" y="100" text-anchor="start" fill="#64748b" font-size="10">robots, expert</text>
-            <text x="330" y="113" text-anchor="start" fill="#64748b" font-size="10">systems, vision</text>
-            <text x="330" y="148" text-anchor="start" fill="#64748b" font-size="10">supervised,</text>
-            <text x="330" y="161" text-anchor="start" fill="#64748b" font-size="10">unsupervised</text>
-            <text x="330" y="196" text-anchor="start" fill="#64748b" font-size="10">text, image,</text>
-            <text x="330" y="209" text-anchor="start" fill="#64748b" font-size="10">audio, code</text>
-          </svg>
+<div class="infographic-card" aria-label="AI ML GenAI hierarchy infographic">
+          <div class="info-pill"><span class="info-icon">AWS</span><span>AWS AI Beginner</span></div>
+          <div class="info-formula">ai_system =<br/>rules + learned_patterns + generated_content</div>
+          <div class="info-actions"><span>See the hierarchy</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#3b82f6">
+              <div class="stack-label">AI</div>
+              <div class="stack-title">Any system that behaves intelligently</div>
+              <div class="stack-meta">search · planning · vision · expert rules</div>
+            </div>
+            <div class="stack-card" style="--accent:#8b5cf6">
+              <div class="stack-label">Machine Learning</div>
+              <div class="stack-title">The machine learns patterns from examples</div>
+              <div class="stack-meta">training data · features · prediction · accuracy</div>
+            </div>
+            <div class="stack-card" style="--accent:#ec4899">
+              <div class="stack-label">Generative AI</div>
+              <div class="stack-title">The model creates new text, images, code, or audio</div>
+              <div class="stack-meta">prompts · tokens · foundation models · Bedrock</div>
+            </div>
+            <div class="info-rule">GenAI ⊂ ML ⊂ AI · Bedrock lives in the GenAI layer</div>
+          </div>
         </div>
       </div>
     </section>
