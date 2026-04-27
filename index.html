@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AWS AI Beginner — Mastery Bytes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0a0e1a;--card:#111827;--ink:#e5e7eb;--mute:#94a3b8;--aws:#fb923c;--neon:#22d3ee;--ring:#1f2937}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh}
+.bg-glow{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 50% 0%,rgba(251,146,60,.10),transparent 60%)}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:64px 24px}
+.crumb{color:var(--mute);font-size:14px;margin-bottom:24px}
+.crumb a{color:var(--aws);text-decoration:none}
+.crumb a:hover{text-decoration:underline}
+.hero{text-align:center;margin-bottom:64px}
+.kicker{display:inline-block;color:var(--aws);font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:16px}
+.hero h1{font-size:56px;font-weight:800;margin-bottom:16px;background:linear-gradient(135deg,var(--aws),var(--neon));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--mute);font-size:20px;max-width:640px;margin:0 auto 24px}
+.stat{display:inline-block;padding:8px 18px;border:1px solid var(--aws);border-radius:999px;color:var(--aws);font-weight:600;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.card{position:relative;background:var(--card);border:1px solid var(--ring);border-radius:16px;padding:24px;text-decoration:none;color:inherit;transition:all .25s;overflow:hidden}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--aws);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.card:hover::before{transform:scaleX(1)}
+.card:hover{transform:translateY(-4px);border-color:var(--aws);box-shadow:0 16px 32px rgba(251,146,60,.15)}
+.mod-num{font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--aws);text-transform:uppercase;margin-bottom:6px}
+.card h2{font-size:20px;font-weight:700;margin-bottom:6px}
+.card .pitch{color:var(--mute);font-size:14px;margin-bottom:14px;min-height:42px}
+.card .count{display:inline-block;padding:3px 10px;background:rgba(251,146,60,.12);color:var(--aws);border-radius:8px;font-size:12px;font-weight:600}
+.capstone{margin-top:48px;padding:32px;background:linear-gradient(135deg,rgba(251,146,60,.08),rgba(34,211,238,.08));border:1px solid var(--aws);border-radius:18px;text-align:center}
+.capstone h3{font-size:24px;margin-bottom:8px}
+.capstone p{color:var(--mute);margin-bottom:16px}
+.capstone a{display:inline-block;padding:10px 24px;background:var(--aws);color:#0a0e1a;text-decoration:none;border-radius:8px;font-weight:700;font-size:14px}
+footer{text-align:center;color:var(--mute);font-size:14px;margin-top:64px;padding-top:32px;border-top:1px solid var(--ring)}
+footer a{color:var(--aws);text-decoration:none}
+@media(max-width:600px){.hero h1{font-size:40px}}
+</style>
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="wrap">
+
+  <div class="crumb"><a href="https://rathishkumarlearning.github.io/learning-bytes/">&larr; Mastery Bytes</a> &nbsp;/&nbsp; AWS AI</div>
+
+  <div class="hero">
+    <span class="kicker">11 modules &middot; hands-on</span>
+    <h1>AWS AI for Beginners</h1>
+    <p>Bedrock, Rekognition, Polly, Transcribe, Comprehend, Textract, Lex, SageMaker — taught with hands-on demos.</p>
+    <span class="stat">39 BYTES &middot; 1 CAPSTONE</span>
+  </div>
+
+  <div class="grid">
+
+    <a class="card" href="bytes/ai-basics/01-what-is-ai-ml-genai.html">
+      <div class="mod-num">Module 1</div>
+      <h2>AI Basics</h2>
+      <p class="pitch">AI vs ML vs GenAI, real-world examples.</p>
+      <span class="count">5 bytes</span>
+    </a>
+
+    <a class="card" href="bytes/intro-to-aws-ai/01-what-is-aws.html">
+      <div class="mod-num">Module 2</div>
+      <h2>Intro to AWS AI</h2>
+      <p class="pitch">Service map, managed vs build-your-own.</p>
+      <span class="count">3 bytes</span>
+    </a>
+
+    <a class="card" href="bytes/generative-ai-bedrock/01-bedrock-overview.html">
+      <div class="mod-num">Module 3</div>
+      <h2>Bedrock (GenAI)</h2>
+      <p class="pitch">Model catalog, text gen, summarize, chatbot.</p>
+      <span class="count">6 bytes</span>
+    </a>
+
+    <a class="card" href="bytes/rekognition/01-rekognition-overview.html">
+      <div class="mod-num">Module 4</div>
+      <h2>Rekognition</h2>
+      <p class="pitch">Object, face, emotion detection, moderation.</p>
+      <span class="count">4 bytes</span>
+    </a>
+
+    <a class="card" href="bytes/polly-transcribe/01-polly-text-to-speech.html">
+      <div class="mod-num">Module 5</div>
+      <h2>Polly &amp; Transcribe</h2>
+      <p class="pitch">Text&harr;voice, neural voices, real-time, custom vocab.</p>
+      <span class="count">6 bytes</span>
+    </a>
+
+    <a class="card" href="bytes/comprehend/01-comprehend-overview.html">
+      <div class="mod-num">Module 6</div>
+      <h2>Comprehend</h2>
+      <p class="pitch">Sentiment, key phrases, entities.</p>
+      <span class="count">4 bytes</span>
+    </a>
+
+    <a class="card" href="bytes/textract/01-textract-overview.html">
+      <div class="mod-num">Module 7</div>
+      <h2>Textract</h2>
+      <p class="pitch">PDF, forms, tables, invoice processing.</p>
+      <span class="count">4 bytes</span>
+    </a>
+
+    <a class="card" href="bytes/lex/01-lex-overview.html">
+      <div class="mod-num">Module 8</div>
+      <h2>Lex</h2>
+      <p class="pitch">Intents, slots, support bot.</p>
+      <span class="count">3 bytes</span>
+    </a>
+
+    <a class="card" href="bytes/sagemaker/01-sagemaker-overview.html">
+      <div class="mod-num">Module 9</div>
+      <h2>SageMaker</h2>
+      <p class="pitch">JumpStart, vs Bedrock.</p>
+      <span class="count">3 bytes</span>
+    </a>
+
+    <a class="card" href="bytes/demos/01-demo-bedrock-generates-email.html">
+      <div class="mod-num">Module 10</div>
+      <h2>Hands-on Demos</h2>
+      <p class="pitch">Bedrock email, Rekognition, Polly voice.</p>
+      <span class="count">3 bytes</span>
+    </a>
+
+  </div>
+
+  <div class="capstone">
+    <h3>Capstone: AI Assistant App</h3>
+    <p>Bedrock + Polly + Textract — end-to-end mini-project.</p>
+    <a href="bytes/ai-assistant-app/01-architecture-overview.html">Start the project &rarr;</a>
+  </div>
+
+  <footer>
+    Built openly &middot; <a href="https://github.com/rathishkumarlearning/aws-ai-beginner">github.com/rathishkumarlearning/aws-ai-beginner</a>
+  </footer>
+
+</div>
+</body>
+</html>
