@@ -33,60 +33,28 @@
             <a class="btn" href="#aws-lens">Decision framework</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 310" role="img" aria-label="Hero diagram comparing managed AI path (short, fast) versus custom ML path (long, complex) side by side">
-            <defs>
-              <linearGradient id="managedGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(16,185,129,0.25)"/>
-                <stop offset="100%" stop-color="rgba(16,185,129,0.06)"/>
-              </linearGradient>
-              <linearGradient id="customGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(245,158,11,0.25)"/>
-                <stop offset="100%" stop-color="rgba(245,158,11,0.06)"/>
-              </linearGradient>
-              <marker id="heroM" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 8,3 0,6" fill="#10b981"/>
-              </marker>
-              <marker id="heroC" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 8,3 0,6" fill="#f59e0b"/>
-              </marker>
-            </defs>
-
-            <!-- Managed path -->
-            <rect x="14" y="18" width="152" height="272" rx="18" fill="url(#managedGrad)" stroke="#10b981" stroke-width="2"/>
-            <text x="90" y="44" text-anchor="middle" fill="#86efac" font-size="12" font-weight="900">Managed AI</text>
-            <rect x="30" y="60" width="120" height="30" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
-            <text x="90" y="80" text-anchor="middle" fill="#d1fae5" font-size="10">Your app code</text>
-            <line x1="90" y1="90" x2="90" y2="110" stroke="#10b981" stroke-width="1.5" marker-end="url(#heroM)"/>
-            <rect x="30" y="110" width="120" height="30" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
-            <text x="90" y="130" text-anchor="middle" fill="#d1fae5" font-size="10">API call</text>
-            <line x1="90" y1="140" x2="90" y2="160" stroke="#10b981" stroke-width="1.5" marker-end="url(#heroM)"/>
-            <rect x="30" y="160" width="120" height="30" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
-            <text x="90" y="180" text-anchor="middle" fill="#d1fae5" font-size="10">Prediction JSON</text>
-            <text x="90" y="224" text-anchor="middle" fill="#64748b" font-size="9">Hours to first result</text>
-            <text x="90" y="240" text-anchor="middle" fill="#64748b" font-size="9">No ML team needed</text>
-            <text x="90" y="256" text-anchor="middle" fill="#10b981" font-size="9" font-weight="800">Fast · Simple · Less control</text>
-
-            <!-- Custom path -->
-            <rect x="214" y="18" width="152" height="272" rx="18" fill="url(#customGrad)" stroke="#f59e0b" stroke-width="2"/>
-            <text x="290" y="44" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Build-Your-Own</text>
-            <rect x="230" y="58" width="120" height="22" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
-            <text x="290" y="73" text-anchor="middle" fill="#fef9c3" font-size="9">Collect &amp; label data</text>
-            <line x1="290" y1="80" x2="290" y2="93" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#heroC)"/>
-            <rect x="230" y="93" width="120" height="22" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
-            <text x="290" y="108" text-anchor="middle" fill="#fef9c3" font-size="9">Feature engineering</text>
-            <line x1="290" y1="115" x2="290" y2="128" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#heroC)"/>
-            <rect x="230" y="128" width="120" height="22" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
-            <text x="290" y="143" text-anchor="middle" fill="#fef9c3" font-size="9">Train model</text>
-            <line x1="290" y1="150" x2="290" y2="163" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#heroC)"/>
-            <rect x="230" y="163" width="120" height="22" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
-            <text x="290" y="178" text-anchor="middle" fill="#fef9c3" font-size="9">Evaluate &amp; tune</text>
-            <line x1="290" y1="185" x2="290" y2="198" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#heroC)"/>
-            <rect x="230" y="198" width="120" height="22" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
-            <text x="290" y="213" text-anchor="middle" fill="#fef9c3" font-size="9">Deploy endpoint</text>
-            <text x="290" y="248" text-anchor="middle" fill="#64748b" font-size="9">Weeks to months</text>
-            <text x="290" y="264" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="800">Slow · Complex · Full control</text>
-          </svg>
+<div class="infographic-card" aria-label="Managed AI vs Build-Your-Own infographic">
+          <div class="info-pill"><span class="info-icon">AWS</span><span>AWS AI Map</span></div>
+          <div class="info-formula">learning_byte =<br/>concept + visual_model + AWS_mapping</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#ff9900">
+              <div class="stack-label">AWS</div>
+              <div class="stack-title">Cloud building blocks ready as APIs</div>
+              <div class="stack-meta">compute · storage · identity · regions</div>
+            </div>
+            <div class="stack-card" style="--accent:#22d3ee">
+              <div class="stack-label">Managed AI</div>
+              <div class="stack-title">Use pre-trained intelligence fast</div>
+              <div class="stack-meta">Rekognition · Polly · Textract · Comprehend</div>
+            </div>
+            <div class="stack-card" style="--accent:#8b5cf6">
+              <div class="stack-label">Build your own</div>
+              <div class="stack-title">Train only when the managed tool cannot fit</div>
+              <div class="stack-meta">SageMaker · data · tuning · MLOps</div>
+            </div>
+            <div class="info-rule">managed first · custom only when needed</div>
+          </div>
         </div>
       </div>
     </section>

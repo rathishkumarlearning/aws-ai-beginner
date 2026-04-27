@@ -33,49 +33,28 @@
             <a class="btn" href="#code">Go to code</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing text flowing into Polly and returning an audio wave to the browser">
-            <defs>
-              <linearGradient id="heroGrad3" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(16,185,129,0.22)"/>
-                <stop offset="100%" stop-color="rgba(16,185,129,0.05)"/>
-              </linearGradient>
-              <marker id="h3Arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 8,3 0,6" fill="#10b981"/>
-              </marker>
-            </defs>
-
-            <!-- Text in -->
-            <rect x="20" y="34" width="140" height="48" rx="14" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.16)"/>
-            <text x="90" y="58" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="700">Summary text</text>
-            <text x="90" y="74" text-anchor="middle" fill="#64748b" font-size="8">"The article..."</text>
-
-            <line x1="160" y1="58" x2="199" y2="58" stroke="#10b981" stroke-width="2" marker-end="url(#h3Arrow)"/>
-            <text x="180" y="50" text-anchor="middle" fill="#10b981" font-size="7">POST /speak</text>
-
-            <!-- Flask -->
-            <rect x="200" y="34" width="160" height="48" rx="14" fill="url(#heroGrad3)" stroke="#10b981" stroke-width="1.8"/>
-            <text x="280" y="55" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Flask Route</text>
-            <text x="280" y="70" text-anchor="middle" fill="#94a3b8" font-size="8">synthesize_speech()</text>
-
-            <line x1="280" y1="82" x2="280" y2="122" stroke="#10b981" stroke-width="2" marker-end="url(#h3Arrow)"/>
-            <text x="292" y="108" fill="#94a3b8" font-size="8">boto3 Polly</text>
-
-            <!-- Polly -->
-            <rect x="160" y="122" width="240" height="58" rx="16" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="2"/>
-            <text x="280" y="148" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Amazon Polly</text>
-            <text x="280" y="164" text-anchor="middle" fill="#94a3b8" font-size="9">Joanna · mp3 · us-east-1</text>
-            <text x="280" y="174" text-anchor="middle" fill="#64748b" font-size="8">neural TTS engine</text>
-
-            <line x1="280" y1="180" x2="280" y2="218" stroke="#10b981" stroke-width="2" marker-end="url(#h3Arrow)"/>
-            <text x="294" y="204" fill="#86efac" font-size="8">AudioStream bytes</text>
-
-            <!-- Audio waveform -->
-            <rect x="100" y="218" width="360" height="58" rx="14" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1.5"/>
-            <text x="280" y="240" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Response: audio/mpeg</text>
-            <!-- Simple waveform drawing -->
-            <polyline points="120,262 130,255 140,268 150,250 160,268 170,256 180,264 190,252 200,268 210,256 220,264 230,252 240,268 250,256 260,264 270,252 280,268 290,256 300,264 310,252 320,268 330,256 340,264 350,252 360,268 370,258 380,264 390,258 400,262 410,260 420,262 430,260 440,263 450,261" stroke="#10b981" stroke-width="1.5" fill="none" opacity="0.7"/>
-          </svg>
+<div class="infographic-card" aria-label="Polly Voice Feature infographic">
+          <div class="info-pill"><span class="info-icon">APP</span><span>AI Assistant App</span></div>
+          <div class="info-formula">speech_output =<br/>text + voice + engine + format</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#22d3ee">
+              <div class="stack-label">Capture</div>
+              <div class="stack-title">Accept user files or prompts</div>
+              <div class="stack-meta">PDF · text · question · upload</div>
+            </div>
+            <div class="stack-card" style="--accent:#8b5cf6">
+              <div class="stack-label">Orchestrate</div>
+              <div class="stack-title">Route work to the right AWS AI tool</div>
+              <div class="stack-meta">Bedrock · Polly · Textract</div>
+            </div>
+            <div class="stack-card" style="--accent:#10b981">
+              <div class="stack-label">Deliver</div>
+              <div class="stack-title">Return a polished assistant experience</div>
+              <div class="stack-meta">summary · voice · extracted data</div>
+            </div>
+            <div class="info-rule">assistant = orchestration + AI services + UX</div>
+          </div>
         </div>
       </div>
     </section>

@@ -33,63 +33,28 @@
             <a class="btn" href="#pitfalls">Context window traps</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing a growing messages array being sent to Bedrock each turn, with the model response appended back to the array">
-            <defs>
-              <linearGradient id="chatHeroGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(139,92,246,0.30)"/>
-                <stop offset="100%" stop-color="rgba(139,92,246,0.06)"/>
-              </linearGradient>
-              <marker id="chatHeroA" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
-                <polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/>
-              </marker>
-            </defs>
-
-            <!-- Turn 1 -->
-            <rect x="14" y="18" width="118" height="56" rx="12" fill="rgba(59,130,246,0.16)" stroke="#3b82f6" stroke-width="1.6"/>
-            <text x="73" y="40" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="900">Turn 1 · messages array</text>
-            <text x="73" y="56" text-anchor="middle" fill="#64748b" font-size="8" font-family="'JetBrains Mono',monospace">user: "Hello!"</text>
-            <text x="73" y="68" text-anchor="middle" fill="#64748b" font-size="8">1 message</text>
-
-            <line x1="134" y1="46" x2="160" y2="80" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#chatHeroA)"/>
-
-            <!-- Bedrock -->
-            <rect x="162" y="68" width="96" height="60" rx="14" fill="url(#chatHeroGrad)" stroke="#8b5cf6" stroke-width="1.8"/>
-            <text x="210" y="94" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Bedrock</text>
-            <text x="210" y="110" text-anchor="middle" fill="#64748b" font-size="8">InvokeModel</text>
-            <text x="210" y="122" text-anchor="middle" fill="#64748b" font-size="8">stateless</text>
-
-            <line x1="260" y1="98" x2="286" y2="72" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#chatHeroA)"/>
-
-            <!-- Response 1 -->
-            <rect x="288" y="18" width="78" height="56" rx="12" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1.6"/>
-            <text x="327" y="40" text-anchor="middle" fill="#86efac" font-size="9" font-weight="900">Response 1</text>
-            <text x="327" y="56" text-anchor="middle" fill="#64748b" font-size="8">"Hi! How can</text>
-            <text x="327" y="68" text-anchor="middle" fill="#64748b" font-size="8">I help?"</text>
-
-            <!-- Turn 2 -->
-            <rect x="14" y="118" width="118" height="72" rx="12" fill="rgba(59,130,246,0.16)" stroke="#3b82f6" stroke-width="1.6"/>
-            <text x="73" y="138" text-anchor="middle" fill="#93c5fd" font-size="9" font-weight="900">Turn 2 · messages array</text>
-            <text x="73" y="154" text-anchor="middle" fill="#64748b" font-size="8" font-family="'JetBrains Mono',monospace">user: "Hello!"</text>
-            <text x="73" y="166" text-anchor="middle" fill="#64748b" font-size="8" font-family="'JetBrains Mono',monospace">asst: "Hi! ..."</text>
-            <text x="73" y="178" text-anchor="middle" fill="#64748b" font-size="8" font-family="'JetBrains Mono',monospace">user: "What's AI?"</text>
-            <text x="73" y="190" text-anchor="middle" fill="#64748b" font-size="8">3 messages ↑ grows</text>
-
-            <line x1="134" y1="154" x2="160" y2="138" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#chatHeroA)"/>
-            <line x1="260" y1="128" x2="286" y2="148" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#chatHeroA)"/>
-
-            <!-- Response 2 -->
-            <rect x="288" y="130" width="78" height="56" rx="12" fill="rgba(16,185,129,0.16)" stroke="#10b981" stroke-width="1.6"/>
-            <text x="327" y="152" text-anchor="middle" fill="#86efac" font-size="9" font-weight="900">Response 2</text>
-            <text x="327" y="168" text-anchor="middle" fill="#64748b" font-size="8">"AI is the field</text>
-            <text x="327" y="180" text-anchor="middle" fill="#64748b" font-size="8">of..."</text>
-
-            <!-- Memory label -->
-            <rect x="14" y="216" width="352" height="28" rx="10" fill="rgba(245,158,11,0.10)" stroke="rgba(245,158,11,0.3)" stroke-width="1.2"/>
-            <text x="190" y="234" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Your app owns the memory — append every turn to the array</text>
-
-            <text x="190" y="276" text-anchor="middle" fill="#64748b" font-size="9">Model is stateless · context window grows with each turn</text>
-          </svg>
+<div class="infographic-card" aria-label="Chatbot Pattern with Bedrock infographic">
+          <div class="info-pill"><span class="info-icon">BR</span><span>Bedrock GenAI</span></div>
+          <div class="info-formula">bedrock_call =<br/>prompt + model_id + guardrails + response</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#8b5cf6">
+              <div class="stack-label">Model</div>
+              <div class="stack-title">Choose the foundation model</div>
+              <div class="stack-meta">Claude · Titan · Mistral · Llama</div>
+            </div>
+            <div class="stack-card" style="--accent:#22d3ee">
+              <div class="stack-label">Prompt</div>
+              <div class="stack-title">Send instructions + context</div>
+              <div class="stack-meta">task · data · format · constraints</div>
+            </div>
+            <div class="stack-card" style="--accent:#10b981">
+              <div class="stack-label">Response</div>
+              <div class="stack-title">Generate useful output safely</div>
+              <div class="stack-meta">text · summary · chat · code</div>
+            </div>
+            <div class="info-rule">bedrock_app = model + prompt + guardrails + API call</div>
+          </div>
         </div>
       </div>
     </section>

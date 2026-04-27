@@ -33,63 +33,28 @@
             <a class="btn" href="#setup">Setup first</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Demo flow: text string goes into Polly and comes out as audio waves from a speaker">
-            <defs>
-              <linearGradient id="pollyGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="rgba(236,72,153,0.22)"/>
-                <stop offset="100%" stop-color="rgba(245,158,11,0.14)"/>
-              </linearGradient>
-              <marker id="pollyArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
-              </marker>
-            </defs>
-            <!-- Text input -->
-            <rect x="10" y="50" width="108" height="86" rx="14" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="1.5"/>
-            <text x="64" y="76" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="900">TEXT INPUT</text>
-            <rect x="22" y="86" width="84" height="8" rx="3" fill="rgba(147,197,253,0.2)"/>
-            <rect x="22" y="100" width="68" height="8" rx="3" fill="rgba(147,197,253,0.14)"/>
-            <rect x="22" y="114" width="76" height="8" rx="3" fill="rgba(147,197,253,0.1)"/>
-            <!-- Arrow 1 -->
-            <line x1="118" y1="93" x2="150" y2="93" stroke="#22d3ee" stroke-width="2" marker-end="url(#pollyArrow)"/>
-            <!-- Polly box -->
-            <rect x="152" y="46" width="100" height="94" rx="14" fill="url(#pollyGrad)" stroke="#ec4899" stroke-width="2"/>
-            <text x="202" y="76" text-anchor="middle" fill="#fbcfe8" font-size="11" font-weight="900">Polly</text>
-            <text x="202" y="96" text-anchor="middle" fill="#f9a8d4" font-size="9">Joanna (en-US)</text>
-            <text x="202" y="112" text-anchor="middle" fill="#64748b" font-size="8">Neural TTS</text>
-            <text x="202" y="126" text-anchor="middle" fill="#64748b" font-size="8">mp3 output</text>
-            <!-- Arrow 2 -->
-            <line x1="252" y1="93" x2="282" y2="93" stroke="#22d3ee" stroke-width="2" marker-end="url(#pollyArrow)"/>
-            <!-- MP3 file box -->
-            <rect x="284" y="60" width="82" height="64" rx="14" fill="rgba(16,185,129,0.14)" stroke="#10b981" stroke-width="1.5"/>
-            <text x="325" y="84" text-anchor="middle" fill="#86efac" font-size="10" font-weight="900">output.mp3</text>
-            <text x="325" y="102" text-anchor="middle" fill="#64748b" font-size="8">saved to disk</text>
-            <text x="325" y="114" text-anchor="middle" fill="#64748b" font-size="8">~10–50 KB</text>
-            <!-- Audio waves SVG -->
-            <text x="189" y="188" text-anchor="middle" fill="#64748b" font-size="10">Audio waveform output</text>
-            <!-- Wave lines -->
-            <line x1="60" y1="210" x2="60" y2="250" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="76" y1="200" x2="76" y2="260" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="92" y1="215" x2="92" y2="245" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="108" y1="205" x2="108" y2="255" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="124" y1="218" x2="124" y2="242" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="140" y1="210" x2="140" y2="250" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="156" y1="202" x2="156" y2="258" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="172" y1="216" x2="172" y2="244" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="188" y1="207" x2="188" y2="253" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="204" y1="213" x2="204" y2="247" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="220" y1="200" x2="220" y2="260" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="236" y1="212" x2="236" y2="248" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="252" y1="206" x2="252" y2="254" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="268" y1="214" x2="268" y2="246" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="284" y1="209" x2="284" y2="251" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="300" y1="218" x2="300" y2="242" stroke="#f9a8d4" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="316" y1="210" x2="316" y2="250" stroke="#ec4899" stroke-width="2.5" stroke-linecap="round"/>
-            <!-- Speaker icon -->
-            <polygon points="344,222 354,212 354,258 344,248" fill="#86efac" opacity="0.8"/>
-            <path d="M358 218 Q368 230 358 242" stroke="#86efac" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <path d="M362 212 Q376 230 362 248" stroke="#10b981" stroke-width="2" fill="none" stroke-linecap="round"/>
-          </svg>
+<div class="infographic-card" aria-label="Demo — Polly Text to Voice infographic">
+          <div class="info-pill"><span class="info-icon">LAB</span><span>Hands-on Demo</span></div>
+          <div class="info-formula">speech_output =<br/>text + voice + engine + format</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#22d3ee">
+              <div class="stack-label">Input</div>
+              <div class="stack-title">Start with a real user artifact</div>
+              <div class="stack-meta">email · image · text · audio</div>
+            </div>
+            <div class="stack-card" style="--accent:#ff9900">
+              <div class="stack-label">AWS API</div>
+              <div class="stack-title">Call the managed AI service</div>
+              <div class="stack-meta">Bedrock · Rekognition · Polly</div>
+            </div>
+            <div class="stack-card" style="--accent:#10b981">
+              <div class="stack-label">Output</div>
+              <div class="stack-title">Ship a visible product result</div>
+              <div class="stack-meta">reply · label · voice · workflow</div>
+            </div>
+            <div class="info-rule">demo = input + AWS API + learner-visible output</div>
+          </div>
         </div>
       </div>
     </section>

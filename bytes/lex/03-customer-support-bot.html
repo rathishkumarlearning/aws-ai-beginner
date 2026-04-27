@@ -33,50 +33,28 @@
             <a class="btn" href="#code">View Lambda code</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing customer support bot architecture with Lex Lambda DynamoDB and Amazon Connect">
-            <defs>
-              <linearGradient id="botHeroGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(16,185,129,0.26)"/>
-                <stop offset="100%" stop-color="rgba(16,185,129,0.06)"/>
-              </linearGradient>
-              <marker id="heroArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
-              </marker>
-            </defs>
-            <rect x="16" y="18" width="348" height="264" rx="22" fill="url(#botHeroGrad)" stroke="#10b981" stroke-width="2"/>
-            <text x="190" y="46" text-anchor="middle" fill="#86efac" font-size="13" font-weight="900">Support Bot Architecture</text>
-
-            <rect x="34" y="62" width="80" height="36" rx="12" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="1.5"/>
-            <text x="74" y="84" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="800">Customer</text>
-
-            <line x1="114" y1="80" x2="134" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow)"/>
-
-            <rect x="136" y="62" width="74" height="36" rx="12" fill="rgba(139,92,246,0.2)" stroke="#8b5cf6" stroke-width="1.5"/>
-            <text x="173" y="84" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="800">Amazon Lex</text>
-
-            <line x1="210" y1="80" x2="230" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow)"/>
-
-            <rect x="232" y="62" width="80" height="36" rx="12" fill="rgba(236,72,153,0.2)" stroke="#ec4899" stroke-width="1.5"/>
-            <text x="272" y="84" text-anchor="middle" fill="#f9a8d4" font-size="10" font-weight="800">Lambda</text>
-
-            <line x1="272" y1="98" x2="272" y2="116" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow)"/>
-
-            <rect x="232" y="118" width="80" height="36" rx="12" fill="rgba(245,158,11,0.2)" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="272" y="140" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">DynamoDB</text>
-
-            <!-- Escalation path -->
-            <line x1="173" y1="98" x2="173" y2="158" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#heroArrow)"/>
-            <rect x="116" y="160" width="114" height="36" rx="12" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="1.5"/>
-            <text x="173" y="182" text-anchor="middle" fill="#22d3ee" font-size="10" font-weight="800">Amazon Connect</text>
-
-            <text x="173" y="214" text-anchor="middle" fill="#64748b" font-size="9">SpeakToAgent intent</text>
-            <text x="173" y="228" text-anchor="middle" fill="#64748b" font-size="9">→ human escalation</text>
-
-            <!-- Intent labels -->
-            <text x="190" y="258" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">CheckOrderStatus · ReturnRequest · SpeakToAgent</text>
-            <text x="190" y="272" text-anchor="middle" fill="#64748b" font-size="9">3 intents cover 80% of support volume</text>
-          </svg>
+<div class="infographic-card" aria-label="Customer Support Bot infographic">
+          <div class="info-pill"><span class="info-icon">LEX</span><span>Lex Conversational AI</span></div>
+          <div class="info-formula">conversation =<br/>utterance → intent → slots → fulfillment</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#8b5cf6">
+              <div class="stack-label">Intent</div>
+              <div class="stack-title">What does the user want?</div>
+              <div class="stack-meta">book · cancel · check · reset</div>
+            </div>
+            <div class="stack-card" style="--accent:#22d3ee">
+              <div class="stack-label">Slots</div>
+              <div class="stack-title">What details are missing?</div>
+              <div class="stack-meta">date · city · account · product</div>
+            </div>
+            <div class="stack-card" style="--accent:#10b981">
+              <div class="stack-label">Fulfillment</div>
+              <div class="stack-title">Complete the task with backend logic</div>
+              <div class="stack-meta">Lambda · API · database · response</div>
+            </div>
+            <div class="info-rule">bot_turn = intent + slots + fulfillment</div>
+          </div>
         </div>
       </div>
     </section>
