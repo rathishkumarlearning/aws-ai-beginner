@@ -33,46 +33,28 @@
             <a class="btn" href="#aws-lens">Map it to AWS services</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram comparing traditional rules on the left and AI model training and inference on the right">
-            <defs>
-              <linearGradient id="leftGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(59,130,246,0.24)"/>
-                <stop offset="100%" stop-color="rgba(59,130,246,0.06)"/>
-              </linearGradient>
-              <linearGradient id="rightGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(139,92,246,0.24)"/>
-                <stop offset="100%" stop-color="rgba(139,92,246,0.06)"/>
-              </linearGradient>
-              <marker id="heroArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
-              </marker>
-            </defs>
-
-            <rect x="18" y="22" width="150" height="244" rx="18" fill="url(#leftGrad)" stroke="#3b82f6" stroke-width="2"/>
-            <text x="93" y="48" text-anchor="middle" fill="#93c5fd" font-size="13" font-weight="900">Traditional</text>
-            <rect x="34" y="68" width="118" height="34" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
-            <text x="93" y="90" text-anchor="middle" fill="#dbeafe" font-size="10" class="mono">if amount &gt; 1000</text>
-            <rect x="34" y="114" width="118" height="34" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
-            <text x="93" y="136" text-anchor="middle" fill="#dbeafe" font-size="10" class="mono">then require approval</text>
-            <rect x="34" y="160" width="118" height="34" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
-            <text x="93" y="182" text-anchor="middle" fill="#dbeafe" font-size="10" class="mono">else auto-approve</text>
-            <text x="93" y="226" text-anchor="middle" fill="#64748b" font-size="10">Behavior is hand-coded</text>
-            <text x="93" y="242" text-anchor="middle" fill="#64748b" font-size="10">Every edge case needs a rule</text>
-
-            <rect x="212" y="22" width="150" height="244" rx="18" fill="url(#rightGrad)" stroke="#8b5cf6" stroke-width="2"/>
-            <text x="287" y="48" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="900">AI</text>
-            <rect x="228" y="66" width="118" height="28" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
-            <text x="287" y="84" text-anchor="middle" fill="#f5d0fe" font-size="10" class="mono">examples + labels</text>
-            <line x1="287" y1="96" x2="287" y2="122" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArrow)"/>
-            <rect x="228" y="124" width="118" height="34" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
-            <text x="287" y="146" text-anchor="middle" fill="#f5d0fe" font-size="10" class="mono">train a model</text>
-            <line x1="287" y1="160" x2="287" y2="186" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArrow)"/>
-            <rect x="228" y="188" width="118" height="34" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
-            <text x="287" y="210" text-anchor="middle" fill="#f5d0fe" font-size="10" class="mono">predict on new input</text>
-            <text x="287" y="242" text-anchor="middle" fill="#64748b" font-size="10">Behavior is learned</text>
-            <text x="287" y="258" text-anchor="middle" fill="#64748b" font-size="10">Outputs are probabilistic</text>
-          </svg>
+<div class="infographic-card" aria-label="AI vs Traditional Software infographic">
+          <div class="info-pill"><span class="info-icon">AI</span><span>AI Basics</span></div>
+          <div class="info-formula">learning_byte =<br/>concept + visual_model + AWS_mapping</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#3b82f6">
+              <div class="stack-label">Concept</div>
+              <div class="stack-title">Name the intelligence pattern</div>
+              <div class="stack-meta">rules · predictions · generation</div>
+            </div>
+            <div class="stack-card" style="--accent:#8b5cf6">
+              <div class="stack-label">Signal</div>
+              <div class="stack-title">Find what data drives it</div>
+              <div class="stack-meta">text · image · behavior · context</div>
+            </div>
+            <div class="stack-card" style="--accent:#10b981">
+              <div class="stack-label">Choice</div>
+              <div class="stack-title">Pick the simplest useful AI</div>
+              <div class="stack-meta">avoid overbuilding · match task to tool</div>
+            </div>
+            <div class="info-rule">right model = right task + right data + right cost</div>
+          </div>
         </div>
       </div>
     </section>

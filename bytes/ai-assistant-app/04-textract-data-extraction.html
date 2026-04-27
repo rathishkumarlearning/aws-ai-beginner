@@ -33,53 +33,28 @@
             <a class="btn" href="#code">Go to code</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero showing a document upload flowing into Textract and returning extracted text">
-            <defs>
-              <linearGradient id="heroGrad4" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(245,158,11,0.22)"/>
-                <stop offset="100%" stop-color="rgba(245,158,11,0.05)"/>
-              </linearGradient>
-              <marker id="h4Arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 8,3 0,6" fill="#f59e0b"/>
-              </marker>
-            </defs>
-
-            <!-- Document icon -->
-            <rect x="20" y="40" width="108" height="136" rx="14" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.18)"/>
-            <rect x="32" y="60" width="84" height="8" rx="4" fill="rgba(255,255,255,0.15)"/>
-            <rect x="32" y="74" width="72" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
-            <rect x="32" y="86" width="80" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
-            <rect x="32" y="98" width="60" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
-            <rect x="32" y="110" width="78" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
-            <rect x="32" y="122" width="65" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
-            <rect x="32" y="134" width="82" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
-            <rect x="32" y="146" width="50" height="6" rx="3" fill="rgba(255,255,255,0.1)"/>
-            <text x="74" y="168" text-anchor="middle" fill="#64748b" font-size="8">PDF or image</text>
-
-            <line x1="128" y1="108" x2="167" y2="108" stroke="#f59e0b" stroke-width="2" marker-end="url(#h4Arrow)"/>
-            <text x="148" y="100" text-anchor="middle" fill="#f59e0b" font-size="7">POST /extract</text>
-
-            <!-- Flask route -->
-            <rect x="168" y="80" width="108" height="56" rx="14" fill="url(#heroGrad4)" stroke="#f59e0b" stroke-width="1.8"/>
-            <text x="222" y="104" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Flask /extract</text>
-            <text x="222" y="120" text-anchor="middle" fill="#94a3b8" font-size="8">read bytes</text>
-
-            <line x1="222" y1="136" x2="222" y2="170" stroke="#f59e0b" stroke-width="2" marker-end="url(#h4Arrow)"/>
-            <text x="236" y="158" fill="#94a3b8" font-size="7">analyze_document</text>
-
-            <!-- Textract -->
-            <rect x="120" y="170" width="210" height="58" rx="16" fill="rgba(245,158,11,0.1)" stroke="#f59e0b" stroke-width="2"/>
-            <text x="225" y="197" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="900">Amazon Textract</text>
-            <text x="225" y="215" text-anchor="middle" fill="#94a3b8" font-size="9">DetectDocumentText</text>
-
-            <line x1="225" y1="228" x2="225" y2="262" stroke="#f59e0b" stroke-width="2" marker-end="url(#h4Arrow)"/>
-            <text x="239" y="250" fill="#fde68a" font-size="7">Blocks[]</text>
-
-            <!-- Output JSON -->
-            <rect x="120" y="262" width="210" height="30" rx="10" fill="rgba(16,185,129,0.1)" stroke="#10b981" stroke-width="1.5"/>
-            <text x="225" y="281" text-anchor="middle" fill="#86efac" font-size="9" font-weight="700">&#123; "text": "extracted content" &#125;</text>
-          </svg>
+<div class="infographic-card" aria-label="Textract Data Extraction infographic">
+          <div class="info-pill"><span class="info-icon">APP</span><span>AI Assistant App</span></div>
+          <div class="info-formula">document_pipeline =<br/>upload + textract + validation + export</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#22d3ee">
+              <div class="stack-label">Capture</div>
+              <div class="stack-title">Accept user files or prompts</div>
+              <div class="stack-meta">PDF · text · question · upload</div>
+            </div>
+            <div class="stack-card" style="--accent:#8b5cf6">
+              <div class="stack-label">Orchestrate</div>
+              <div class="stack-title">Route work to the right AWS AI tool</div>
+              <div class="stack-meta">Bedrock · Polly · Textract</div>
+            </div>
+            <div class="stack-card" style="--accent:#10b981">
+              <div class="stack-label">Deliver</div>
+              <div class="stack-title">Return a polished assistant experience</div>
+              <div class="stack-meta">summary · voice · extracted data</div>
+            </div>
+            <div class="info-rule">assistant = orchestration + AI services + UX</div>
+          </div>
         </div>
       </div>
     </section>

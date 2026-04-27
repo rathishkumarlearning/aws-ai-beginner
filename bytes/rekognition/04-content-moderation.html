@@ -33,46 +33,28 @@
             <a class="btn" href="#a2i">Add human review</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing content moderation decision lanes: auto-block, human review, and approve">
-            <defs>
-              <linearGradient id="modGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(244,63,94,0.22)"/>
-                <stop offset="100%" stop-color="rgba(139,92,246,0.12)"/>
-              </linearGradient>
-              <marker id="heroModArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
-              </marker>
-            </defs>
-            <!-- Upload box -->
-            <rect x="10" y="116" width="80" height="68" rx="14" fill="rgba(59,130,246,0.16)" stroke="#3b82f6" stroke-width="2"/>
-            <text x="50" y="147" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">User</text>
-            <text x="50" y="163" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Upload</text>
-            <!-- Arrow to API -->
-            <line x1="90" y1="150" x2="118" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroModArrow)"/>
-            <!-- Rekognition moderation -->
-            <rect x="120" y="106" width="96" height="88" rx="16" fill="url(#modGrad)" stroke="#f43f5e" stroke-width="2"/>
-            <text x="168" y="140" text-anchor="middle" fill="#fecdd3" font-size="10" font-weight="900">Rekognition</text>
-            <text x="168" y="156" text-anchor="middle" fill="#fecdd3" font-size="10" font-weight="900">Moderation</text>
-            <text x="168" y="178" text-anchor="middle" fill="#64748b" font-size="9">confidence score</text>
-            <!-- Fan arrows to three decision lanes -->
-            <line x1="216" y1="132" x2="248" y2="70" stroke="#f43f5e" stroke-width="1.5" marker-end="url(#heroModArrow)"/>
-            <line x1="216" y1="150" x2="248" y2="150" stroke="#f59e0b" stroke-width="1.5" marker-end="url(#heroModArrow)"/>
-            <line x1="216" y1="168" x2="248" y2="230" stroke="#10b981" stroke-width="1.5" marker-end="url(#heroModArrow)"/>
-            <!-- Block lane -->
-            <rect x="250" y="44" width="116" height="52" rx="12" fill="rgba(244,63,94,0.18)" stroke="#f43f5e" stroke-width="2"/>
-            <text x="308" y="66" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="900">Auto-Block</text>
-            <text x="308" y="84" text-anchor="middle" fill="#64748b" font-size="9">confidence ≥ 90%</text>
-            <!-- Review lane -->
-            <rect x="250" y="124" width="116" height="52" rx="12" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2"/>
-            <text x="308" y="146" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">Human Review</text>
-            <text x="308" y="164" text-anchor="middle" fill="#64748b" font-size="9">50–89% confidence</text>
-            <!-- Approve lane -->
-            <rect x="250" y="204" width="116" height="52" rx="12" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="2"/>
-            <text x="308" y="226" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">Approve</text>
-            <text x="308" y="244" text-anchor="middle" fill="#64748b" font-size="9">below 50% or empty</text>
-            <text x="190" y="284" text-anchor="middle" fill="#64748b" font-size="10">Three-lane threshold pattern</text>
-          </svg>
+<div class="infographic-card" aria-label="Content Moderation with Rekognition infographic">
+          <div class="info-pill"><span class="info-icon">RK</span><span>Rekognition Vision</span></div>
+          <div class="info-formula">vision_api =<br/>image + detection_type + confidence_threshold</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#3b82f6">
+              <div class="stack-label">Image / Video</div>
+              <div class="stack-title">Send pixels to managed vision</div>
+              <div class="stack-meta">objects · faces · labels · unsafe content</div>
+            </div>
+            <div class="stack-card" style="--accent:#22d3ee">
+              <div class="stack-label">Detection</div>
+              <div class="stack-title">AWS returns structured labels</div>
+              <div class="stack-meta">confidence · bounding boxes · attributes</div>
+            </div>
+            <div class="stack-card" style="--accent:#10b981">
+              <div class="stack-label">Action</div>
+              <div class="stack-title">Your app decides what to do</div>
+              <div class="stack-meta">moderate · route · alert · search</div>
+            </div>
+            <div class="info-rule">vision_result = labels + confidence + bounding boxes</div>
+          </div>
         </div>
       </div>
     </section>

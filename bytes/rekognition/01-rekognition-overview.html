@@ -33,49 +33,28 @@
             <a class="btn" href="#aws-lens">Map it to AWS</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing an image flowing into Rekognition and returning multiple output types">
-            <defs>
-              <linearGradient id="rekGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="rgba(139,92,246,0.28)"/>
-                <stop offset="100%" stop-color="rgba(34,211,238,0.14)"/>
-              </linearGradient>
-              <marker id="heroArrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
-              </marker>
-            </defs>
-            <!-- Input image box -->
-            <rect x="14" y="116" width="88" height="68" rx="16" fill="rgba(59,130,246,0.18)" stroke="#3b82f6" stroke-width="2"/>
-            <text x="58" y="147" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Image /</text>
-            <text x="58" y="163" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Video</text>
-            <!-- Arrow in -->
-            <line x1="102" y1="150" x2="134" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow)"/>
-            <!-- Rekognition API box -->
-            <rect x="136" y="106" width="108" height="88" rx="20" fill="url(#rekGrad)" stroke="#8b5cf6" stroke-width="2"/>
-            <text x="190" y="143" text-anchor="middle" fill="#e9d5ff" font-size="12" font-weight="900">Rekognition</text>
-            <text x="190" y="160" text-anchor="middle" fill="#e9d5ff" font-size="12" font-weight="900">API</text>
-            <text x="190" y="180" text-anchor="middle" fill="#a78bfa" font-size="10">managed CV</text>
-            <!-- Arrow out -->
-            <line x1="244" y1="150" x2="276" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArrow)"/>
-            <!-- Output labels stack -->
-            <rect x="278" y="38" width="90" height="28" rx="10" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1.5"/>
-            <text x="323" y="57" text-anchor="middle" fill="#86efac" font-size="10" font-weight="800">Labels</text>
-            <rect x="278" y="76" width="90" height="28" rx="10" fill="rgba(236,72,153,0.18)" stroke="#ec4899" stroke-width="1.5"/>
-            <text x="323" y="95" text-anchor="middle" fill="#f9a8d4" font-size="10" font-weight="800">Faces</text>
-            <rect x="278" y="114" width="90" height="28" rx="10" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="323" y="133" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="800">Text</text>
-            <rect x="278" y="152" width="90" height="28" rx="10" fill="rgba(244,63,94,0.18)" stroke="#f43f5e" stroke-width="1.5"/>
-            <text x="323" y="171" text-anchor="middle" fill="#fecdd3" font-size="10" font-weight="800">Moderation</text>
-            <rect x="278" y="190" width="90" height="28" rx="10" fill="rgba(34,211,238,0.18)" stroke="#22d3ee" stroke-width="1.5"/>
-            <text x="323" y="209" text-anchor="middle" fill="#a5f3fc" font-size="10" font-weight="800">Activity</text>
-            <!-- fan lines from arrow tip to each output -->
-            <line x1="278" y1="52" x2="276" y2="150" stroke="rgba(139,92,246,0.35)" stroke-width="1"/>
-            <line x1="278" y1="90" x2="276" y2="150" stroke="rgba(139,92,246,0.35)" stroke-width="1"/>
-            <line x1="278" y1="128" x2="276" y2="150" stroke="rgba(139,92,246,0.35)" stroke-width="1"/>
-            <line x1="278" y1="166" x2="276" y2="150" stroke="rgba(139,92,246,0.35)" stroke-width="1"/>
-            <line x1="278" y1="204" x2="276" y2="150" stroke="rgba(139,92,246,0.35)" stroke-width="1"/>
-            <text x="190" y="270" text-anchor="middle" fill="#64748b" font-size="10">No model training required</text>
-          </svg>
+<div class="infographic-card" aria-label="Amazon Rekognition Overview infographic">
+          <div class="info-pill"><span class="info-icon">RK</span><span>Rekognition Vision</span></div>
+          <div class="info-formula">vision_api =<br/>image + detection_type + confidence_threshold</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#3b82f6">
+              <div class="stack-label">Image / Video</div>
+              <div class="stack-title">Send pixels to managed vision</div>
+              <div class="stack-meta">objects · faces · labels · unsafe content</div>
+            </div>
+            <div class="stack-card" style="--accent:#22d3ee">
+              <div class="stack-label">Detection</div>
+              <div class="stack-title">AWS returns structured labels</div>
+              <div class="stack-meta">confidence · bounding boxes · attributes</div>
+            </div>
+            <div class="stack-card" style="--accent:#10b981">
+              <div class="stack-label">Action</div>
+              <div class="stack-title">Your app decides what to do</div>
+              <div class="stack-meta">moderate · route · alert · search</div>
+            </div>
+            <div class="info-rule">vision_result = labels + confidence + bounding boxes</div>
+          </div>
         </div>
       </div>
     </section>

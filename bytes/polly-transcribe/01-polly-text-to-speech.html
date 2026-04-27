@@ -33,49 +33,28 @@
             <a class="btn" href="#aws-lens">AWS Lens</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing text flowing into Polly and emerging as an audio waveform">
-            <defs>
-              <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="rgba(139,92,246,0.28)"/>
-                <stop offset="100%" stop-color="rgba(34,211,238,0.14)"/>
-              </linearGradient>
-              <marker id="ha" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
-              </marker>
-            </defs>
-            <!-- Text input box -->
-            <rect x="18" y="50" width="100" height="60" rx="14" fill="rgba(59,130,246,0.18)" stroke="#3b82f6" stroke-width="2"/>
-            <text x="68" y="76" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="700">Text Input</text>
-            <text x="68" y="93" text-anchor="middle" fill="#64748b" font-size="9" class="mono">"Hello world"</text>
-            <!-- Arrow 1 -->
-            <line x1="118" y1="80" x2="148" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#ha)"/>
-            <!-- Polly box -->
-            <rect x="150" y="44" width="88" height="72" rx="14" fill="url(#heroGrad)" stroke="#8b5cf6" stroke-width="2"/>
-            <text x="194" y="72" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="900">Polly</text>
-            <text x="194" y="88" text-anchor="middle" fill="#a8b3cf" font-size="9">synthesize_</text>
-            <text x="194" y="101" text-anchor="middle" fill="#a8b3cf" font-size="9">speech()</text>
-            <!-- Arrow 2 -->
-            <line x1="238" y1="80" x2="268" y2="80" stroke="#22d3ee" stroke-width="2" marker-end="url(#ha)"/>
-            <!-- Waveform box -->
-            <rect x="270" y="50" width="96" height="60" rx="14" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="2"/>
-            <text x="318" y="72" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">MP3 Audio</text>
-            <!-- waveform lines -->
-            <polyline points="280,87 287,75 294,95 301,68 308,92 315,78 322,98 329,70 336,88 343,80 350,90 357,76" fill="none" stroke="#22d3ee" stroke-width="1.8"/>
-            <!-- Format pills -->
-            <rect x="50" y="150" width="56" height="26" rx="12" fill="rgba(248,152,32,0.14)" stroke="rgba(248,152,32,0.3)"/>
-            <text x="78" y="167" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="800">MP3</text>
-            <rect x="116" y="150" width="56" height="26" rx="12" fill="rgba(139,92,246,0.14)" stroke="rgba(139,92,246,0.3)"/>
-            <text x="144" y="167" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="800">OGG</text>
-            <rect x="182" y="150" width="56" height="26" rx="12" fill="rgba(34,211,238,0.14)" stroke="rgba(34,211,238,0.3)"/>
-            <text x="210" y="167" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="800">PCM</text>
-            <rect x="248" y="150" width="56" height="26" rx="12" fill="rgba(16,185,129,0.14)" stroke="rgba(16,185,129,0.3)"/>
-            <text x="276" y="167" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">JSON</text>
-            <text x="190" y="210" text-anchor="middle" fill="#64748b" font-size="11">Output Formats</text>
-            <!-- SSML badge -->
-            <rect x="130" y="230" width="118" height="34" rx="12" fill="rgba(244,63,94,0.1)" stroke="rgba(244,63,94,0.28)"/>
-            <text x="189" y="252" text-anchor="middle" fill="#fecdd3" font-size="11" font-weight="800">SSML supported</text>
-          </svg>
+<div class="infographic-card" aria-label="Polly Text-to-Speech infographic">
+          <div class="info-pill"><span class="info-icon">VO</span><span>Voice AI</span></div>
+          <div class="info-formula">speech_output =<br/>text + voice + engine + format</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#ff9900">
+              <div class="stack-label">Text / Speech</div>
+              <div class="stack-title">Start with words or audio</div>
+              <div class="stack-meta">script · microphone · upload · stream</div>
+            </div>
+            <div class="stack-card" style="--accent:#ec4899">
+              <div class="stack-label">AI Service</div>
+              <div class="stack-title">Convert between voice and text</div>
+              <div class="stack-meta">Polly TTS · Transcribe STT · neural voices</div>
+            </div>
+            <div class="stack-card" style="--accent:#10b981">
+              <div class="stack-label">Experience</div>
+              <div class="stack-title">Build accessible voice workflows</div>
+              <div class="stack-meta">listen · search · caption · automate</div>
+            </div>
+            <div class="info-rule">voice_app = text ↔ speech + timing + vocabulary</div>
+          </div>
         </div>
       </div>
     </section>

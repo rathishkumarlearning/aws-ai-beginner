@@ -33,49 +33,28 @@
             <a class="btn" href="#aws-lens">AWS Lens</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing microphone streaming audio over WebSocket to Transcribe, returning live partial and final text">
-            <defs>
-              <marker id="rta" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
-              </marker>
-            </defs>
-            <!-- Mic -->
-            <rect x="20" y="90" width="72" height="80" rx="14" fill="rgba(236,72,153,0.16)" stroke="#ec4899" stroke-width="1.8"/>
-            <text x="56" y="122" text-anchor="middle" fill="#f9a8d4" font-size="12" font-weight="900">Mic</text>
-            <text x="56" y="140" text-anchor="middle" fill="#64748b" font-size="9">live PCM</text>
-            <text x="56" y="156" text-anchor="middle" fill="#64748b" font-size="9">16kHz</text>
-            <!-- Audio chunks arrow -->
-            <line x1="92" y1="130" x2="122" y2="130" stroke="#22d3ee" stroke-width="2" marker-end="url(#rta)"/>
-            <!-- WebSocket cloud -->
-            <rect x="124" y="100" width="96" height="60" rx="14" fill="rgba(245,158,11,0.16)" stroke="#f89820" stroke-width="1.8"/>
-            <text x="172" y="127" text-anchor="middle" fill="#fdba74" font-size="11" font-weight="900">WebSocket</text>
-            <text x="172" y="144" text-anchor="middle" fill="#64748b" font-size="9">bidirectional</text>
-            <line x1="220" y1="130" x2="248" y2="130" stroke="#22d3ee" stroke-width="2" marker-end="url(#rta)"/>
-            <!-- Transcribe Streaming -->
-            <rect x="250" y="88" width="108" height="84" rx="14" fill="rgba(139,92,246,0.18)" stroke="#8b5cf6" stroke-width="1.8"/>
-            <text x="304" y="116" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Transcribe</text>
-            <text x="304" y="132" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Streaming</text>
-            <text x="304" y="150" text-anchor="middle" fill="#64748b" font-size="9">ASR engine</text>
-            <text x="304" y="163" text-anchor="middle" fill="#64748b" font-size="9">&lt;300ms latency</text>
-            <!-- Down arrow to text outputs -->
-            <line x1="230" y1="172" x2="230" y2="200" stroke="#22d3ee" stroke-width="2" marker-end="url(#rta)"/>
-            <!-- Partial results -->
-            <rect x="120" y="202" width="110" height="36" rx="10" fill="rgba(245,158,11,0.1)" stroke="rgba(245,158,11,0.3)"/>
-            <text x="175" y="218" text-anchor="middle" fill="#fde68a" font-size="10" font-weight="700">Partial Results</text>
-            <text x="175" y="232" text-anchor="middle" fill="#64748b" font-size="9">updated as you speak</text>
-            <!-- Final results -->
-            <rect x="244" y="202" width="110" height="36" rx="10" fill="rgba(16,185,129,0.1)" stroke="rgba(16,185,129,0.3)"/>
-            <text x="299" y="218" text-anchor="middle" fill="#86efac" font-size="10" font-weight="700">Final Results</text>
-            <text x="299" y="232" text-anchor="middle" fill="#64748b" font-size="9">end of utterance</text>
-            <!-- Use case pills -->
-            <rect x="30" y="258" width="90" height="24" rx="10" fill="rgba(34,211,238,0.1)" stroke="rgba(34,211,238,0.3)"/>
-            <text x="75" y="274" text-anchor="middle" fill="#a5f3fc" font-size="9" font-weight="700">Live Captions</text>
-            <rect x="136" y="258" width="80" height="24" rx="10" fill="rgba(139,92,246,0.1)" stroke="rgba(139,92,246,0.3)"/>
-            <text x="176" y="274" text-anchor="middle" fill="#c4b5fd" font-size="9" font-weight="700">Voice Commands</text>
-            <rect x="232" y="258" width="100" height="24" rx="10" fill="rgba(236,72,153,0.1)" stroke="rgba(236,72,153,0.3)"/>
-            <text x="282" y="274" text-anchor="middle" fill="#f9a8d4" font-size="9" font-weight="700">Call Center Assist</text>
-          </svg>
+<div class="infographic-card" aria-label="Real-Time Transcription infographic">
+          <div class="info-pill"><span class="info-icon">VO</span><span>Voice AI</span></div>
+          <div class="info-formula">transcript =<br/>audio + language + vocabulary + timestamps</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#ff9900">
+              <div class="stack-label">Text / Speech</div>
+              <div class="stack-title">Start with words or audio</div>
+              <div class="stack-meta">script · microphone · upload · stream</div>
+            </div>
+            <div class="stack-card" style="--accent:#ec4899">
+              <div class="stack-label">AI Service</div>
+              <div class="stack-title">Convert between voice and text</div>
+              <div class="stack-meta">Polly TTS · Transcribe STT · neural voices</div>
+            </div>
+            <div class="stack-card" style="--accent:#10b981">
+              <div class="stack-label">Experience</div>
+              <div class="stack-title">Build accessible voice workflows</div>
+              <div class="stack-meta">listen · search · caption · automate</div>
+            </div>
+            <div class="info-rule">voice_app = text ↔ speech + timing + vocabulary</div>
+          </div>
         </div>
       </div>
     </section>

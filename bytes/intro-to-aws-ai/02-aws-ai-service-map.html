@@ -33,54 +33,28 @@
             <a class="btn" href="#aws-lens">Which service when</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 310" role="img" aria-label="Hero diagram showing AWS AI service categories radiating from a central AWS cloud hub">
-            <defs>
-              <linearGradient id="hubGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(139,92,246,0.5)"/>
-                <stop offset="100%" stop-color="rgba(139,92,246,0.2)"/>
-              </linearGradient>
-            </defs>
-
-            <!-- Central hub -->
-            <circle cx="190" cy="154" r="44" fill="url(#hubGrad)" stroke="#8b5cf6" stroke-width="2"/>
-            <text x="190" y="150" text-anchor="middle" fill="#e9d5ff" font-size="12" font-weight="900">AWS</text>
-            <text x="190" y="166" text-anchor="middle" fill="#e9d5ff" font-size="10">AI Services</text>
-
-            <!-- Spokes -->
-            <line x1="190" y1="110" x2="190" y2="68" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-            <line x1="224" y1="122" x2="276" y2="92" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-            <line x1="228" y1="162" x2="290" y2="182" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-            <line x1="190" y1="198" x2="190" y2="240" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-            <line x1="152" y1="162" x2="90" y2="182" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-            <line x1="156" y1="122" x2="104" y2="92" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>
-
-            <!-- GenAI node -->
-            <rect x="128" y="24" width="124" height="40" rx="12" fill="rgba(139,92,246,0.22)" stroke="#8b5cf6" stroke-width="1.5"/>
-            <text x="190" y="48" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="900">Bedrock · GenAI</text>
-
-            <!-- Vision node -->
-            <rect x="278" y="68" width="90" height="40" rx="12" fill="rgba(34,211,238,0.2)" stroke="#22d3ee" stroke-width="1.5"/>
-            <text x="323" y="93" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="900">Rekognition</text>
-
-            <!-- Custom ML node -->
-            <rect x="290" y="160" width="82" height="40" rx="12" fill="rgba(245,158,11,0.2)" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="331" y="185" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="900">SageMaker</text>
-
-            <!-- Chatbot node -->
-            <rect x="130" y="240" width="120" height="40" rx="12" fill="rgba(16,185,129,0.2)" stroke="#10b981" stroke-width="1.5"/>
-            <text x="190" y="265" text-anchor="middle" fill="#86efac" font-size="11" font-weight="900">Lex · Chatbots</text>
-
-            <!-- Speech node -->
-            <rect x="8" y="160" width="82" height="40" rx="12" fill="rgba(236,72,153,0.2)" stroke="#ec4899" stroke-width="1.5"/>
-            <text x="49" y="178" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="900">Polly</text>
-            <text x="49" y="194" text-anchor="middle" fill="#f9a8d4" font-size="10">Transcribe</text>
-
-            <!-- Text/Language node -->
-            <rect x="10" y="68" width="96" height="40" rx="12" fill="rgba(59,130,246,0.2)" stroke="#3b82f6" stroke-width="1.5"/>
-            <text x="58" y="84" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="900">Comprehend</text>
-            <text x="58" y="100" text-anchor="middle" fill="#93c5fd" font-size="10">Textract</text>
-          </svg>
+<div class="infographic-card" aria-label="AWS AI Service Map infographic">
+          <div class="info-pill"><span class="info-icon">AWS</span><span>AWS AI Map</span></div>
+          <div class="info-formula">aws_ai =<br/>managed_service + API_call + business_workflow</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#ff9900">
+              <div class="stack-label">AWS</div>
+              <div class="stack-title">Cloud building blocks ready as APIs</div>
+              <div class="stack-meta">compute · storage · identity · regions</div>
+            </div>
+            <div class="stack-card" style="--accent:#22d3ee">
+              <div class="stack-label">Managed AI</div>
+              <div class="stack-title">Use pre-trained intelligence fast</div>
+              <div class="stack-meta">Rekognition · Polly · Textract · Comprehend</div>
+            </div>
+            <div class="stack-card" style="--accent:#8b5cf6">
+              <div class="stack-label">Build your own</div>
+              <div class="stack-title">Train only when the managed tool cannot fit</div>
+              <div class="stack-meta">SageMaker · data · tuning · MLOps</div>
+            </div>
+            <div class="info-rule">managed first · custom only when needed</div>
+          </div>
         </div>
       </div>
     </section>

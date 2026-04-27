@@ -33,55 +33,28 @@
             <a class="btn" href="#deploy">Deploy notes</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero showing the complete running app with all three features active">
-            <defs>
-              <linearGradient id="heroGrad5" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="rgba(139,92,246,0.2)"/>
-                <stop offset="100%" stop-color="rgba(34,211,238,0.1)"/>
-              </linearGradient>
-              <marker id="h5Arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 8,3 0,6" fill="#a78bfa"/>
-              </marker>
-            </defs>
-
-            <!-- App window frame -->
-            <rect x="14" y="14" width="352" height="272" rx="20" fill="url(#heroGrad5)" stroke="rgba(139,92,246,0.4)" stroke-width="1.5"/>
-            <!-- Title bar dots -->
-            <circle cx="36" cy="34" r="6" fill="#f43f5e" opacity="0.7"/>
-            <circle cx="54" cy="34" r="6" fill="#f59e0b" opacity="0.7"/>
-            <circle cx="72" cy="34" r="6" fill="#10b981" opacity="0.7"/>
-            <text x="200" y="38" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">AI Assistant App · localhost:5000</text>
-
-            <!-- Section 1: Summarize -->
-            <rect x="28" y="54" width="320" height="58" rx="12" fill="rgba(34,211,238,0.08)" stroke="#22d3ee" stroke-width="1"/>
-            <text x="42" y="74" fill="#67e8f9" font-size="9" font-weight="900">SUMMARIZE</text>
-            <rect x="42" y="80" width="200" height="18" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
-            <text x="148" y="93" text-anchor="middle" fill="#94a3b8" font-size="7">Paste text here...</text>
-            <rect x="254" y="80" width="78" height="18" rx="6" fill="rgba(34,211,238,0.2)" stroke="#22d3ee"/>
-            <text x="293" y="93" text-anchor="middle" fill="#67e8f9" font-size="7" font-weight="700">Summarize</text>
-
-            <!-- Section 2: Speak -->
-            <rect x="28" y="122" width="320" height="48" rx="12" fill="rgba(16,185,129,0.08)" stroke="#10b981" stroke-width="1"/>
-            <text x="42" y="140" fill="#86efac" font-size="9" font-weight="900">SPEAK</text>
-            <rect x="42" y="146" width="200" height="14" rx="5" fill="rgba(255,255,255,0.04)"/>
-            <!-- waveform -->
-            <polyline points="244,153 250,148 256,157 262,145 268,157 274,149 280,155 286,147 292,155 298,150 304,153 310,151 316,153 322,151 328,153 334,152" stroke="#10b981" stroke-width="1.2" fill="none" opacity="0.7"/>
-            <rect x="42" y="146" width="56" height="14" rx="5" fill="rgba(16,185,129,0.2)" stroke="#10b981"/>
-            <text x="70" y="157" text-anchor="middle" fill="#86efac" font-size="7" font-weight="700">Speak</text>
-
-            <!-- Section 3: Extract -->
-            <rect x="28" y="180" width="320" height="52" rx="12" fill="rgba(245,158,11,0.08)" stroke="#f59e0b" stroke-width="1"/>
-            <text x="42" y="198" fill="#fde68a" font-size="9" font-weight="900">EXTRACT FROM DOCUMENT</text>
-            <rect x="42" y="204" width="166" height="18" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
-            <text x="125" y="217" text-anchor="middle" fill="#94a3b8" font-size="7">Choose file (PDF/PNG/JPEG)</text>
-            <rect x="220" y="204" width="112" height="18" rx="6" fill="rgba(245,158,11,0.2)" stroke="#f59e0b"/>
-            <text x="276" y="217" text-anchor="middle" fill="#fde68a" font-size="7" font-weight="700">Extract Text</text>
-
-            <!-- Status footer -->
-            <rect x="28" y="244" width="320" height="24" rx="8" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
-            <text x="188" y="260" text-anchor="middle" fill="#64748b" font-size="8">Flask dev server running · 3 routes active</text>
-          </svg>
+<div class="infographic-card" aria-label="AI Assistant App — Full Walkthrough infographic">
+          <div class="info-pill"><span class="info-icon">APP</span><span>AI Assistant App</span></div>
+          <div class="info-formula">ai_assistant =<br/>bedrock + textract + polly + app_flow</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#22d3ee">
+              <div class="stack-label">Capture</div>
+              <div class="stack-title">Accept user files or prompts</div>
+              <div class="stack-meta">PDF · text · question · upload</div>
+            </div>
+            <div class="stack-card" style="--accent:#8b5cf6">
+              <div class="stack-label">Orchestrate</div>
+              <div class="stack-title">Route work to the right AWS AI tool</div>
+              <div class="stack-meta">Bedrock · Polly · Textract</div>
+            </div>
+            <div class="stack-card" style="--accent:#10b981">
+              <div class="stack-label">Deliver</div>
+              <div class="stack-title">Return a polished assistant experience</div>
+              <div class="stack-meta">summary · voice · extracted data</div>
+            </div>
+            <div class="info-rule">assistant = orchestration + AI services + UX</div>
+          </div>
         </div>
       </div>
     </section>

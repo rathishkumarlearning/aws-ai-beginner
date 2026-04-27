@@ -33,76 +33,28 @@
             <a class="btn" href="#pitfalls">Avoid hallucinated summaries</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram showing a long document being chunked and summarized by Bedrock Claude into a final merged summary">
-            <defs>
-              <linearGradient id="docGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(59,130,246,0.30)"/>
-                <stop offset="100%" stop-color="rgba(59,130,246,0.07)"/>
-              </linearGradient>
-              <linearGradient id="sumGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(16,185,129,0.28)"/>
-                <stop offset="100%" stop-color="rgba(16,185,129,0.06)"/>
-              </linearGradient>
-              <marker id="heroSumA" markerWidth="7" markerHeight="5" refX="7" refY="2.5" orient="auto">
-                <polygon points="0,0 7,2.5 0,5" fill="#22d3ee"/>
-              </marker>
-            </defs>
-
-            <!-- Long doc -->
-            <rect x="14" y="18" width="86" height="248" rx="14" fill="url(#docGrad)" stroke="#3b82f6" stroke-width="1.8"/>
-            <text x="57" y="40" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="900">Document</text>
-            <rect x="24" y="52" width="66" height="8" rx="4" fill="rgba(255,255,255,0.12)"/>
-            <rect x="24" y="66" width="66" height="8" rx="4" fill="rgba(255,255,255,0.12)"/>
-            <rect x="24" y="80" width="52" height="8" rx="4" fill="rgba(255,255,255,0.12)"/>
-            <rect x="24" y="100" width="66" height="8" rx="4" fill="rgba(255,255,255,0.10)"/>
-            <rect x="24" y="114" width="66" height="8" rx="4" fill="rgba(255,255,255,0.10)"/>
-            <rect x="24" y="128" width="42" height="8" rx="4" fill="rgba(255,255,255,0.10)"/>
-            <rect x="24" y="148" width="66" height="8" rx="4" fill="rgba(255,255,255,0.08)"/>
-            <rect x="24" y="162" width="66" height="8" rx="4" fill="rgba(255,255,255,0.08)"/>
-            <rect x="24" y="176" width="56" height="8" rx="4" fill="rgba(255,255,255,0.08)"/>
-            <text x="57" y="238" text-anchor="middle" fill="#64748b" font-size="8">5 000 words</text>
-
-            <!-- Arrow doc → chunks -->
-            <line x1="102" y1="142" x2="126" y2="142" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroSumA)"/>
-
-            <!-- Chunks -->
-            <rect x="128" y="52" width="72" height="56" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
-            <text x="164" y="74" text-anchor="middle" fill="#dbeafe" font-size="9" font-weight="700">Chunk 1</text>
-            <text x="164" y="88" text-anchor="middle" fill="#64748b" font-size="8">1 000 tok</text>
-
-            <rect x="128" y="118" width="72" height="56" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
-            <text x="164" y="140" text-anchor="middle" fill="#dbeafe" font-size="9" font-weight="700">Chunk 2</text>
-            <text x="164" y="154" text-anchor="middle" fill="#64748b" font-size="8">1 000 tok</text>
-
-            <rect x="128" y="184" width="72" height="56" rx="10" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)"/>
-            <text x="164" y="206" text-anchor="middle" fill="#dbeafe" font-size="9" font-weight="700">Chunk 3</text>
-            <text x="164" y="220" text-anchor="middle" fill="#64748b" font-size="8">1 000 tok</text>
-
-            <!-- Arrow chunks → Bedrock -->
-            <line x1="202" y1="80" x2="226" y2="100" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroSumA)"/>
-            <line x1="202" y1="146" x2="226" y2="132" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroSumA)"/>
-            <line x1="202" y1="212" x2="226" y2="164" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroSumA)"/>
-
-            <!-- Bedrock box -->
-            <rect x="228" y="80" width="72" height="72" rx="14" fill="rgba(139,92,246,0.28)" stroke="#8b5cf6" stroke-width="1.8"/>
-            <text x="264" y="110" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="900">Bedrock</text>
-            <text x="264" y="124" text-anchor="middle" fill="#64748b" font-size="8">Claude</text>
-            <text x="264" y="136" text-anchor="middle" fill="#64748b" font-size="8">InvokeModel</text>
-
-            <!-- Arrow Bedrock → Summary -->
-            <line x1="302" y1="116" x2="326" y2="116" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroSumA)"/>
-
-            <!-- Summary -->
-            <rect x="328" y="66" width="38" height="96" rx="10" fill="url(#sumGrad)" stroke="#10b981" stroke-width="1.8"/>
-            <text x="347" y="92" text-anchor="middle" fill="#86efac" font-size="8" font-weight="900">Final</text>
-            <text x="347" y="104" text-anchor="middle" fill="#86efac" font-size="8" font-weight="900">Sum-</text>
-            <text x="347" y="116" text-anchor="middle" fill="#86efac" font-size="8" font-weight="900">mary</text>
-            <rect x="334" y="126" width="26" height="5" rx="3" fill="rgba(255,255,255,0.18)"/>
-            <rect x="334" y="136" width="22" height="5" rx="3" fill="rgba(255,255,255,0.14)"/>
-
-            <text x="190" y="278" text-anchor="middle" fill="#64748b" font-size="9">Map-reduce summarization over token-limited chunks</text>
-          </svg>
+<div class="infographic-card" aria-label="Summarization with Bedrock infographic">
+          <div class="info-pill"><span class="info-icon">BR</span><span>Bedrock GenAI</span></div>
+          <div class="info-formula">bedrock_call =<br/>prompt + model_id + guardrails + response</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#8b5cf6">
+              <div class="stack-label">Model</div>
+              <div class="stack-title">Choose the foundation model</div>
+              <div class="stack-meta">Claude · Titan · Mistral · Llama</div>
+            </div>
+            <div class="stack-card" style="--accent:#22d3ee">
+              <div class="stack-label">Prompt</div>
+              <div class="stack-title">Send instructions + context</div>
+              <div class="stack-meta">task · data · format · constraints</div>
+            </div>
+            <div class="stack-card" style="--accent:#10b981">
+              <div class="stack-label">Response</div>
+              <div class="stack-title">Generate useful output safely</div>
+              <div class="stack-meta">text · summary · chat · code</div>
+            </div>
+            <div class="info-rule">bedrock_app = model + prompt + guardrails + API call</div>
+          </div>
         </div>
       </div>
     </section>

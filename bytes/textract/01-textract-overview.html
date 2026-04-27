@@ -33,48 +33,28 @@
             <a class="btn" href="#aws-lens">AWS service map</a>
           </div>
         </div>
-        <div class="java-card">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 300" role="img" aria-label="Hero diagram: document goes into Textract and comes out as structured data branches">
-            <defs>
-              <linearGradient id="docGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(34,211,238,0.28)"/>
-                <stop offset="100%" stop-color="rgba(34,211,238,0.06)"/>
-              </linearGradient>
-              <linearGradient id="outGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="rgba(139,92,246,0.28)"/>
-                <stop offset="100%" stop-color="rgba(139,92,246,0.06)"/>
-              </linearGradient>
-              <marker id="heroArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
-                <polygon points="0,0 8,3 0,6" fill="#22d3ee"/>
-              </marker>
-            </defs>
-            <!-- Document input -->
-            <rect x="14" y="100" width="96" height="100" rx="14" fill="url(#docGrad)" stroke="#22d3ee" stroke-width="2"/>
-            <text x="62" y="130" text-anchor="middle" fill="#a5f3fc" font-size="11" font-weight="900">Document</text>
-            <text x="62" y="148" text-anchor="middle" fill="#67e8f9" font-size="10">PDF / Image</text>
-            <text x="62" y="166" text-anchor="middle" fill="#67e8f9" font-size="10">TIFF / PNG</text>
-            <text x="62" y="184" text-anchor="middle" fill="#67e8f9" font-size="10">JPEG</text>
-            <!-- Arrow to Textract -->
-            <line x1="110" y1="150" x2="142" y2="150" stroke="#22d3ee" stroke-width="2" marker-end="url(#heroArr)"/>
-            <!-- Textract box -->
-            <rect x="144" y="116" width="92" height="68" rx="14" fill="rgba(248,152,32,0.18)" stroke="#f89820" stroke-width="2"/>
-            <text x="190" y="146" text-anchor="middle" fill="#fdba74" font-size="12" font-weight="900">Textract</text>
-            <text x="190" y="162" text-anchor="middle" fill="#fed7aa" font-size="10">AI + ML</text>
-            <!-- Arrow to outputs -->
-            <line x1="236" y1="130" x2="264" y2="96" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArr)"/>
-            <line x1="236" y1="145" x2="264" y2="145" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArr)"/>
-            <line x1="236" y1="160" x2="264" y2="194" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArr)"/>
-            <line x1="236" y1="165" x2="264" y2="228" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#heroArr)"/>
-            <!-- Output boxes -->
-            <rect x="266" y="72" width="96" height="38" rx="10" fill="url(#outGrad)" stroke="#8b5cf6" stroke-width="1.5"/>
-            <text x="314" y="97" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">Raw Text</text>
-            <rect x="266" y="124" width="96" height="38" rx="10" fill="rgba(16,185,129,0.18)" stroke="#10b981" stroke-width="1.5"/>
-            <text x="314" y="149" text-anchor="middle" fill="#86efac" font-size="11" font-weight="700">Forms / KV</text>
-            <rect x="266" y="176" width="96" height="38" rx="10" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="1.5"/>
-            <text x="314" y="201" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700">Tables</text>
-            <rect x="266" y="218" width="96" height="38" rx="10" fill="rgba(236,72,153,0.18)" stroke="#ec4899" stroke-width="1.5"/>
-            <text x="314" y="243" text-anchor="middle" fill="#f9a8d4" font-size="11" font-weight="700">Queries</text>
-          </svg>
+<div class="infographic-card" aria-label="Textract Overview infographic">
+          <div class="info-pill"><span class="info-icon">TX</span><span>Textract Documents</span></div>
+          <div class="info-formula">document_pipeline =<br/>upload + textract + validation + export</div>
+          <div class="info-actions"><span>See the model</span><span>Quiz yourself</span></div>
+          <div class="stack-panel">
+            <div class="stack-card" style="--accent:#3b82f6">
+              <div class="stack-label">Document</div>
+              <div class="stack-title">Upload messy PDFs and scans</div>
+              <div class="stack-meta">forms · tables · invoices · receipts</div>
+            </div>
+            <div class="stack-card" style="--accent:#ff9900">
+              <div class="stack-label">Extraction</div>
+              <div class="stack-title">Textract reads layout + text</div>
+              <div class="stack-meta">blocks · fields · rows · confidence</div>
+            </div>
+            <div class="stack-card" style="--accent:#10b981">
+              <div class="stack-label">Workflow</div>
+              <div class="stack-title">Turn documents into structured data</div>
+              <div class="stack-meta">validate · approve · export · automate</div>
+            </div>
+            <div class="info-rule">document_data = OCR + layout + key-value pairs</div>
+          </div>
         </div>
       </div>
     </section>
